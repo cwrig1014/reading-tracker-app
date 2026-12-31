@@ -752,6 +752,13 @@
 #achWin :is(.gr1, .gr2, .gr3, .gr4) {
   color: var(--gr);
 }
+.achsort {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
 .medals {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

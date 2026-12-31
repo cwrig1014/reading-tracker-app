@@ -2031,6 +2031,59 @@ function medalInfo(a) {
   return `<div class="medalinfo" role="status">${medal(a, 4)}<div><b>${known ? esc(a.name) : "???"}</b><small class="gr${a.grade}">${GRADES[a.grade].name}${a.hidden ? " secret" : ""}</small><p>${known ? esc(a.desc) : `“${esc(a.hint)}”`}</p>${a.on ? `<small>Earned ✓</small>` : known && a.n > 1 ? `${seg(a.have, a.n)}<small>${howFar(a)}</small>` : ""}</div></div>`;
 }
 
+// The ways to sort the full list. The choice is remembered on this device.
+const ACH_SORTS = {
+  type: "Type",
+  close: "Closest to done",
+  hard: "Hardest first",
+  easy: "Easiest first",
+  latest: "Latest earned",
+};
+let achSort = "type";
+try {
+  const k = localStorage.getItem("reading-ach-sort");
+  if (Object.hasOwn(ACH_SORTS, k)) achSort = k;
+} catch (_) {}
+
+// The list as [heading, achievements] pairs for the chosen sort. order is the ids in the order they were earned.
+function achSorted(all, order) {
+  const on = all.filter((a) => a.on),
+    late = [...on].sort((a, b) => order.indexOf(b.id) - order.indexOf(a.id)),
+    near = closest(all),
+    secret = all.filter((a) => !a.on && a.hidden);
+  if (achSort === "close")
+    return [
+      ["Still to earn", near],
+      ["Secrets", secret],
+      ["Earned", late],
+    ];
+  if (achSort === "latest")
+    return [
+      ["Earned", late],
+      ["Still to earn", near],
+      ["Secrets", secret],
+    ];
+  if (achSort === "type")
+    return [...new Set(all.map((a) => a.group))].map((g) => {
+      const l = all.filter((a) => a.group === g);
+      return [g, g === "Secrets" ? [...l.filter((a) => a.on), ...l.filter((a) => !a.on)] : l];
+    });
+  // by grade: earned ones first in each, then the closest, then secrets
+  return (achSort === "hard" ? [4, 3, 2, 1] : [1, 2, 3, 4]).map((t) => [
+    GRADES[t].name,
+    [...late, ...near, ...secret].filter((a) => a.grade === t),
+  ]);
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id !== "achSort") return;
+  achSort = e.target.value;
+  rPick = null;
+  try {
+    localStorage.setItem("reading-ach-sort", achSort);
+  } catch (_) {}
+  render();
+});
+
 function achSection(s) {
   const got = s.ach.filter((a) => a.on),
     // announced in the order they were earned, so the end of that list is the latest
@@ -2045,12 +2098,14 @@ function achSection(s) {
       return `<span><b class="gr${t}">${GRADES[t].name}</b>${l.filter((a) => a.on).length} of ${l.length}</span>`;
     })
     .join("")}</div>`;
-  if (rAll)
-    for (const g of [...new Set(s.ach.map((a) => a.group))]) {
-      const l = s.ach.filter((a) => a.group === g);
-      h += `<div class="wh sub"><h3>${g}</h3><span>${l.filter((a) => a.on).length} of ${l.length}</span></div>${medalGrid(g === "Secrets" ? [...l.filter((a) => a.on), ...l.filter((a) => !a.on)] : l, "a")}`;
-    }
-  else
+  if (rAll) {
+    h += `<label class="achsort">Sort by <select id="achSort">${Object.entries(ACH_SORTS)
+      .map(([k, t]) => `<option value="${k}" ${k === achSort ? "selected" : ""}>${t}</option>`)
+      .join("")}</select></label>`;
+    for (const [name, l] of achSorted(s.ach, order))
+      if (l.length)
+        h += `<div class="wh sub"><h3>${name}</h3><span>${l.filter((a) => a.on).length} of ${l.length}</span></div>${medalGrid(l, "a")}`;
+  } else
     h +=
       (latest.length ? `<h3>Latest</h3>${medalGrid(latest, "l")}` : "") +
       (near.length ? `<h3>Closest</h3>${medalGrid(near, "n")}` : "");

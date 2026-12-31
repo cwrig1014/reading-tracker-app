@@ -756,41 +756,110 @@ document.addEventListener("submit", (e) => {
     };
     render();
   }
-  if (d > 0 && !fxOn) {
-    const you = document.getElementById("you"),
-      cls = rpgState().cls,
-      mage = cls === "Mage" && !fxCalm();
-    sfx("attack", cls, mage ? 0.8 : 0.3);
-    setTimeout(() => sfx("hit"), mage ? 800 : 300);
-    if (you && mage) {
-      you.innerHTML = strip8(heroStrip("Mage", myKit(), true), 24, 24, 4, "once") + petHTML(myKit().pet, 4);
-      you.insertAdjacentHTML("afterend", `<span class="bolt"></span>`);
-      setTimeout(() => {
-        if (you.isConnected) you.innerHTML = heroSprite("Mage", 4, myKit(), true);
-        document.querySelector(".bolt")?.remove();
-      }, 1000);
-    } else if (you) {
-      you.classList.add("atk");
-      setTimeout(() => you.classList.remove("atk"), 600);
-    }
-    const land = () => {
-      const m = document.querySelector(`[data-mon="${id}"]`);
-      if (m) {
-        m.classList.add("hit");
-        const s = document.createElement("span");
-        s.className = "dmg";
-        s.textContent = "-" + d;
-        m.append(s);
-        setTimeout(() => {
-          m.classList.remove("hit");
-          s.remove();
-        }, 1100);
-      }
-    };
-    if (mage) setTimeout(land, 800);
-    else land();
-  }
+  if (d > 0 && !fxOn) battleInView(() => strike(id, d));
 });
+
+// ---------- keeping the battle in view ----------
+// On a phone the keyboard covers half the screen, and the browser moves the page to show the box being typed in,
+// which can push the battle off the top. kbFull is the tallest the visible part has been, so without a keyboard.
+let kbFull = 0;
+const view = () => window.visualViewport || { height: innerHeight, offsetTop: 0 };
+addEventListener("orientationchange", () => (kbFull = 0));
+
+// Moves the page so the battle is at the top, just under the phone's status bar. If the page box wouldn't fit
+// below it, the box wins and as much of the battle as possible stays.
+function frameBattle(smooth) {
+  const field = document.querySelector(".arena .field"),
+    form = document.querySelector(".arena .hform");
+  if (!field) return;
+  const v = view(),
+    pad = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 6,
+    top = field.getBoundingClientRect().top - v.offsetTop - pad,
+    end =
+      form && form.contains(document.activeElement)
+        ? form.getBoundingClientRect().bottom - v.offsetTop + 8
+        : 0,
+    by = Math.max(top, end - v.height);
+  if (Math.abs(by) > 2) window.scrollBy({ top: by, behavior: smooth && !fxCalm() ? "smooth" : "auto" });
+}
+const battleSeen = () => {
+  const r = document.querySelector(".arena .field")?.getBoundingClientRect(),
+    v = view();
+  return !r || (r.top >= v.offsetTop - 2 && r.bottom <= v.offsetTop + v.height + 2);
+};
+
+// Calls f when the visible height changes, which is when the keyboard has opened or closed, or after ms if it doesn't.
+function onceResized(f, ms) {
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    window.visualViewport?.removeEventListener("resize", go);
+    f();
+  };
+  window.visualViewport?.addEventListener("resize", go);
+  setTimeout(go, ms);
+}
+
+// Tapping the page box: once the keyboard is up, bring the battle back. The second time catches a slow keyboard.
+document.addEventListener("focusin", (e) => {
+  if (!e.target.closest(".arena .hform") || e.target.type !== "number") return;
+  const box = e.target,
+    still = () => document.activeElement === box && frameBattle();
+  kbFull = Math.max(kbFull, view().height);
+  if (!matchMedia("(pointer: coarse)").matches) return; // a real keyboard covers nothing
+  onceResized(() => {
+    still();
+    setTimeout(still, 250);
+  }, 400);
+});
+
+// Runs f when the battle can be seen: waits for the keyboard to close, and moves the page if it has to.
+function battleInView(f) {
+  const show = () => {
+    if (battleSeen()) return f();
+    frameBattle(true);
+    setTimeout(f, fxCalm() ? 60 : 380);
+  };
+  if (kbFull - view().height > 120) onceResized(() => setTimeout(show, 60), 500);
+  else show();
+}
+
+// The hero's attack, then the damage on the monster.
+function strike(id, d) {
+  const you = document.getElementById("you"),
+    cls = rpgState().cls,
+    mage = cls === "Mage" && !fxCalm();
+  sfx("attack", cls, mage ? 0.8 : 0.3);
+  setTimeout(() => sfx("hit"), mage ? 800 : 300);
+  if (you && mage) {
+    you.innerHTML = strip8(heroStrip("Mage", myKit(), true), 24, 24, 4, "once") + petHTML(myKit().pet, 4);
+    you.insertAdjacentHTML("afterend", `<span class="bolt"></span>`);
+    setTimeout(() => {
+      if (you.isConnected) you.innerHTML = heroSprite("Mage", 4, myKit(), true);
+      document.querySelector(".bolt")?.remove();
+    }, 1000);
+  } else if (you) {
+    you.classList.add("atk");
+    setTimeout(() => you.classList.remove("atk"), 600);
+  }
+  const land = () => {
+    const m = document.querySelector(`[data-mon="${id}"]`);
+    if (m) {
+      m.classList.add("hit");
+      const s = document.createElement("span");
+      s.className = "dmg";
+      s.textContent = "-" + d;
+      m.append(s);
+      setTimeout(() => {
+        m.classList.remove("hit");
+        s.remove();
+      }, 1100);
+    }
+  };
+  if (mage) setTimeout(land, 800);
+  else land();
+}
 
 // Every button in this file: data-g says what to do.
 document.addEventListener("click", (e) => {
