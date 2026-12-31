@@ -110,7 +110,10 @@ function cleanSettings(x) {
         .slice(0, 200),
       foes: {},
       mobs: {},
-      ...(r.owl === true ? { owl: true } : {}),
+      ...(bkNum(r.av) ? { av: Math.floor(r.av) } : {}),
+      ...Object.fromEntries(
+        ["owl", "early", "poke", "friend"].filter((k) => r[k] === true).map((k) => [k, true]),
+      ),
       ...(r.kit
         ? {
             kit: {

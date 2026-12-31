@@ -39,7 +39,6 @@
   background: #ffffff;
   color: var(--ink);
 }
-[data-theme="light"] .badge8,
 [data-theme="light"] :is(.binfo, .slist) {
   background: #eef0fa;
 }
@@ -195,4 +194,21 @@
 }
 [data-theme="light"] .gearbox.worn {
   box-shadow: inset 0 0 0 3px #dc9a14;
+}
+
+/* the achievements' grades, dark enough to read on white */
+[data-theme="light"] .gr1 {
+  --gr: #8a5522;
+}
+[data-theme="light"] .gr2 {
+  --gr: #55627e;
+}
+[data-theme="light"] .gr3 {
+  --gr: #8a5f00;
+}
+[data-theme="light"] .gr4 {
+  --gr: #6a35c4;
+}
+[data-theme="light"] .medalinfo {
+  background: #eef0fa;
 }

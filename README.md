@@ -51,6 +51,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `host.js` | Saving on the phone, finding covers, the welcome screen and backup reminders |
 | `cloud.js` | Optional sync |
 | `social.js` | The Friends tab: codes, requests, and what friends see |
+| `medals.js` | Achievements: the list, their pictures and frames, and the section on Home |
 | `gear.js` | The Gear tab: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
 | `fx.js` | Battle and level-up scenes |
 | `sound.js` | Sound effects and music, made on the spot by a tiny synthesizer |
@@ -76,6 +77,7 @@ Short names used throughout: `b` is a book, `id` its key, `w` a word, `k` a day 
 - A push to `main` updates the live site within a few minutes.
 - To try it on a computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 - **Monsters are remembered by their place in `BEASTS` (`art.js`).** Add new ones at the end, and never remove or reorder them.
+- To add an achievement, add a line in `achievements()` and a 14 by 14 picture in `MEDAL_PICS` (`medals.js`). Its grade (1 bronze to 4 mythic) picks the frame. Never change an existing id. When adding several at once, raise `ACH_SET` so people get one message about them.
 - To add gear, add an entry to `GEAR` (`gear.js`). It then fits every hero by itself. Keep the ids of existing pieces.
 - Text from people or websites must go through `esc()` before it is placed in a page.
 - To rebuild `firebase.js`: `npm i firebase esbuild`, then `npx esbuild src/fb-entry.js --bundle --minify --format=iife --target=safari15,chrome100 --outfile=firebase.js`

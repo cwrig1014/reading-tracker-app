@@ -187,6 +187,10 @@ function socialStart() {
     (l) => {
       links = l.filter((x) => Array.isArray(x.who) && x.who.includes(uid) && x.from && x.to);
       saveFriends();
+      if (friendLinks().length && !settings.rpg?.friend) {
+        achMark("friend");
+        rpgCheck();
+      }
       friendsDraw();
       readCards(true);
     },

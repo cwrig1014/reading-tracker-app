@@ -1,7 +1,7 @@
 // Home tab: levels, classes, quests and achievements. Loaded before the main script; uses its globals.
 // Everything is worked out from the books and words themselves, so nothing can drift out of step.
 // settings.rpg remembers what has been announced and which monsters live in each book:
-// {lvl, ach:[ids], q:number of quests done, owl:true, foes:{bookId:key of its last monster}, mobs:{bookId:[places in BEASTS of the ones before it]}}
+// {lvl, ach:[ids], av:which list of achievements they are from, q:number of quests done, owl/early/poke/friend:true, foes:{bookId:key of its last monster}, mobs:{bookId:[places in BEASTS of the ones before it]}}
 // What each thing earns: a page, a day with reading, a finished book, a note on it, a word, a mastered word, a quest.
 const XP = { page: 1, day: 5, book: 100, review: 25, word: 5, master: 20, quest: 50 };
 const Q_START = "2026-12-27"; // first quest week (weeks start on Sunday)
@@ -322,110 +322,23 @@ function rpgState() {
     skills = Object.entries(gx)
       .map(([g, x]) => ({ g, x: Math.round(x), l: levelOf(x), name: (CLASSES[g] || CLASSES.Other)[0] }))
       .sort((a, b) => b.x - a.x);
-  // achievements
   const st = readingStreak(),
-    bySeries = {};
-  for (const b of all) if (b.series) (bySeries[b.series] = bySeries[b.series] || []).push(b);
-  const sd = Object.values(bySeries).map((m) => [m.filter((b) => b.status === "done").length, m.length]),
-    saga = sd.filter((x) => x[1] >= 5).sort((a, b) => b[0] / b[1] - a[0] / a[1])[0] || [0, 5];
-  const longest = Math.max(0, ...done.map((b) => b.pages || 0)),
-    gap = keys.some((k, i) => i && daysBetween(keys[i - 1], k) >= 14),
-    some = (f) => (f ? 1 : 0);
-  const A = (id, name, desc, ic, have, n = 1, hidden = false) => ({
-    id,
-    name,
-    desc,
-    ic,
-    have: Math.min(n, Math.floor(have)),
-    n,
-    hidden,
-    on: have >= n,
-  });
-  const ach = [
-    A("first", "First Blood", "Finish a book", "sword", done.length),
-    A("five", "Party of Five", "Finish 5 books", "book", done.length, 5),
-    A("ten", "Shelf Raider", "Finish 10 books", "book", done.length, 10),
-    A("b25", "Dragon’s Hoard", "Finish 25 books", "crown", done.length, 25),
-    A("b50", "Living Library", "Finish 50 books", "crown", done.length, 50),
-    A("giant", "Giant Killer", "Finish a book of 500 pages or more", "sword", longest, 500),
-    A("tome", "Tome Slayer", "Finish a book of 1,000 pages or more", "sword", longest, 1000),
-    A(
-      "tri",
-      "Trilogy Complete",
-      "Finish 3 books in one series",
-      "shield",
-      Math.max(0, ...sd.map((x) => x[0])),
-      3,
-    ),
-    A("saga", "Saga Master", "Finish a whole series of 5 or more books", "crown", saga[0], saga[1]),
-    A("multi", "Multiclass", "Finish books in 4 genres", "gem", new Set(done.map(genreOf)).size, 4),
-    A("critic", "Critic’s Quill", "Write 5 reviews", "scroll", reviews, 5),
-    A("perfect", "Flawless Victory", "Give a book a 10", "star", some(done.some((b) => b.score === 10))),
-    A(
-      "retreat",
-      "Tactical Retreat",
-      "Quit a book that isn’t working",
-      "boot",
-      all.filter((b) => b.status === "dnf").length,
-    ),
-    A("p500", "Page Turner", "Read 500 pages", "book", pages, 500),
-    A("p1k", "Thousand Steps", "Read 1,000 pages", "boot", pages, 1000),
-    A("p5k", "Long Road", "Read 5,000 pages", "boot", pages, 5000),
-    A("p10k", "Epic Journey", "Read 10,000 pages", "crown", pages, 10000),
-    A("d50", "Critical Hit", "Read 50 pages in one day", "sword", best, 50),
-    A("d100", "Overkill", "Read 100 pages in one day", "sword", best, 100),
-    A("s3", "Kindling", "Read 3 days in a row", "flame", st.best, 3),
-    A("s7", "Campfire", "Read 7 days in a row", "flame", st.best, 7),
-    A("s30", "Eternal Flame", "Read 30 days in a row", "flame", st.best, 30),
-    A("t25", "Regular", "Read on 25 different days", "moon", keys.length, 25),
-    A("t100", "Centurion", "Read on 100 different days", "shield", keys.length, 100),
-    A("q1", "Quest Taker", "Complete a weekly quest", "scroll", qDone),
-    A("q10", "Guild Member", "Complete 10 weekly quests", "scroll", qDone, 10),
-    A("clear", "Full Clear", "Complete all 3 quests in one week", "star", some(clear)),
-    A("w10", "Word Hunter", "Collect 10 new words", "gem", ws.length, 10),
-    A("w50", "Lexicon", "Collect 50 new words", "gem", ws.length, 50),
-    A("m25", "Wordsmith", "Master 25 words in practice", "gem", mastered, 25),
-    A("made", "World Builder", "Save 5 made-up words", "star", ws.filter((w) => w.made).length, 5),
-    A("l5", "Apprenticed", "Reach level 5", "star", lvl, 5),
-    A("l10", "Double Digits", "Reach level 10", "star", lvl, 10),
-    A("owl", "Night Owl", "Log pages between midnight and 4 a.m.", "moon", some(settings.rpg?.owl), 1, true),
-    A("wind", "Second Wind", "Come back after two weeks away", "flame", some(gap), 1, true),
-    A(
-      "dual",
-      "Dual Wield",
-      "Read 2 books in one day",
-      "sword",
-      some(keys.some((k) => day[k].b.size > 1)),
-      1,
-      true,
-    ),
-    A(
-      "speed",
-      "Speedrun",
-      "Finish a book within 3 days of starting it",
-      "boot",
-      some(
-        done.some(
-          (b) =>
-            b.started &&
-            b.finished &&
-            Object.keys(b.reads || {}).length &&
-            daysBetween(b.started, b.finished) < 3,
-        ),
-      ),
-      1,
-      true,
-    ),
-    A(
-      "ny",
-      "New Chapter",
-      "Read on New Year’s Day",
-      "star",
-      some(keys.some((k) => k.endsWith("-01-01"))),
-      1,
-      true,
-    ),
-  ];
+    ach = achievements({
+      all,
+      done,
+      ws,
+      day,
+      keys,
+      pages,
+      best,
+      reviews,
+      mastered,
+      lvl,
+      qDone,
+      weeks,
+      st,
+      skills,
+    });
   return {
     xp,
     lvl,
@@ -468,7 +381,7 @@ function setActive(id) {
 
 // What Home is showing.
 //   rBeast     the bestiary is open, and rBeastPick is the monster tapped in it
-//   rAll, rPick  all achievements shown, and the one tapped
+//   rAll, rPick  all achievements shown, and the one tapped (its place, then its id: see medalGrid in medals.js)
 let rBeast = false,
   rBeastPick = null,
   rAll = false,
@@ -564,14 +477,7 @@ function renderHome() {
   const met = beastLog(),
     seen = [...met.keys()].slice(-4).reverse();
   h += `<section class="win"><div class="wh"><h2>Bestiary</h2><span>${met.size} of ${BEASTS.length} met</span></div>${seen.length ? `<div class="beasts recent">${seen.map((k) => beastTile(BEAST[k], met)).join("")}</div>` : ""}<p class="region">You are in <b>${REGIONS[regionOf(s.lvl)][0]}</b>.${REGIONS[regionOf(s.lvl) + 1] ? ` New monsters at level ${REGIONS[regionOf(s.lvl) + 1][1]}.` : ""}</p><button class="btn ghost" type="button" data-g="beasts">Open the bestiary</button></section>`;
-  const got = s.ach.filter((a) => a.on),
-    todo = s.ach.filter((a) => !a.on && !a.hidden).sort((a, b) => b.have / b.n - a.have / a.n),
-    show = rAll
-      ? [...got, ...todo, ...s.ach.filter((a) => !a.on && a.hidden)]
-      : [...got.slice(-5), ...todo.slice(0, 5)],
-    p = s.ach.find((a) => a.id === rPick);
-  h += `<section class="win"><div class="wh"><h2>Achievements</h2><span>${got.length} of ${s.ach.length}</span></div><div class="badges">${show.map((a) => `<button type="button" class="badge8 ${a.on ? "on" : ""}" data-g="ach" data-id="${a.id}" aria-pressed="${rPick === a.id}" aria-label="${a.on || !a.hidden ? esc(a.name) : "Hidden achievement"}">${a.on || !a.hidden ? icon(a.ic, 4, a.on) : `<span class="qm">?</span>`}</button>`).join("")}</div>
-    <div class="achinfo" role="status">${p ? (p.hidden && !p.on ? "<b>???</b> A secret. Keep reading." : `<b>${esc(p.name)}</b> ${esc(p.desc)}${p.on ? " ✓" : p.n > 1 ? ` (${p.have.toLocaleString()} of ${p.n.toLocaleString()})` : ""}`) : todo[0] ? `<b>Closest:</b> ${esc(todo[0].name)}. ${esc(todo[0].desc)}${todo[0].n > 1 ? ` (${todo[0].have.toLocaleString()} of ${todo[0].n.toLocaleString()})` : ""}` : ""}</div><button class="btn ghost" type="button" data-g="all">${rAll ? "Show fewer" : "See all " + s.ach.length}</button></section>`;
+  h += achSection(s);
   if (s.skills.length)
     h += `<section class="win"><div class="wh"><h2>Skills</h2></div>${s.skills.map((k) => `<button type="button" class="skill" data-g="show" data-id="${k.name}" aria-label="Play the ${k.name} animation">${tile(heroSprite(k.name, 2), regionOf(s.lvl), "sm")}<div><div class="qt"><span>${k.name} <small>${esc(k.g)}</small></span><b>Lv ${k.l}</b></div>${seg(k.x - need(k.l), need(k.l + 1) - need(k.l))}</div></button>`).join("")}</section>`;
   h += `<div class="homefoot"><button class="btn" type="button" data-tab="stats">Full stats</button></div>`;
@@ -751,7 +657,7 @@ function rpgCheck() {
   const on = s.ach.filter((a) => a.on),
     r = settings.rpg;
   if (!r || r.lvl == null) {
-    settings.rpg = { ...(r || {}), lvl: s.lvl, ach: on.map((a) => a.id), q: s.qDone };
+    settings.rpg = { ...(r || {}), lvl: s.lvl, ach: on.map((a) => a.id), av: ACH_SET, q: s.qDone };
     persistSettings();
     return;
   }
@@ -789,21 +695,29 @@ function rpgCheck() {
       text: `+${(s.qDone - (r.q || 0)) * XP.quest} XP`,
       art: icon("scroll", 4),
     });
-  fresh.forEach((a) => pop({ snd: "achievement", head: a.name, text: a.desc, art: icon(a.ic, 4) }));
+  // when the list itself has grown, one message covers everything already earned
+  if (r.av !== ACH_SET && fresh.length > 1)
+    pop({
+      snd: "achievement",
+      head: `${fresh.length} new achievements`,
+      text: "Your reading already earned them.",
+      art: medal(fresh.sort((a, b) => b.grade - a.grade)[0], 2),
+    });
+  else fresh.forEach(achPop);
   settings.rpg = {
     ...r,
     lvl: Math.max(r.lvl, s.lvl),
     ach: [...new Set([...(r.ach || []), ...on.map((a) => a.id)])],
+    av: ACH_SET,
     q: Math.max(r.q || 0, s.qDone),
   };
   persistSettings();
 }
 // called whenever pages are logged, from any tab
 function rpgLogged() {
-  if (new Date().getHours() < 4 && !settings.rpg?.owl) {
-    settings.rpg = { ...(settings.rpg || {}), owl: true };
-    persistSettings();
-  }
+  const h = new Date().getHours();
+  if (h < 4) achMark("owl");
+  if (h >= 5 && h < 7) achMark("early");
 }
 
 // Scroll to a book's open panel.
@@ -908,6 +822,7 @@ document.addEventListener("click", (e) => {
   // tap the monster in the battle: a little hop, and its noise
   if (a === "poke") {
     sfx("beast", id);
+    countPoke(id);
     t.classList.remove("hop");
     t.offsetWidth; // lets the hop start over when tapped again quickly
     t.classList.add("hop");
