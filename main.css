@@ -1,6 +1,6 @@
 /* The base styles for every screen: layout, cards, buttons, forms, lists, stats and covers.
    The other style files load after this one and change the look, so a rule there wins over the same rule here:
-   words, ease, rpg, theme, library, battle, host.
+   words, ease, rpg, theme, library, battle, social, nav, guide, light, host.
    Colors are set once in :root below (and again in theme.css and battle.css) and used as var(--name). */
 /* Layout: library-card column — a shelf of books in progress, a finished-books ledger with stamped scores, and a year-in-books stats page. */
 :root {

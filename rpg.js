@@ -446,7 +446,15 @@ function renderHome() {
       ${n ? `<div class="trail" role="img" aria-label="Fight ${k + 1} of ${n + 1}">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i < k ? "won" : i === k ? "now" : ""} ${i === n ? "end" : ""}"></i>`).join("")}</div>` : ""}
       <div class="acts3"><button class="btn" type="button" data-act="finishOpen" data-id="${id}" aria-expanded="${mode === "finish"}">Finished</button><button class="btn" type="button" data-w="panel" data-id="${id}" aria-expanded="${mode === "word"}">+ Word</button><button class="btn" type="button" data-act="editOpen" data-id="${id}" aria-expanded="${mode === "edit"}">Edit</button></div>
       <div id="bp-${id}">${mode === "finish" ? finishPanel(id, b) : mode === "edit" ? editPanel(id, b) : mode === "dnf" ? dnfPanel(id, b) : ""}</div>${mode === "word" || wCount(id) ? wordStrip(id) : ""}</div>`;
-  } else ask2 = `<button class="btn primary" type="button" data-tab="want">Choose a book</button>`;
+  } else if (!Object.keys(books).length) {
+    say = "No foe in sight. Add a book to begin your first battle.";
+    ask2 = `<button class="btn primary" type="button" data-gd="start">Add my first book</button>`;
+  } else if (list("want").length)
+    ask2 = `<button class="btn primary" type="button" data-tab="want">Choose a book</button>`;
+  else {
+    say = "No foe in sight. Start a book to begin your next battle.";
+    ask2 = `<button class="btn primary" type="button" data-act="openAdd" data-status="reading">Start a book</button>`;
+  }
   let h = `<section class="arena"><div class="field z${zone}"><span class="ground g1"></span><span class="ground g2"></span>${them}
     <div class="campfire">${s.today ? `<span class="fire">${img(ART.f[0], 2)}${img(ART.f[1], 2)}</span>` : img(ART.f[2], 2)}<span>${s.today ? `${s.streak.cur}-day streak` : "Not yet today"}</span></div>
     <span class="fighter you" id="you">${heroSprite(s.cls, 4, myKit(), true)}</span>
@@ -461,9 +469,10 @@ function renderHome() {
       left = t ? r1(Math.max(0, fightEnd(b, k) - (b.current || 0))) : null;
     h += `<section class="win bench">${m ? tile(foeImg(m, 2), zone, "sm") : ""}<div><b>${esc(b.title)}</b><small>${[m && m[1], left != null && left + (b.unit === "pages" ? " pages" : b.unit === "percent" ? "%" : " h") + " left"].filter(Boolean).join(", ")}</small></div><button class="btn" type="button" data-g="switch" data-id="${id}" aria-label="Switch to ${esc(b.title)}">Switch</button></section>`;
   }
-  h +=
-    `<button class="btn" type="button" data-act="openAdd" data-status="reading">+ Start a book</button>` +
-    coverBar();
+  // the battle offers it already when there's nothing to choose from
+  if (act || list("want").length)
+    h += `<button class="btn" type="button" data-act="openAdd" data-status="reading">+ Start a book</button>`;
+  h += coverBar();
   const end = addDays(fromKey(s.week.start), 6),
     dl = daysBetween(todayK(), key(end)) + 1;
   h += `<section class="win"><div class="wh"><h2>Weekly quests</h2><span>${dl === 1 ? "Last day" : dl + " days left"}</span></div>${s.week.q

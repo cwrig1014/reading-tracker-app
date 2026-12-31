@@ -48,7 +48,8 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `backup.js` | Backup and restore |
 | `settings.js` | The Settings page, with light and dark colors |
 | `sources.js` | Look-ups: Open Library, Wiktionary and Wikipedia |
-| `host.js` | Saving on the phone, finding covers, the welcome screen and backup reminders |
+| `guide.js` | The first-run guide: picking a first book, setting it up, and the tip in the first battle |
+| `host.js` | Saving on the phone, finding covers, the install steps and backup reminders |
 | `cloud.js` | Optional sync |
 | `social.js` | The Friends tab: codes, requests, and what friends see |
 | `medals.js` | Achievements: the list, their pictures and frames, and the section on Hero |

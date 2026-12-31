@@ -295,7 +295,7 @@ addEventListener("appinstalled", () => {
 });
 const shareIcon = `<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15V2M6 5.5 10 1.8l4 3.7M6 9.5H3v12h14v-12h-3"/></svg>`;
 
-// The card at the top of Home: how to install, adding a first book, or a backup reminder. Empty when none applies.
+// The card at the top of Home: how to install, the first-run guide, or a backup reminder. Empty when none applies.
 function hostCard() {
   if (lab || tab !== "home" || rBeast || !document.getElementById("addCard").hidden) return "";
   const n = Object.keys(books).length,
@@ -305,8 +305,7 @@ function hostCard() {
     return `<section class="win hello">${mage}<h2>Welcome to Reading Log</h2><p>Your books become battles. Log the page you're on to fight the monsters inside.</p><p><b>First, put it on your Home Screen.</b> Your log is saved on your phone, and it's safest there.</p>
     ${isIOS ? `<ol><li>Tap Share ${shareIcon} at the bottom or top of Safari. You may need to tap ••• first.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open Reading Log from its new icon.</li></ol>` : installEvt ? `<button class="btn primary" type="button" data-h="install">Add to Home Screen</button>` : `<p>In your browser's menu, choose <b>Add to Home screen</b> or <b>Install app</b>.</p>`}
     <button class="btn ghost" type="button" data-h="browser">Keep using it in the browser</button></section>`;
-  if (!n && !host.hello)
-    return `<section class="win hello">${mage}<h2>What are you reading?</h2><p>Add your book and its first monster appears. Type the title and the author, page count and cover are filled in for you.</p><button class="btn primary" type="button" data-act="openAdd" data-status="reading">Add my book</button><button class="btn ghost" type="button" data-h="hello">Look around first</button><button class="btn ghost" type="button" data-h="restore">I have a backup</button><button class="btn ghost" type="button" data-c="open">I use this on another device</button></section>`;
+  if (!n && !host.hello) return guideCard(); // see guide.js
   const since =
     host.backup ||
     Object.values(books)
@@ -334,7 +333,7 @@ function hostUI() {
   }
   const h = hostCard(),
     hi =
-      h.includes('hello"') ||
+      h.includes('class="win hello') ||
       (!lab && tab === "home" && !Object.keys(books).length && !document.getElementById("addCard").hidden);
   if (el._h !== h) {
     el._h = h;
@@ -342,6 +341,8 @@ function hostUI() {
   }
   el.hidden = !h;
   document.getElementById("v-home").classList.toggle("under", hi);
+  document.documentElement.classList.toggle("guiding", h.includes('class="win hello'));
+  coach();
 }
 
 // The buttons on that card: data-h says what to do.

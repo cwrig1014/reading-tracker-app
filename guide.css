@@ -1,0 +1,146 @@
+/* The first-run guide: picking a book, setting it up, and the tip in the first battle */
+
+/* nothing else to visit yet, so the bar and the title step aside */
+.guiding :is(.tabs, .topbar) {
+  display: none;
+}
+.guide .gstep,
+#coach .gstep {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.guide > h2,
+.guide p {
+  margin: 0;
+}
+.guide .gform {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.gform > * {
+  width: 100%;
+}
+.gform label.f {
+  text-align: left;
+}
+.guide .gnote:empty {
+  display: none;
+}
+.gmore {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* what the library found */
+.gpicks {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.match.gpick {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.gpick > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gpick b {
+  color: var(--fg);
+}
+
+/* the chosen book */
+.gbook {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+.gbook > div {
+  min-width: 0;
+}
+.gbook h2 {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.gfmt {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.gfmt button {
+  min-height: 44px;
+  padding-inline: 4px;
+  font-size: 14px;
+}
+.gnums {
+  align-items: end;
+}
+.ghero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+.ghero .mirror {
+  flex: none;
+  width: 104px;
+  height: 116px;
+}
+.ghero > div:last-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hello .ghero p {
+  font-size: 15px;
+}
+.guide .err:empty {
+  display: none;
+}
+
+/* the tip in the battle, pointing up at the page box */
+#coach {
+  position: relative;
+  margin-top: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+#coach::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 34px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border: inherit;
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}
+#coach p {
+  margin: 0;
+}
+#coach .row {
+  margin-top: 4px;
+}
