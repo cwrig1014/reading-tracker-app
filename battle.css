@@ -110,6 +110,33 @@ textarea {
     transform: translate(30px, -16px);
   }
 }
+/* the monster is a button: tap it and it hops */
+button.mon {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mon.hop .spr {
+  animation: hop 0.34s steps(8);
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translateY(2px) scaleY(0.96);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+  85% {
+    transform: translateY(2px) scaleY(0.96);
+  }
+}
 .mon.hit .spr {
   animation: hit 0.5s steps(4) 0.2s;
 }

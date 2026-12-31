@@ -4,6 +4,30 @@ A reading log that turns books into battles. Log the page you're on, and you hit
 
 **Use it:** https://cwrig1014.github.io/reading-tracker-app/
 
+## Put it on your phone
+
+It installs from the browser, with no app store. Afterwards it opens from its own icon, fills the screen, and works without a connection.
+
+**iPhone or iPad**
+
+1. Open the link above in **Safari**.
+2. Tap the **Share** button (a square with an arrow pointing up). If you don't see it, tap **•••** first.
+3. Tap **Add to Home Screen**. You may need to scroll down or tap **More**.
+4. Leave **Open as Web App** on if you see it, then tap **Add**.
+5. Open **Reading Log** from its new icon, and use the icon from then on. Safari keeps a separate log.
+
+**Android**
+
+1. Open the link in **Chrome**.
+2. Tap **Add to Home Screen** on the welcome screen, or open the **⋮** menu and choose **Add to Home screen** or **Install app**.
+3. Open it from its new icon.
+
+**Computer:** in Chrome or Edge, click the install icon at the right end of the address bar. It also works in any browser without installing.
+
+To use one log on several devices, turn on **Settings → Sync across devices** and sign in with the same Google account on each. New versions arrive by themselves: they download when you open the app online, and show up the next time you open it.
+
+## About the code
+
 It is a static site: plain JavaScript, HTML and CSS, with no framework and nothing to build. No account is needed and there is no tracking.
 
 ## Where to find things

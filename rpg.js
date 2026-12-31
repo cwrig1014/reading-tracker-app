@@ -517,7 +517,7 @@ function renderHome() {
           : "How many hours in?";
     if (m) {
       them = `<div class="plate2 them"><h2>${m[1]}</h2><div class="gauge hpg">HP<i role="img" aria-label="${t ? r1(left) + u + " left" : ""}"><u style="width:${t ? Math.min(100, (left / (to - from)) * 100) : 100}%"></u></i></div><div class="ln"><span>${boss ? "Boss" : n ? `Fight ${k + 1} of ${n + 1}` : "One fight"}</span><b>${t ? r1(left) + u : ""}</b></div></div>
-      <span class="mon" data-mon="${id}">${foeImg(m, 4)}</span>`;
+      <button type="button" class="mon" data-mon="${id}" data-g="poke" data-id="${m[0]}" aria-label="Poke ${m[1]}">${foeImg(m, 4)}</button>`;
       say =
         rSay && rSay.id === id
           ? esc(rSay.text)
@@ -899,10 +899,19 @@ document.addEventListener("click", (e) => {
     window.scrollTo(0, 0);
     return;
   }
+  // tap the monster in the battle: a little hop, and its noise
+  if (a === "poke") {
+    sfx("beast", id);
+    t.classList.remove("hop");
+    t.offsetWidth; // lets the hop start over when tapped again quickly
+    t.classList.add("hop");
+    return;
+  }
   if (a === "beast") {
     const from = rBeast;
     rBeast = true;
     rBeastPick = from && rBeastPick === id ? null : id;
+    if (rBeastPick && beastLog().has(id)) sfx("beast", id); // only monsters you've met make a sound
     render();
     if (!from)
       document

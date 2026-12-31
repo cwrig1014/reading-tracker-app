@@ -230,9 +230,183 @@ const SFX = {
   // practice: a word you knew, and one to see again (soft, not a buzzer)
   right: (K, t) => run(K, t, ["A5", "D6"], 0.075, { wave: 0.25, v: 0.12, d: 0.2 }),
   wrong: (K, t) => run(K, t, ["F4", "D4"], 0.13, { wave: "triangle", v: 0.24, d: 0.22 }),
+  // a monster's own noise, by its key
+  beast(K, t, who) {
+    const [kind, p] = BEAST_VOICE[who] || ["growl", 1],
+      even = (EVEN[kind] || 1) * (p < 0.75 ? 1.25 : 1),
+      at = (play) => (o) => play({ ...o, v: o.v * even });
+    VOICE[kind]({ tone: at(K.tone), noise: at(K.noise) }, t, p);
+  },
   // a taste of the volume while setting it
   hello: (K, t) => run(K, t, ["D5", "A5", "D6"], 0.08, { wave: 0.25, v: 0.12 }),
 };
+// ---------- monster voices ----------
+// One voice per kind of creature. p is how high it is: 1 is ordinary, 2 is small and shrill, 0.5 is huge.
+// Bigger creatures also take longer over it.
+const VOICE = {
+  squeak(K, t, p) {
+    for (let i = 0; i < 2; i++)
+      K.tone({ t: t + i * 0.11, f: 1300 * p, to: 2000 * p, d: 0.08, v: 0.1, wave: 0.25, fall: false });
+  },
+  flutter(K, t, p) {
+    for (let i = 0; i < 4; i++) K.noise({ t: t + i * 0.06, d: 0.05, v: 0.4, f: 900 * p, to: 500 * p });
+    K.tone({ t: t + 0.1, f: 2500 * p, to: 1700 * p, d: 0.14, v: 0.09, wave: 0.125, wobble: 180 });
+  },
+  blob(K, t, p) {
+    K.tone({ t, f: 170 * p, to: 430 * p, d: 0.13, v: 0.26, wave: 0.5, fall: false });
+    K.tone({ t: t + 0.14, f: 390 * p, to: 200 * p, d: 0.17, v: 0.26, wave: "triangle" });
+  },
+  puff(K, t, p) {
+    K.tone({ t, f: 330 * p, to: 500 * p, d: 0.07, v: 0.2, wave: "triangle" });
+    K.noise({ t: t + 0.06, d: 0.3, v: 0.3, f: 2600 * p, to: 900 * p });
+  },
+  cackle(K, t, p) {
+    [1, 1.25, 1.1, 0.9].forEach((x, i) =>
+      K.tone({ t: t + i * 0.085, f: 430 * p * x, to: 330 * p * x, d: 0.07, v: 0.15, wave: 0.25 }),
+    );
+  },
+  rattle(K, t, p) {
+    [0, 0.05, 0.09, 0.17, 0.21, 0.29].forEach((x, i) =>
+      K.tone({ t: t + x, f: (i % 2 ? 900 : 1250) * p, to: 700 * p, d: 0.035, v: 0.2, wave: "triangle" }),
+    );
+  },
+  skitter(K, t, p) {
+    for (let i = 0; i < 7; i++)
+      K.noise({ t: t + i * 0.042, d: 0.02, v: 0.5, f: (i % 2 ? 3200 : 2300) * p, q: 5 });
+    K.noise({ t: t + 0.3, d: 0.18, v: 0.22, f: 4200 * p, to: 2600 * p, q: 2 });
+  },
+  groan(K, t, p) {
+    const d = 0.6 / Math.sqrt(p);
+    K.tone({ t, f: 165 * p, to: 105 * p, d, v: 0.15, wave: 0.125, fall: false, wobble: 9 });
+    K.tone({ t, f: 330 * p, to: 215 * p, d, v: 0.1, wave: "triangle", fall: false, wobble: 14 });
+  },
+  moan(K, t, p) {
+    K.tone({ t, f: 390 * p, to: 640 * p, d: 0.36, v: 0.17, wave: "sine", fall: false, wobble: 22 });
+    K.tone({ t: t + 0.32, f: 640 * p, to: 330 * p, d: 0.5, v: 0.17, wave: "sine", wobble: 26 });
+  },
+  growl(K, t, p) {
+    const d = 0.42 / Math.sqrt(p);
+    K.tone({ t, f: 120 * p, to: 88 * p, d, v: 0.2, wave: 0.125, fall: false, wobble: 26 * p });
+    K.tone({ t, f: 243 * p, to: 170 * p, d, v: 0.11, wave: 0.25, fall: false, wobble: 34 * p });
+    K.noise({ t, d, v: 0.25, f: 650 * p, to: 420 * p });
+  },
+  howl(K, t, p) {
+    K.tone({ t, f: 300 * p, to: 590 * p, d: 0.24, v: 0.15, wave: 0.25, fall: false });
+    K.tone({ t: t + 0.23, f: 590 * p, to: 410 * p, d: 0.6, v: 0.15, wave: 0.25, wobble: 11 });
+  },
+  hiss(K, t, p) {
+    K.noise({ t, d: 0.5, v: 0.3, f: 5200 * p, to: 3300 * p, q: 1.5, fall: false });
+    K.tone({ t, f: 210 * p, to: 150 * p, d: 0.3, v: 0.07, wave: 0.125 });
+  },
+  roar(K, t, p) {
+    const d = 0.62 / Math.sqrt(p);
+    K.tone({ t, f: 150 * p, to: 230 * p, d: d * 0.3, v: 0.2, wave: 0.25, fall: false });
+    K.tone({ t: t + d * 0.28, f: 230 * p, to: 80 * p, d: d * 0.75, v: 0.22, wave: 0.25, wobble: 20 * p });
+    K.noise({ t, d, v: 0.4, f: 900 * p, to: 330 * p });
+  },
+  creak(K, t, p) {
+    for (let i = 0; i < 6; i++)
+      K.tone({ t: t + i * (0.05 + i * 0.008), f: (300 + i * 38) * p, d: 0.03, v: 0.17, wave: 0.125 });
+    K.noise({ t: t + 0.42, d: 0.09, v: 0.4, f: 700 * p, to: 300 * p });
+  },
+  chant(K, t, p) {
+    [1, 1.059, 0.891].forEach((x, i) => {
+      K.tone({ t: t + i * 0.19, f: 196 * p * x, d: 0.25, v: 0.13, wave: 0.25, fall: false, wobble: 4 });
+      K.tone({ t: t + i * 0.19, f: 294 * p * x, d: 0.25, v: 0.09, wave: "triangle", fall: false });
+    });
+  },
+  stone(K, t, p) {
+    const d = 0.5 / Math.sqrt(p);
+    K.noise({ t, d, v: 0.6, f: 420 * p, to: 230 * p, q: 1.5, fall: false });
+    K.tone({ t: t + d * 0.8, f: 210 * p, to: 70 * p, d: 0.2, v: 0.32, wave: "triangle" });
+    K.noise({ t: t + d * 0.8, d: 0.1, v: 0.45, f: 1100 * p, to: 400 * p });
+  },
+  clank(K, t, p) {
+    for (const [x, f] of [
+      [0, 820],
+      [0.13, 640],
+    ]) {
+      K.tone({ t: t + x, f: f * p, d: 0.26, v: 0.1, wave: 0.125 });
+      K.tone({ t: t + x, f: f * p * 1.51, d: 0.2, v: 0.08, wave: "sine" });
+      K.noise({ t: t + x, d: 0.04, v: 0.35, f: 4200 * p });
+    }
+  },
+  screech(K, t, p) {
+    K.tone({ t, f: 1050 * p, to: 1750 * p, d: 0.11, v: 0.12, wave: 0.125, fall: false });
+    K.tone({ t: t + 0.1, f: 1750 * p, to: 800 * p, d: 0.38, v: 0.13, wave: 0.125, wobble: 70 * p });
+    K.noise({ t: t + 0.1, d: 0.3, v: 0.14, f: 3200 * p, to: 1700 * p });
+  },
+  crackle(K, t, p) {
+    [0, 0.05, 0.13, 0.17, 0.26, 0.33, 0.38].forEach((x, i) =>
+      K.noise({ t: t + x, d: 0.03, v: 0.5, f: (1500 + (i % 3) * 1100) * p, q: 2 }),
+    );
+    K.noise({ t, d: 0.5, v: 0.2, f: 700 * p, to: 1700 * p });
+  },
+  stare(K, t, p) {
+    K.tone({ t, f: 415 * p, d: 0.7, v: 0.12, wave: "sine", fall: false });
+    K.tone({ t, f: 440 * p, d: 0.7, v: 0.12, wave: "sine", fall: false });
+    K.tone({ t: t + 0.2, f: 950 * p, to: 470 * p, d: 0.4, v: 0.07, wave: 0.125, wobble: 45 });
+  },
+  gurgle(K, t, p) {
+    [210, 330, 180, 280, 150].forEach((f, i) =>
+      K.tone({ t: t + i * 0.09, f: f * p, to: f * p * 1.6, d: 0.1, v: 0.24, wave: "triangle" }),
+    );
+    K.tone({ t, f: 110 * p, to: 78 * p, d: 0.6, v: 0.1, wave: 0.25, fall: false });
+  },
+  // the dead lords and vampires: a cold chord on an organ
+  organ(K, t, p) {
+    const d = 0.8 / Math.sqrt(p);
+    [1, 1.189, 1.414].forEach((x) =>
+      K.tone({ t, f: 294 * p * x, d, v: 0.075, wave: 0.5, fall: false, wobble: 3 }),
+    );
+    K.tone({ t, f: 147 * p, d, v: 0.16, wave: "triangle", fall: false });
+  },
+  dragon(K, t, p) {
+    const d = 0.95 / Math.sqrt(p);
+    K.noise({ t, d: 0.2, v: 0.25, f: 500 * p, to: 1500 * p, fall: false });
+    K.tone({ t: t + 0.14, f: 250 * p, to: 78 * p, d, v: 0.2, wave: 0.125, wobble: 24 * p });
+    K.tone({ t: t + 0.14, f: 376 * p, to: 112 * p, d, v: 0.12, wave: 0.25, wobble: 30 * p });
+    K.noise({ t: t + 0.16, d, v: 0.45, f: 1700 * p, to: 330 * p });
+  },
+};
+// Who speaks with which voice, and how high: "name:pitch". Names are the monsters' keys in art.js.
+// A new monster needs a line here, or it falls back to a growl.
+const SPEAKS = {
+  squeak: "cave-rat:1 plague-rat:0.76",
+  flutter: "cave-bat:1 blood-bat:0.78",
+  blob: "green-slime:1 blue-slime:1.22 tar-slime:0.72 king-slime:0.5",
+  puff: "sporeling:1 blue-cap:1.3",
+  cackle: "goblin:1 goblin-archer:1.18 goblin-shaman:0.86 goblin-king:0.62 hedge-witch:1.45 imp:1.75",
+  rattle: "skeleton:1 skeleton-archer:1.16 skeleton-guard:0.84 bone-mage:1.34 skeleton-lord:0.6",
+  skitter: "grave-spider:1 skull-spider:0.82 brood-mother:0.55",
+  groan: "zombie:1 plague-doctor:1.35 witherwood:0.7 old-treant:0.5",
+  gurgle: "drowned:1 deep-horror:0.72 abyss-horror:0.55",
+  moan: "ghost:1 wraith:0.8 phantom:1.22 frost-wraith:1.45",
+  growl: "grey-wolf:1.2 dire-wolf:0.9 hellhound:0.72 mimic:1.5 gilded-mimic:1.75",
+  howl: "werewolf:1",
+  hiss: "grass-serpent:1.15 marsh-serpent:0.9 basilisk:0.7 hydra:0.5",
+  roar: "orc:1.25 orc-raider:1.4 orc-warlord:0.8 cave-troll:0.95 frost-troll:1.08 minotaur:0.88 cyclops:0.7 mountain-giant:0.5 labyrinth-king:0.6 arch-demon:0.42",
+  creak: "twigling:1.3",
+  chant:
+    "orc-warlock:0.8 cultist:1 dragon-cultist:1.12 dragon-priest:0.9 jade-priest:1.25 lich:0.7 plague-lich:0.62 high-priest:0.5",
+  stone: "gargoyle:1.25 stone-golem:0.85 ice-golem:1.1 crystal-golem:1.5 furnace-golem:0.7",
+  clank: "haunted-armor:1 blood-knight:1.15 death-knight:0.72 dragon-knight:0.86",
+  screech: "harpy:1 snow-harpy:1.2 raven-lord:0.62 green-wyvern:0.76 frost-wyvern:0.88 storm-wyvern:0.69",
+  crackle: "fire-elemental:0.8 frost-elemental:1.5 storm-elemental:1.1",
+  stare: "watcher:1 void-watcher:0.72",
+  organ: "vampire:1 vampire-bride:1.33 vampire-lord:0.7 reaper:0.5 arch-lich:0.6",
+  dragon:
+    "green-dragon:1.2 white-dragon:1.35 bone-dragon:1.06 storm-dragon:1.12 black-dragon:0.92 shadow-dragon:0.84 ancient-red:0.66 elder-wyrm:0.52",
+};
+// Some kinds of sound seem louder than others. These bring them to about the same level.
+const EVEN = { flutter: 2.1, skitter: 2.4, creak: 2, crackle: 1.8, puff: 1.3, blob: 0.75, stone: 1.2 };
+const BEAST_VOICE = {};
+for (const kind in SPEAKS)
+  for (const x of SPEAKS[kind].split(" ")) {
+    const [who, p] = x.split(":");
+    BEAST_VOICE[who] = [kind, +p];
+  }
+
 // Tiny sounds for pressing things. The first four take turns, so tapping around never repeats one note.
 const TAPS = [
   (K, t) => K.tone({ t, f: "D5", d: 0.05, v: 0.13, wave: "triangle" }),
