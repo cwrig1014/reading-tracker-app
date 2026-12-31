@@ -86,3 +86,28 @@ html {
 .cnote {
   color: var(--stamp);
 }
+
+/* Behave like an app: quick taps don't zoom, and holding a button doesn't select its text or pop up a menu */
+a,
+button,
+label,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+.tabs,
+.hd,
+.field,
+.pix {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* small buttons that were hard to hit */
+.seg button {
+  min-height: 40px;
+}
+.libpick select {
+  min-height: 44px;
+}

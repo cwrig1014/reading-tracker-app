@@ -1189,7 +1189,7 @@ function yearCard() {
     detail = `<b>${fromKey(hmSel).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}:</b> ${d ? `${Math.round(d.total)} pages · ${d.books.map(([t]) => esc(t)).join(", ")}` : "no reading logged"}`;
   }
   return `<div class="card ycard">
-    <div class="yhead"><span class="eyebrow">${Y} in reading days</span><span class="hmsum"><span><b>${days}</b> days · <b>${Math.round(tot).toLocaleString()}</b> pages · longest streak <b>${longest}</b></span></span></div>
+    <div class="yhead"><span class="eyebrow">${Y} in reading days</span><span class="hmsum"><span><b>${days}</b> day${days === 1 ? "" : "s"} · <b>${Math.round(tot).toLocaleString()}</b> pages · longest streak <b>${longest}</b></span></span></div>
     <div class="ywrap"><div class="ymonths" style="grid-template-columns:repeat(${weeks},1fr)">${months}</div>
       <div class="ygrid" data-ystart="${key(start)}" data-weeks="${weeks}" role="img" aria-label="${days} reading days in ${Y}, ${Math.round(tot)} pages">${cells}</div></div>
     <div class="ydetail">${detail}</div>

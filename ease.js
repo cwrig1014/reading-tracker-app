@@ -4,7 +4,8 @@ let toastTimer = null,
   toastUndo = null;
 
 // A message at the bottom of the screen that goes away by itself, with an Undo button when there is something to undo.
-function toast(msg, undo) {
+// label and ms change what the button says and how long the message stays.
+function toast(msg, undo, label = "Undo", ms = undo ? 8000 : 4000) {
   let t = document.getElementById("toast");
   if (!t) {
     t = document.createElement("div");
@@ -13,10 +14,10 @@ function toast(msg, undo) {
     document.body.append(t);
   }
   toastUndo = undo || null;
-  t.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button" data-e="undo">Undo</button>` : ""}`;
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button type="button" data-e="undo">${label}</button>` : ""}`;
   t.classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, undo ? 8000 : 4000);
+  toastTimer = setTimeout(hideToast, ms);
 }
 function hideToast() {
   document.getElementById("toast")?.classList.remove("on");

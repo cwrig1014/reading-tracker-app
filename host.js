@@ -419,9 +419,41 @@ document.addEventListener("submit", () =>
 );
 addEventListener("online", () => fillCovers());
 
-// sw.js keeps the app working offline.
+// ---------- working offline, and updates ----------
+// sw.js keeps a copy of the app on the phone. When a new version arrives it saves that, and then this page has to be
+// loaded again to show it. If the app was only just opened and nothing has been touched, that happens by itself.
+// Otherwise a message offers it, so nothing is lost in the middle of typing.
+let touched = false,
+  lastCheck = Date.now();
+for (const e of ["pointerdown", "keydown"])
+  addEventListener(e, () => (touched = true), { once: true, capture: true });
+
+function newVersion() {
+  if (!touched && !popOn && !fxOn && !document.hidden) location.reload();
+  else toast("A new version is ready.", () => location.reload(), "Update", 20000);
+}
 if (("serviceWorker" in navigator && location.protocol === "https:") || location.hostname === "127.0.0.1")
-  navigator.serviceWorker?.register("sw.js").catch(() => {});
+  navigator.serviceWorker
+    ?.register("sw.js")
+    .then((reg) => {
+      const watch = (w) =>
+        w?.addEventListener("statechange", () => {
+          if (w.state === "activated") newVersion();
+        });
+      // the very first visit installs a copy too, but that isn't an update
+      if (navigator.serviceWorker.controller) {
+        watch(reg.installing);
+        reg.addEventListener("updatefound", () => watch(reg.installing));
+        reg.update().catch(() => {}); // ask now, instead of whenever the browser gets to it
+      }
+      // an installed app can stay open for days, so look again when it comes back to the screen
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden || Date.now() - lastCheck < 600000) return;
+        lastCheck = Date.now();
+        reg.update().catch(() => {});
+      });
+    })
+    .catch(() => {});
 
 // ---------- backups carry your own cover photos too ----------
 const readBackupBase = readBackup,

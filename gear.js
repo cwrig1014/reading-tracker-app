@@ -817,11 +817,11 @@ function gearCheck(s) {
     kit = settings.rpg?.kit,
     fresh = own.filter((id) => !kit?.seen?.includes(id));
   if (!fresh.length || lab?.all) return;
-  if (kit || !Object.keys(books).length) fresh.forEach((id) => gearPop(GEAR_BY[id]));
+  if ((kit && fresh.length < 4) || !Object.keys(books).length) fresh.forEach((id) => gearPop(GEAR_BY[id]));
   else
     pop({
       snd: "achievement",
-      head: fresh.length === 1 ? "You have new gear" : `You have ${fresh.length} pieces of gear`,
+      head: fresh.length === 1 ? "You have new gear" : `${fresh.length} new pieces of gear`,
       text: "Your reading earned them. See the Gear tab.",
       art: icon("armor", 4),
     });

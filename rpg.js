@@ -444,7 +444,7 @@ function renderHome() {
     } else say = ask;
     ask2 = `<form class="hform" data-hform="${id}"><input id="hg-${id}" data-keep type="number" inputmode="decimal" step="any" min="0" ${t ? `max="${t}"` : ""} placeholder="${b.unit === "pages" ? `Page (at ${c})` : b.unit === "percent" ? `% (at ${r1(c)})` : `Hours (at ${r1(c)})`}" aria-label="Progress for ${esc(b.title)}"><button class="btn primary" type="submit">Log</button><label class="when"><input id="hy-${id}" data-keep type="checkbox">I read this yesterday</label></form>`;
     below = `<div class="bk"><div class="bktop">${coverHTML(b, "m", id, true)}<div class="foemid"><h3>${esc(b.title)}</h3>${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
-      <div class="facts"><b>${progText(b)}</b>${t ? `<span>${b.unit === "percent" ? "" : Math.min(100, Math.round((c / t) * 100)) + "%, "}${leftText(b)}</span>` : ""}<span>${p ? `${r1(p.rate)}${b.unit === "percent" ? "%" : " " + unitWord(b.unit)} a day, done by ${fmtDate(p.date, false)}` : `Started ${fmtDate(b.started, false)}`}</span></div></div></div>
+      <div class="facts"><b>${progText(b)}</b>${t ? `<span>${b.unit === "percent" ? "" : Math.min(100, Math.round((c / t) * 100)) + "%, "}${leftText(b)}</span>` : ""}<span>${p ? `${r1(p.rate)}${b.unit === "percent" ? "%" : " " + unitWord(b.unit)} a day${p.days > 365 ? "" : `, done by ${fmtDate(p.date, false)}`}` : `Started ${fmtDate(b.started, false)}`}</span></div></div></div>
       ${n ? `<div class="trail" role="img" aria-label="Fight ${k + 1} of ${n + 1}">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i < k ? "won" : i === k ? "now" : ""} ${i === n ? "end" : ""}"></i>`).join("")}</div>` : ""}
       <div class="acts3"><button class="btn" type="button" data-act="finishOpen" data-id="${id}" aria-expanded="${mode === "finish"}">Finished</button><button class="btn" type="button" data-w="panel" data-id="${id}" aria-expanded="${mode === "word"}">+ Word</button><button class="btn" type="button" data-act="editOpen" data-id="${id}" aria-expanded="${mode === "edit"}">Edit</button></div>
       <div id="bp-${id}">${mode === "finish" ? finishPanel(id, b) : mode === "edit" ? editPanel(id, b) : mode === "dnf" ? dnfPanel(id, b) : ""}</div>${mode === "word" || wCount(id) ? wordStrip(id) : ""}</div>`;
@@ -696,7 +696,8 @@ function rpgCheck() {
       art: icon("scroll", 4),
     });
   // when the list itself has grown, one message covers everything already earned
-  if (r.av !== ACH_SET && fresh.length > 1)
+  // the same goes for a restored backup, or a first sync
+  if ((r.av !== ACH_SET && fresh.length > 1) || fresh.length > 3)
     pop({
       snd: "achievement",
       head: `${fresh.length} new achievements`,

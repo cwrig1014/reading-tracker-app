@@ -24,7 +24,7 @@ It installs from the browser, with no app store. Afterwards it opens from its ow
 
 **Computer:** in Chrome or Edge, click the install icon at the right end of the address bar. It also works in any browser without installing.
 
-To use one log on several devices, turn on **Settings → Sync across devices** and sign in with the same Google account on each. New versions arrive by themselves: they download when you open the app online, and show up the next time you open it.
+To use one log on several devices, turn on **Settings → Sync across devices** and sign in with the same Google account on each. New versions arrive by themselves when you open the app online.
 
 ## Add friends
 
