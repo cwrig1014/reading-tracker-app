@@ -982,7 +982,7 @@ function goalCard(y) {
   return `<div class="card goal"><div class="gl"><span class="eyebrow">${y} reading goal</span>${pill}</div>
     <div class="gl"><span class="gv">${gi.n} of ${gi.g} books</span><button class="btn ghost" data-act="goalEdit">Change</button></div>
     <div class="gtrack"><div class="fill" style="width:${pct}%"></div>${!gi.past && gi.n < gi.g ? `<div class="mark" style="left:calc(${mark}% - 1px)" title="Where you'd be on an even pace"></div>` : ""}</div>
-    ${!gi.past && gi.n < gi.g ? `<div class="inline-note">The line marks where an even pace would put you today. ${gi.g - gi.n} to go${y === nowY ? `: about one book every ${Math.max(1, Math.round(((1 - gi.frac) * 365) / (gi.g - gi.n)))} days from here` : ""}.</div>` : ""}
+    ${!gi.past && gi.n < gi.g ? `<div class="inline-note">The line marks where an even pace would put you today. ${gi.g - gi.n} to go${y === nowY ? `: about one book ${Math.max(1, Math.round(((1 - gi.frac) * 365) / (gi.g - gi.n))) === 1 ? "a day" : `every ${Math.max(1, Math.round(((1 - gi.frac) * 365) / (gi.g - gi.n)))} days`} from here` : ""}.</div>` : ""}
   </div>`;
 }
 // pages logged per day across all books, plus which books
@@ -1283,26 +1283,18 @@ function render() {
     words: "New words",
     home: "Home",
     finished: "Library",
-    stats: "Year in books",
-    gear: "Gear",
     friends: "Friends",
-    settings: "Settings",
   }[tab];
-  if (["gear", "friends", "settings"].includes(tab)) document.getElementById("addCard").hidden = true;
-  // Home has its own banner, and Stats is a page inside Home
-  document.querySelector(".wrap>header").hidden = tab === "home";
-  document.getElementById("backHome").hidden = tab !== "stats";
-  for (const t of ["home", "want", "words", "finished", "stats", "gear", "friends", "settings"])
-    document.getElementById("v-" + t).hidden = t !== tab;
-  document
-    .querySelectorAll(".tabs button")
-    .forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === (tab === "stats" ? "home" : tab)));
+  if (!["home", "want", "words", "finished"].includes(tab)) document.getElementById("addCard").hidden = true;
+  drawNav();
+  for (const t of Object.values(BAR).flat()) document.getElementById("v-" + t).hidden = t !== tab;
   ({
     home: renderHome,
     want: renderWant,
     words: renderWords,
     finished: renderLibrary,
     stats: renderStats,
+    hero: renderHero,
     gear: renderGear,
     friends: renderFriends,
     settings: renderSettings,
@@ -1310,7 +1302,7 @@ function render() {
   rpgCheck();
   if (booksReady && settings.rpg?.lvl != null) gearCheck(rpgState());
   document
-    .querySelector('.tabs [data-tab="gear"]')
+    .querySelector('.tabs [data-bar="hero"]')
     .classList.toggle("alert", !!settings.rpg?.kit?.fresh && tab !== "gear");
   shareSoon();
 }

@@ -32,13 +32,6 @@
 [data-theme="light"] :is(input, select, textarea) {
   background: #f6f7fd;
 }
-[data-theme="light"] .tabs {
-  background: #d9ddf0;
-}
-[data-theme="light"] .tabs button[aria-selected="true"] {
-  background: #ffffff;
-  color: var(--ink);
-}
 [data-theme="light"] :is(.binfo, .slist) {
   background: #eef0fa;
 }
@@ -67,23 +60,6 @@
   background: #dc9a14;
 }
 
-.tabs {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-.tabs button {
-  position: relative;
-}
-/* a dot when something in that tab needs a look: new gear, a friend request, or being signed out of sync */
-.tabs button.alert::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  right: 8px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #e5563c;
-}
 /* the Settings page */
 #v-settings .win {
   gap: 12px;
@@ -169,7 +145,7 @@
 /* messages such as "Backup saved" stay in view above the bottom edge */
 .msg:not(:empty) {
   position: sticky;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(12px + var(--bar));
   z-index: 4;
   padding: 11px 14px;
   border: 1px solid var(--line);

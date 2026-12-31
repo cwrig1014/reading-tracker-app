@@ -249,7 +249,7 @@ async function readCards(now) {
 
 // The dot on the tab while someone is waiting for an answer.
 const friendsDot = () =>
-  document.querySelector('.tabs [data-tab="friends"]').classList.toggle("alert", asksForMe().length > 0);
+  document.querySelector('.tabs [data-bar="friends"]').classList.toggle("alert", asksForMe().length > 0);
 function friendsDraw() {
   friendsDot();
   if (tab === "friends") renderFriends();

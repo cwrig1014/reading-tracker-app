@@ -1,4 +1,4 @@
-// Achievements: the list, their pictures, and the section on Home. Harder ones get grander pictures and frames.
+// Achievements: the list, their pictures, and the section on Hero. Harder ones get grander pictures and frames.
 // Which ones you have is worked out from the log each time. settings.rpg.ach only remembers which were announced.
 // Loaded before the main script; uses its globals, the colors in gear.js (GP) and the game in rpg.js.
 
@@ -2006,7 +2006,7 @@ function achievements(x) {
   return out;
 }
 
-// ---------- the section on Home ----------
+// ---------- the section on Hero ----------
 // rAll and rPick (rpg.js): whether the whole list is open, and the one that was tapped.
 const closest = (l) =>
   l.filter((a) => !a.on && !a.hidden).sort((a, b) => b.have / b.n - a.have / a.n || a.grade - b.grade);

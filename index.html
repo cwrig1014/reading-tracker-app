@@ -69,6 +69,7 @@
     <link rel="stylesheet" href="library.css" />
     <link rel="stylesheet" href="battle.css" />
     <link rel="stylesheet" href="social.css" />
+    <link rel="stylesheet" href="nav.css" />
     <link rel="stylesheet" href="light.css" />
     <link rel="stylesheet" href="host.css" />
   </head>
@@ -83,23 +84,37 @@
         <div class="yearcount"><b id="yc">0</b><span id="ycl">books this year</span></div>
       </header>
 
+      <!-- The bar at the bottom of the screen. data-bar is the part of the app it stands for; see BAR in shell.js -->
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="home" aria-selected="true">Home</button>
-        <button role="tab" data-tab="want" aria-selected="false">Up next</button>
-        <button role="tab" data-tab="words" aria-selected="false">Words</button>
-        <button role="tab" data-tab="finished" aria-selected="false">Library</button>
-        <button role="tab" data-tab="gear" aria-selected="false">Gear</button>
-        <button role="tab" data-tab="friends" aria-selected="false">Friends</button>
-        <button role="tab" data-tab="settings" class="gear" aria-selected="false">Settings</button>
+        <button role="tab" data-bar="home" data-tab="home" aria-selected="true">Home</button>
+        <button role="tab" data-bar="books" data-tab="want" aria-selected="false">Books</button>
+        <button role="tab" data-bar="words" data-tab="words" aria-selected="false">Words</button>
+        <button role="tab" data-bar="hero" data-tab="hero" aria-selected="false">Hero</button>
+        <button role="tab" data-bar="friends" data-tab="friends" aria-selected="false">Friends</button>
       </div>
 
-      <button type="button" class="btn" id="backHome" data-tab="home" hidden>‹ Back to Home</button>
+      <!-- The top of the screen: Home's title with the way to Settings, or the way back from a page inside a tab -->
+      <div class="topbar" id="topbar">
+        <b>Reading Log</b>
+        <button type="button" id="cog" data-tab="settings" aria-label="Settings"></button>
+      </div>
+      <div class="bhead" id="subhead" hidden>
+        <button type="button" class="btn" id="backBtn" data-tab="home">Back</button>
+        <h2 id="subTitle"></h2>
+      </div>
+      <!-- Books holds two lists -->
+      <div class="seg wide" id="booksSwitch" role="group" aria-label="Books" hidden>
+        <button type="button" data-tab="want">Up next</button>
+        <button type="button" data-tab="finished">Library</button>
+      </div>
+
       <!-- One box per screen; only the open one is shown -->
       <section class="view" id="v-home"></section>
       <section class="view" id="v-want" hidden></section>
       <section class="view" id="v-words" hidden></section>
       <section class="view" id="v-finished" hidden></section>
       <section class="view" id="v-stats" hidden></section>
+      <section class="view" id="v-hero" hidden></section>
       <section class="view" id="v-gear" hidden></section>
       <section class="view" id="v-friends" hidden></section>
 

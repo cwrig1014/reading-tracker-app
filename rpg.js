@@ -197,6 +197,7 @@ const ICON = {
   moon: ["..aaa...", ".aa.....", "aa....w.", "aa......", "aa...w..", ".aa....a", "..aaaaa.", "........"],
   shield: ["aaaaaaaa", "aAAwwAAa", "aAAwwAAa", "awwwwwwa", "aAAwwAAa", ".aAwwAa.", "..aAAa..", "...aa..."],
   boot: [".aaaa...", ".aaaa...", ".aAaa...", ".aaaa...", ".aAaaaa.", ".aaaaaaa", ".kkkkkkk", "........"],
+  helmet: ["....AA..", "...AA...", "..aaaa..", ".awaaaa.", ".akkkka.", ".aaakaa.", ".aaakaa.", "..aa.aa."],
   armor: ["aa....aa", "aaaaaaaa", "aaAwwAaa", "a.aAAa.a", "..aaaa..", "..AAAA..", "..aaaa..", ".aa..aa."],
   friends: [".aa.....", ".aa..AA.", "aaaa.AA.", "aaaaAAAA", "aaaaAAAA", "aaaaAAAA", ".aa.AAAA", ".aa..AA."],
   gear: ["...aa...", ".aaaaaa.", ".aAAAAa.", "aaA..Aaa", "aaA..Aaa", ".aAAAAa.", ".aaaaaa.", "...aa..."],
@@ -212,6 +213,7 @@ const ICOL = {
   moon: ["#9fb1ff", "#6b7bd0"],
   shield: ["#8b5cf6", "#5b35b5"],
   boot: ["#b0573a", "#7a3520"],
+  helmet: ["#b0bdd6", "#e5563c"],
   armor: ["#b0bdd6", "#6b7a9c"],
   friends: ["#4fb58a", "#c77bd1"],
   gear: ["#94a6cc", "#64759f"],
@@ -397,10 +399,6 @@ function renderHome() {
   const el = document.getElementById("v-home"),
     s = rpgState();
   assignFoes(s.lvl);
-  if (rBeast) {
-    paint(el, beastPage(s));
-    return;
-  }
   const pct = ((s.xp - s.lo) / (s.hi - s.lo)) * 100;
   const act = activeBook(),
     zone = regionOf(s.lvl);
@@ -474,12 +472,6 @@ function renderHome() {
       return `<div class="quest ${ok ? "ok" : ""}"><span class="box" aria-hidden="true">${ok ? "✓" : ""}</span><div><div class="qt"><span>${esc(q.t)}</span><b>${ok ? "Done" : "+" + XP.quest + " XP"}</b></div>${seg(q.have, q.n)}<small>${q.have} of ${q.n}</small></div></div>`;
     })
     .join("")}</section>`;
-  const met = beastLog(),
-    seen = [...met.keys()].slice(-4).reverse();
-  h += `<section class="win"><div class="wh"><h2>Bestiary</h2><span>${met.size} of ${BEASTS.length} met</span></div>${seen.length ? `<div class="beasts recent">${seen.map((k) => beastTile(BEAST[k], met)).join("")}</div>` : ""}<p class="region">You are in <b>${REGIONS[regionOf(s.lvl)][0]}</b>.${REGIONS[regionOf(s.lvl) + 1] ? ` New monsters at level ${REGIONS[regionOf(s.lvl) + 1][1]}.` : ""}</p><button class="btn ghost" type="button" data-g="beasts">Open the bestiary</button></section>`;
-  h += achSection(s);
-  if (s.skills.length)
-    h += `<section class="win"><div class="wh"><h2>Skills</h2></div>${s.skills.map((k) => `<button type="button" class="skill" data-g="show" data-id="${k.name}" aria-label="Play the ${k.name} animation">${tile(heroSprite(k.name, 2), regionOf(s.lvl), "sm")}<div><div class="qt"><span>${k.name} <small>${esc(k.g)}</small></span><b>Lv ${k.l}</b></div>${seg(k.x - need(k.l), need(k.l + 1) - need(k.l))}</div></button>`).join("")}</section>`;
   h += `<div class="homefoot"><button class="btn" type="button" data-tab="stats">Full stats</button></div>`;
   paint(el, h);
   const f = document.getElementById("xpfill");
@@ -491,6 +483,27 @@ function renderHome() {
     f.style.width = pct + "%";
   }
   rPct = pct;
+}
+
+// ---------- Hero ----------
+// You: your hero with its level and gear, then achievements, the bestiary and skills.
+function renderHero() {
+  const el = document.getElementById("v-hero"),
+    s = rpgState();
+  if (rBeast) return paint(el, beastPage(s));
+  const kit = myKit(),
+    own = gearState(s).filter((g) => g.own).length;
+  let h = `<section class="win"><div class="mirror z${regionOf(s.lvl)}">${heroSprite(s.cls, 5, kit, true)}</div>
+    <div class="wh"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b class="lv">Lv ${s.lvl}</b></div>
+    <div class="herolvl">${seg(s.xp - s.lo, s.hi - s.lo)}<small>${(s.hi - s.xp).toLocaleString()} XP to level ${s.lvl + 1}</small></div>
+    <button class="btn ${settings.rpg?.kit?.fresh ? "alert" : ""}" type="button" data-tab="gear">Change gear <small>${own} of ${GEAR.length}</small></button></section>`;
+  h += achSection(s);
+  const met = beastLog(),
+    seen = [...met.keys()].slice(-4).reverse();
+  h += `<section class="win"><div class="wh"><h2>Bestiary</h2><span>${met.size} of ${BEASTS.length} met</span></div>${seen.length ? `<div class="beasts recent">${seen.map((k) => beastTile(BEAST[k], met)).join("")}</div>` : ""}<p class="region">You are in <b>${REGIONS[regionOf(s.lvl)][0]}</b>.${REGIONS[regionOf(s.lvl) + 1] ? ` New monsters at level ${REGIONS[regionOf(s.lvl) + 1][1]}.` : ""}</p><button class="btn ghost" type="button" data-g="beasts">Open the bestiary</button></section>`;
+  if (s.skills.length)
+    h += `<section class="win"><div class="wh"><h2>Skills</h2></div>${s.skills.map((k) => `<button type="button" class="skill" data-g="show" data-id="${k.name}" aria-label="Play the ${k.name} animation">${tile(heroSprite(k.name, 2), regionOf(s.lvl), "sm")}<div><div class="qt"><span>${k.name} <small>${esc(k.g)}</small></span><b>Lv ${k.l}</b></div>${seg(k.x - need(k.l), need(k.l + 1) - need(k.l))}</div></button>`).join("")}</section>`;
+  paint(el, h);
 }
 
 // ---------- bestiary ----------
@@ -869,7 +882,6 @@ document.addEventListener("click", (e) => {
     rBeast = false;
     render();
   }
-  if (nav && !nav.closest(".tabs")) setTimeout(() => window.scrollTo(0, 0));
   const t = e.target.closest("[data-g]");
   if (!t) return;
   const a = t.dataset.g,
@@ -883,10 +895,11 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (a === "beasts") {
+    if (!rBeast) pageY.hero = scrollY;
     rBeast = !rBeast;
     rBeastPick = null;
     render();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, rBeast ? 0 : pageY.hero || 0);
     return;
   }
   // tap the monster in the battle: a little hop, and its noise
@@ -900,13 +913,14 @@ document.addEventListener("click", (e) => {
   }
   if (a === "beast") {
     const from = rBeast;
+    if (!from) pageY.hero = scrollY;
     rBeast = true;
     rBeastPick = from && rBeastPick === id ? null : id;
     if (rBeastPick && beastLog().has(id)) sfx("beast", id); // only monsters you've met make a sound
     render();
     if (!from)
       document
-        .querySelector(`#v-home [data-g="beast"][data-id="${id}"]`)
+        .querySelector(`#v-hero [data-g="beast"][data-id="${id}"]`)
         ?.scrollIntoView({ block: "center" });
     return;
   }

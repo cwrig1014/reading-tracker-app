@@ -2,15 +2,82 @@
 // Loaded after rpg.js and before the main script.
 
 // ---------- banner and tabs ----------
-const TAB_ICON = {
-  home: "flame",
-  want: "scroll",
-  words: "gem",
-  finished: "book",
-  gear: "armor",
-  friends: "friends",
-  settings: "gear",
+// The bar has five parts. Some hold more than one page: tab is always the page that's open.
+const BAR = {
+  home: ["home", "stats", "settings"],
+  books: ["want", "finished"],
+  words: ["words"],
+  hero: ["hero", "gear"],
+  friends: ["friends"],
 };
+const barOf = (t) => Object.keys(BAR).find((k) => BAR[k].includes(t));
+const BAR_ICON = { home: "flame", books: "book", words: "gem", hero: "helmet", friends: "friends" };
+
+// Pages inside another one: where Back goes, and their title.
+const SUB = { stats: ["home", "Year in books"], settings: ["home", "Settings"], gear: ["hero", "Gear"] };
+
+const pageY = {}; // how far down each page was when it was left
+
+// Shows which part is open, and what goes at the top of the page. Called by render() in main.js.
+function drawNav() {
+  const part = barOf(tab),
+    books = document.querySelector('.tabs [data-bar="books"]');
+  if (part === "books") books.dataset.tab = tab; // Books comes back to the list you left
+  document
+    .querySelectorAll(".tabs button")
+    .forEach((b) => b.setAttribute("aria-selected", b.dataset.bar === part));
+  const s = SUB[tab];
+  document.getElementById("topbar").hidden = tab !== "home";
+  document.getElementById("subhead").hidden = !s;
+  if (s) {
+    document.getElementById("backBtn").dataset.tab = s[0];
+    document.getElementById("subTitle").textContent = s[1];
+  }
+  document.getElementById("booksSwitch").hidden = part !== "books";
+  document
+    .querySelectorAll("#booksSwitch button")
+    .forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+  // the banner is for pages without a big picture of their own
+  document.querySelector(".wrap>header").hidden = !!s || ["home", "hero"].includes(tab);
+}
+
+// Each page keeps its place. Tapping the part you're already in goes back to its top.
+// The first listener notes where you were. The second runs last, once the new page is drawn.
+let navFrom = null;
+addEventListener(
+  "click",
+  (e) => {
+    navFrom = e.target.closest?.("[data-tab]") ? tab : null;
+    if (navFrom) pageY[navFrom] = scrollY;
+  },
+  true,
+);
+addEventListener("click", (e) => {
+  const t = navFrom && e.target.closest?.("[data-tab]");
+  if (!t) return;
+  const again = t.dataset.bar && barOf(navFrom) === t.dataset.bar,
+    keep = !again && (t.dataset.bar || t.id === "backBtn");
+  if (navFrom === tab && again) scrollTo({ top: 0, behavior: fxCalm() ? "auto" : "smooth" });
+  else scrollTo(0, keep ? pageY[tab] || 0 : 0);
+});
+
+// Opens a page from code, as if its button had been tapped.
+function openPage(t) {
+  const b = document.getElementById("backBtn");
+  b.dataset.tab = t;
+  b.click();
+  scrollTo(0, 0);
+}
+
+// The bar gets out of the way of the phone's keyboard.
+document.addEventListener("focusin", (e) => {
+  if (
+    matchMedia("(pointer: coarse)").matches &&
+    e.target.matches("input:not([type=checkbox], [type=range]), textarea")
+  )
+    document.documentElement.classList.add("typing");
+});
+document.addEventListener("focusout", () => document.documentElement.classList.remove("typing"));
 
 // Dresses up the top of each tab: icons, the banner with your hero and XP, and the test mode bar.
 function dress() {
@@ -18,12 +85,13 @@ function dress() {
   const hd = document.querySelector(".wrap>header");
   if (!hd.classList.contains("hd")) {
     hd.classList.add("hd");
-    document.querySelector(".tabs").after(hd); // tabs stay put on every tab
+    document.getElementById("subhead").after(hd);
     hd.insertAdjacentHTML("afterbegin", `<span id="hdHero"></span>`);
     hd.insertAdjacentHTML("beforeend", `<div class="seg8 xp" id="hdXp"><i></i></div>`);
-    document.querySelectorAll(".tabs [data-tab]").forEach((b) => {
-      b.innerHTML = `${icon(TAB_ICON[b.dataset.tab], 2, true)}<span>${b.textContent}</span>`;
+    document.querySelectorAll(".tabs button").forEach((b) => {
+      b.innerHTML = `${icon(BAR_ICON[b.dataset.bar], 3, true)}<span>${b.textContent}</span>`;
     });
+    document.getElementById("cog").innerHTML = icon("gear", 3);
   }
   let bar = document.getElementById("labbar");
   if (lab && !bar) {
@@ -32,7 +100,7 @@ function dress() {
     bar.innerHTML = `<span><b>Test mode</b> Nothing here is saved.</span><button type="button" data-l="exit">Exit</button>`;
     document.querySelector(".wrap").prepend(bar);
   } else if (!lab && bar) bar.remove();
-  if (tab === "home") return;
+  if (hd.hidden) return;
   const s = rpgState(),
     k = s.lvl + s.cls + Object.values(myKit());
   if (hd.dataset.k !== k) {

@@ -29,13 +29,6 @@ select,
 textarea {
   background: #0f1330;
 }
-.tabs {
-  background: var(--night);
-  border-color: transparent;
-}
-.tabs button[aria-selected="true"] {
-  background: #1e2650;
-}
 .card,
 .win,
 .ledger,

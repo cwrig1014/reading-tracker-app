@@ -211,7 +211,7 @@ function cloudUI() {
     el.innerHTML = h;
   }
   document.getElementById("cloudSum").textContent = cloudOn() ? "Sync is on" : "Sync across devices";
-  document.querySelector(".tabs .gear").classList.toggle("alert", !!host.lost || cloudState === "ask");
+  document.getElementById("cog").classList.toggle("alert", !!host.lost || cloudState === "ask");
   hostUI();
   if (tab === "friends") renderFriends();
 }

@@ -1,11 +1,4 @@
 /* new-word tracker: the Words tab, the "+ Word" panel on a book, and practice cards */
-.tabs {
-  grid-template-columns: repeat(4, 1fr);
-}
-.tabs button {
-  font-size: 13px;
-  padding-inline: 0;
-}
 .wform {
   display: flex;
   flex-direction: column;

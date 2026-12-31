@@ -24,7 +24,7 @@ It installs from the browser, with no app store. Afterwards it opens from its ow
 
 **Computer:** in Chrome or Edge, click the install icon at the right end of the address bar. It also works in any browser without installing.
 
-To use one log on several devices, turn on **Settings → Sync across devices** and sign in with the same Google account on each. New versions arrive by themselves when you open the app online.
+To use one log on several devices, tap the gear at the top of Home, turn on **Settings → Sync across devices** and sign in with the same Google account on each. New versions arrive by themselves when you open the app online.
 
 ## Add friends
 
@@ -51,8 +51,8 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `host.js` | Saving on the phone, finding covers, the welcome screen and backup reminders |
 | `cloud.js` | Optional sync |
 | `social.js` | The Friends tab: codes, requests, and what friends see |
-| `medals.js` | Achievements: the list, their pictures and frames, and the section on Home |
-| `gear.js` | The Gear tab: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
+| `medals.js` | Achievements: the list, their pictures and frames, and the section on Hero |
+| `gear.js` | The Gear page: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
 | `fx.js` | Battle and level-up scenes |
 | `sound.js` | Sound effects and music, made on the spot by a tiny synthesizer |
 | `art.js`, `anim.js`, `field.js`, `gearfit.js` | Pictures, written as long strings of text |

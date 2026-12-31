@@ -1,0 +1,142 @@
+/* Getting around: the bar at the bottom, the top of Home, pages inside a tab, and the two lists in Books */
+
+/* everything that sits at the bottom edge has to clear the bar and the phone's home line */
+:root {
+  --bar: 62px;
+  --bottom: calc(var(--bar) + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(var(--bar) + 12px);
+}
+body {
+  padding-bottom: calc(var(--bar) + 28px);
+}
+
+/* ---- the bar ---- */
+.tabs {
+  position: fixed;
+  z-index: 8;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  height: var(--bottom);
+  padding: 5px max(8px, calc(50vw - 270px)) calc(5px + env(safe-area-inset-bottom, 0px));
+  background: #0c1026;
+  border-top: 1px solid #262e5c;
+}
+.typing .tabs {
+  display: none;
+}
+.tabs button {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tabs button .pix {
+  opacity: 0.6;
+}
+.tabs button[aria-selected="true"] {
+  color: var(--gold);
+}
+.tabs button[aria-selected="true"] .pix {
+  opacity: 1;
+}
+
+/* a dot when something needs a look: new gear, a friend request, or being signed out of sync */
+.tabs .alert::after,
+.topbar .alert::after,
+.btn.alert::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 15px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e5563c;
+}
+.btn.alert {
+  position: relative;
+}
+.btn.alert::after {
+  top: 7px;
+  left: auto;
+  right: 9px;
+}
+
+/* ---- the top of a page ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: -8px -8px;
+}
+.topbar b {
+  font: 400 25px/1 var(--px);
+}
+.topbar button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.topbar .alert::after {
+  left: auto;
+  right: 6px;
+}
+#subhead h2 {
+  margin: 0;
+}
+.seg.wide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.seg.wide button {
+  min-height: 44px;
+}
+[hidden].topbar,
+[hidden].bhead,
+[hidden].seg {
+  display: none;
+}
+
+/* ---- Hero ---- */
+.herolvl {
+  display: grid;
+  gap: 6px;
+}
+#v-hero .lv {
+  font: 400 19px/1 var(--px);
+}
+#v-hero .btn small {
+  margin-left: 6px;
+  font-weight: 400;
+}
+
+/* ---- light mode ---- */
+[data-theme="light"] .tabs {
+  background: #fbfbff;
+  border-color: #cdd3ea;
+}
+[data-theme="light"] .tabs button[aria-selected="true"] {
+  color: var(--ink);
+}

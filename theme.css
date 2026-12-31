@@ -98,9 +98,6 @@
 .stat,
 .wlist,
 .pcard,
-.tabs {
-  border-radius: 8px;
-}
 .card,
 .stat {
   padding: 14px;
@@ -274,29 +271,6 @@ textarea,
   inset: auto 0 0 0;
   height: 7px;
   background: #0f1330;
-}
-.tabs {
-  gap: 2px;
-  padding: 4px;
-}
-.tabs button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 7px 0 6px;
-  font-size: 12px;
-  border-radius: 5px;
-}
-.tabs button .pix {
-  opacity: 0.55;
-}
-.tabs button[aria-selected="true"] .pix {
-  opacity: 1;
-}
-.tabs button[aria-selected="true"] {
-  background: var(--night);
-  color: var(--gold);
 }
 /* the monster inside a book */
 .rfoe {

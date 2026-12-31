@@ -1,4 +1,4 @@
-// The Gear tab: hats, robes, things to hold and companions, all earned by reading.
+// The Gear page, inside Hero: hats, robes, things to hold and companions, all earned by reading.
 // Gear is only for looks. What you own is worked out from the log each time, like the rest of the game.
 // settings.rpg.kit remembers {on: {hat, robe, held, pet}, seen: [ids already announced]}.
 // Loaded before the main script; uses its globals.
@@ -822,7 +822,7 @@ function gearCheck(s) {
     pop({
       snd: "achievement",
       head: fresh.length === 1 ? "You have new gear" : `${fresh.length} new pieces of gear`,
-      text: "Your reading earned them. See the Gear tab.",
+      text: "Your reading earned them. See them under Hero.",
       art: icon("armor", 4),
     });
   settings.rpg = {

@@ -64,7 +64,7 @@
 }
 #toast {
   position: fixed;
-  inset: auto 0 calc(16px + env(safe-area-inset-bottom, 0px)) 0;
+  inset: auto 0 calc(12px + var(--bottom)) 0;
   margin: auto;
   width: fit-content;
   max-width: calc(100% - 32px);
