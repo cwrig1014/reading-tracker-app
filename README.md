@@ -23,6 +23,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `host.js` | Saving on the phone, finding covers, the welcome screen and backup reminders |
 | `cloud.js` | Optional sync |
 | `fx.js` | Battle and level-up scenes |
+| `sound.js` | Sound effects and music, made on the spot by a tiny synthesizer |
 | `art.js`, `anim.js`, `field.js` | Pictures, written as long strings of text |
 | `sw.js` | Makes the app work offline |
 | `firebase.js` | Google's Firebase library, bundled. Not meant to be read; its source is `src/fb-entry.js` |

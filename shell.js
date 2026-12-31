@@ -260,6 +260,7 @@ document.addEventListener("click", (e) => {
       foe: m[5],
       anim: animSrc(m[0]),
       head: `${m[1]} defeated`,
+      boss: !!m[3],
       text: "Test fight",
     });
     return;
@@ -274,7 +275,7 @@ document.addEventListener("click", (e) => {
     return;
   } else if (a === "ach") {
     const x = s.ach[Math.floor(Math.random() * s.ach.length)];
-    pop({ head: x.name, text: x.desc, art: icon(x.ic, 4) });
+    pop({ snd: "achievement", head: x.name, text: x.desc, art: icon(x.ic, 4) });
     return;
   } else if (a === "all") lab.all = !lab.all;
   else if (a === "reset") {

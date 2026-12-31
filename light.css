@@ -68,20 +68,11 @@
   background: #dc9a14;
 }
 
-/* the gear at the end of the tab bar */
 .tabs {
-  grid-template-columns: repeat(4, 1fr) 46px;
-}
-.tabs .gear span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  grid-template-columns: repeat(5, 1fr);
 }
 .tabs .gear {
   position: relative;
-  justify-content: center;
 }
 /* a dot when something in Settings needs a look, such as being signed out of sync */
 .tabs .gear.alert::after {
@@ -134,7 +125,4 @@
 }
 #restoreBox:empty {
   display: none;
-}
-.tabs button.gear .pix {
-  opacity: 1;
 }

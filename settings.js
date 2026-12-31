@@ -1,4 +1,4 @@
-// The Settings page: colors, sound, sync, backups and About. It opens from the gear at the end of the tab bar.
+// The Settings page: colors, sound, music, sync, backups and About. It opens from the gear at the end of the tab bar.
 // Its boxes are written out in index.html. Sync is filled in by cloud.js, and backups are handled by backup.js.
 // Loaded before the main script; uses its globals.
 
@@ -57,6 +57,18 @@ function renderSettings() {
       rSound ? "on" : "off",
     ),
   );
+  paint(
+    document.getElementById("setMusic"),
+    setChoice(
+      "music",
+      [
+        ["off", "Off"],
+        ["soft", "Soft"],
+        ["on", "On"],
+      ],
+      rMusic,
+    ),
+  );
 }
 
 // Opens Settings at one section, such as "cloud" or "backup".
@@ -75,12 +87,19 @@ document.addEventListener("click", (e) => {
       localStorage.setItem(LS_THEME, theme);
     } catch (_) {}
     applyTheme();
+  } else if (t.dataset.set === "music") {
+    rMusic = t.dataset.v;
+    try {
+      localStorage.setItem("reading-music", rMusic);
+    } catch (_) {}
+    musicApply();
   } else {
     rSound = t.dataset.v === "on";
     try {
       localStorage.setItem("reading-sound", rSound ? "1" : "0");
     } catch (_) {}
-    chime([659, 880]);
+    if (rSound) sfx("hello");
+    else musicApply();
   }
   renderSettings();
 });

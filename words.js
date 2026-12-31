@@ -304,6 +304,7 @@ function grade(ok) {
   const id = wPrac.queue[wPrac.at],
     w = words[id];
   if (!w) return;
+  sfx(ok ? "right" : "wrong");
   if (ok) {
     const again = wPrac.missed.has(id);
     if (!again) {

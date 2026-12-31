@@ -1,0 +1,490 @@
+// Sound effects and music. Nothing is recorded: every sound is made on the spot from the simple waves old consoles
+// used, a buzzy pulse, a soft triangle and plain noise. The music is written for this app.
+// Loaded before fx.js and rpg.js, which call sfx() by name. Both are off until turned on in Settings.
+//
+// Notes are written as a letter and octave, such as "D5" or "Bb4". Times are in seconds, volumes from 0 to 1.
+
+// ---------- settings ----------
+// Kept on this device. rSound is the sound effects switch; rMusic is "off", "soft" or "on".
+let rSound = false,
+  rMusic = "off";
+try {
+  rSound = localStorage.getItem("reading-sound") === "1";
+  const m = localStorage.getItem("reading-music");
+  if (["soft", "on"].includes(m)) rMusic = m;
+} catch (_) {}
+const MUSIC_LEVEL = { off: 0, soft: 0.45, on: 1 };
+
+// ---------- the instruments ----------
+// "D5" to its pitch in hertz.
+const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const pitch = (n) => {
+  const [, l, a, o] = n.match(/^([A-G])([#b]?)(\d)$/);
+  return 440 * 2 ** ((SEMI[l] + (a === "#" ? 1 : a === "b" ? -1 : 0) + (o - 4) * 12 - 9) / 12);
+};
+
+// The instruments for one audio context. `out` is where they play to.
+function soundKit(ctx, out) {
+  // a pulse wave that is high for part of each cycle: 0.5 is hollow, 0.25 bright, 0.125 thin and reedy
+  const waves = {};
+  const pulse = (duty) => {
+    if (waves[duty]) return waves[duty];
+    const n = 32,
+      re = new Float32Array(n),
+      im = new Float32Array(n);
+    for (let i = 1; i < n; i++) re[i] = (2 / (i * Math.PI)) * Math.sin(i * Math.PI * duty);
+    return (waves[duty] = ctx.createPeriodicWave(re, im));
+  };
+  const hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = hiss.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+  // quick start, steady body, soft end, so notes never click
+  const shape = (g, t, d, v, fall) => {
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.006);
+    if (fall) g.gain.exponentialRampToValueAtTime(Math.max(0.0008, v * 0.02), t + d);
+    else {
+      g.gain.setValueAtTime(v, t + Math.max(0.007, d * 0.7));
+      g.gain.linearRampToValueAtTime(0, t + d);
+    }
+  };
+  return {
+    // one note. f: a note name or hertz. to: slide to this pitch. wave: a pulse width, or "triangle" or "sine".
+    // fall: fade out like a plucked string instead of holding. wobble: vibrato, in hertz
+    tone({ t, f, to, d = 0.12, v = 0.2, wave = 0.5, fall = true, wobble = 0, dest = out }) {
+      const o = ctx.createOscillator(),
+        g = ctx.createGain(),
+        hz = (x) => (typeof x === "string" ? pitch(x) : x);
+      if (typeof wave === "number") o.setPeriodicWave(pulse(wave));
+      else o.type = wave;
+      o.frequency.setValueAtTime(hz(f), t);
+      if (to) o.frequency.exponentialRampToValueAtTime(hz(to), t + d);
+      if (wobble) {
+        const l = ctx.createOscillator(),
+          a = ctx.createGain();
+        l.frequency.value = 5.5;
+        a.gain.setValueAtTime(0, t);
+        a.gain.linearRampToValueAtTime(wobble, t + d * 0.6);
+        l.connect(a).connect(o.frequency);
+        l.start(t);
+        l.stop(t + d + 0.02);
+      }
+      shape(g, t, d, v, fall);
+      o.connect(g).connect(dest);
+      o.start(t);
+      o.stop(t + d + 0.02);
+    },
+    // a burst of noise: wind, impacts, drums. f and to: the filter's pitch at the start and end
+    noise({ t, d = 0.1, v = 0.2, f = 2000, to, kind = "bandpass", q = 0.8, fall = true, dest = out }) {
+      const s = ctx.createBufferSource(),
+        b = ctx.createBiquadFilter(),
+        g = ctx.createGain();
+      s.buffer = hiss;
+      s.loop = true;
+      b.type = kind;
+      b.Q.value = q;
+      b.frequency.setValueAtTime(f, t);
+      if (to) b.frequency.exponentialRampToValueAtTime(to, t + d);
+      shape(g, t, d, v, fall);
+      s.connect(b).connect(g).connect(dest);
+      s.start(t, Math.random() * 0.5);
+      s.stop(t + d + 0.02);
+    },
+  };
+}
+
+// ---------- sound effects ----------
+// Several notes in a row: `gap` seconds apart, each like tone().
+const run = (K, t, notes, gap, o = {}) =>
+  notes.forEach((f, i) => K.tone({ t: t + i * gap, f, d: gap * 1.5, ...o }));
+// Several notes at once.
+const chord = (K, t, notes, o = {}) => notes.forEach((f) => K.tone({ t, f, ...o }));
+
+// How each hero attacks. L is the time until the blow lands, so the same sound fits a quick hit and a full scene.
+const ATTACK = {
+  // the staff charges, then three bolts fly
+  Mage(K, t, L) {
+    run(K, t, ["D5", "F5", "G#5", "B5", "D6", "F6"], (L * 0.45) / 6, { wave: 0.25, v: 0.14 });
+    for (let i = 0; i < 3; i++)
+      K.tone({ t: t + L * (0.45 + i * 0.13), f: 1900, to: 420, d: L * 0.26, v: 0.17, wave: 0.125 });
+  },
+  // gathers starlight, then a long beam
+  Starfarer(K, t, L) {
+    K.tone({ t, f: 110, to: 880, d: L * 0.45, v: 0.1, wave: 0.25, fall: false });
+    K.tone({ t: t + L * 0.45, f: 990, to: 740, d: L * 0.6, v: 0.13, wave: 0.125, fall: false, wobble: 40 });
+    K.noise({ t: t + L * 0.45, d: L * 0.55, v: 0.07, f: 5000, to: 1800 });
+  },
+  // rings of a deep temple bell
+  Sage(K, t, L) {
+    for (let i = 0; i < 3; i++) {
+      K.tone({ t: t + L * i * 0.27, f: "D4", d: 0.6, v: 0.13, wave: "sine" });
+      K.tone({ t: t + L * i * 0.27, f: 811, d: 0.4, v: 0.05, wave: "sine" });
+    }
+  },
+  // a flask tumbles through the air and bursts
+  Scholar(K, t, L) {
+    K.tone({ t: t + L * 0.15, f: 420, to: 1100, d: L * 0.32, v: 0.09, wave: "triangle", fall: false });
+    K.tone({ t: t + L * 0.47, f: 1100, to: 380, d: L * 0.33, v: 0.09, wave: "triangle", fall: false });
+    K.noise({ t: t + L * 0.8, d: 0.2, v: 0.09, f: 6000, to: 2500, kind: "highpass" });
+    run(K, t + L * 0.84, [520, 690, 600, 840], 0.045, { wave: "sine", v: 0.1 });
+  },
+  // wingbeats and cawing, then a scythe
+  Chronicler(K, t, L) {
+    for (let i = 0; i < 4; i++) K.noise({ t: t + L * i * 0.13, d: 0.09, v: 0.5, f: 800, to: 400 });
+    for (const x of [0.08, 0.3])
+      K.tone({ t: t + L * x, f: 520, to: 340, d: 0.14, v: 0.14, wave: 0.125, wobble: 60 });
+    K.noise({ t: t + L * 0.66, d: L * 0.34, v: 0.55, f: 900, to: 5200, q: 2 });
+  },
+  // a quick strummed tune
+  Bard(K, t, L) {
+    run(K, t, ["D5", "A5", "F5", "C6", "A5", "D6"], L / 7, { wave: 0.25, v: 0.11 });
+    run(K, t, ["D4", "F4", "A4"], (L * 2) / 7, { wave: "triangle", v: 0.13 });
+  },
+  // a leap, a held breath, and a blade coming down
+  Tactician(K, t, L) {
+    K.tone({ t: t + L * 0.2, f: 150, to: 480, d: L * 0.3, v: 0.1, wave: 0.5 });
+    K.noise({ t: t + L * 0.68, d: L * 0.3, v: 0.5, f: 5200, to: 900, q: 2 });
+    K.tone({ t: t + L * 0.96, f: 2350, d: 0.28, v: 0.06, wave: 0.125 });
+  },
+  // a volley of arrows
+  Wanderer(K, t, L) {
+    for (let i = 0; i < 5; i++) {
+      K.tone({ t: t + L * (0.12 + i * 0.12), f: 300, to: 140, d: 0.07, v: 0.24, wave: "triangle" });
+      K.noise({ t: t + L * (0.14 + i * 0.12), d: L * 0.24, v: 0.4, f: 1600, to: 4200, q: 3 });
+    }
+  },
+};
+
+const SFX = {
+  attack: (K, t, cls, L = 1) => (ATTACK[cls] || ATTACK.Wanderer)(K, t, L),
+  // the blow lands
+  hit(K, t) {
+    K.noise({ t, d: 0.16, v: 0.55, f: 2200, to: 500 });
+    K.tone({ t, f: 620, to: 180, d: 0.12, v: 0.13, wave: 0.5 });
+    K.tone({ t, f: 210, to: 55, d: 0.2, v: 0.34, wave: "triangle" });
+  },
+  // ...on something much larger, which then comes apart
+  bosshit(K, t) {
+    K.tone({ t, f: 520, to: 110, d: 0.45, v: 0.15, wave: 0.5 });
+    K.noise({ t, d: 0.5, v: 0.5, f: 1800, to: 350 });
+    K.noise({ t, d: 0.9, v: 0.36, f: 900, to: 70, kind: "lowpass" });
+    K.tone({ t, f: 150, to: 32, d: 0.8, v: 0.44, wave: "triangle" });
+    for (let i = 0; i < 5; i++)
+      K.noise({ t: t + 0.18 + i * 0.13, d: 0.12, v: 0.17, f: 500 - i * 60, to: 120 });
+  },
+  // a monster falls: a minor climb that ends on a bright major chord
+  kill(K, t) {
+    run(K, t, ["D5", "F5", "A5", "D6"], 0.075, { wave: 0.25, v: 0.13 });
+    chord(K, t + 0.31, ["F#5", "A5", "D6"], { wave: 0.25, v: 0.085, d: 0.65 });
+    K.tone({ t: t + 0.31, f: "D3", d: 0.6, v: 0.22, wave: "triangle" });
+    run(K, t + 0.36, ["F#6", "A6", "D7"], 0.07, { wave: 0.125, v: 0.04 });
+  },
+  // a boss falls: three great chords, with drums under them
+  boss(K, t) {
+    [
+      [0, 0.34, "Bb2", ["D4", "F4", "Bb4", "D5"]],
+      [0.36, 0.34, "C3", ["E4", "G4", "C5", "E5"]],
+      [0.72, 1.7, "D3", ["F#4", "A4", "D5", "F#5", "A5"]],
+    ].forEach(([at, d, low, high]) => {
+      chord(K, t + at, high, { wave: 0.5, v: 0.075, d, fall: false });
+      K.tone({ t: t + at, f: low, d, v: 0.28, wave: "triangle", fall: false });
+      K.noise({ t: t + at, d: 0.22, v: 0.24, f: 300, to: 60, kind: "lowpass" });
+      K.noise({ t: t + at, d: 0.3, v: 0.06, f: 7000, kind: "highpass" });
+    });
+    run(K, t + 0.95, ["D6", "F#6", "A6", "D7", "A6", "D7"], 0.11, { wave: 0.125, v: 0.05, d: 0.3 });
+  },
+  // a new level: climbs through three chords to the top
+  level(K, t) {
+    [
+      ["D4", "F4", "A4", "D5"],
+      ["F4", "A4", "C5", "F5"],
+      ["G4", "B4", "D5", "G5"],
+    ].forEach((c, i) => run(K, t + i * 0.26, c, 0.065, { wave: 0.25, v: 0.12 }));
+    chord(K, t + 0.8, ["A4", "D5", "F#5", "A5"], { wave: 0.5, v: 0.075, d: 1.1, fall: false });
+    K.tone({ t: t + 0.8, f: "D3", d: 1.2, v: 0.26, wave: "triangle", fall: false });
+    run(K, t + 0.85, ["A5", "D6", "F#6", "A6", "D7"], 0.09, { wave: 0.125, v: 0.055, d: 0.35 });
+  },
+  // a finished book: a page turns, and a quiet, satisfied tune
+  finish(K, t) {
+    K.noise({ t, d: 0.2, v: 0.13, f: 2200, to: 5200, q: 0.7 });
+    run(K, t + 0.2, ["A4", "D5", "E5", "F#5", "A5"], 0.13, { wave: "triangle", v: 0.26, d: 0.35 });
+    chord(K, t + 0.85, ["D5", "F#5", "A5", "D6"], { wave: 0.25, v: 0.06, d: 1.2 });
+    K.tone({ t: t + 0.85, f: "D3", d: 1.2, v: 0.22, wave: "triangle" });
+  },
+  achievement(K, t) {
+    run(K, t, ["A5", "D6"], 0.09, { wave: 0.25, v: 0.12, d: 0.3 });
+    run(K, t + 0.2, ["F#6", "A6", "D7"], 0.05, { wave: 0.125, v: 0.05, d: 0.2 });
+  },
+  quest(K, t) {
+    run(K, t, ["D5", "D5", "A5"], 0.11, { wave: 0.5, v: 0.11, d: 0.16 });
+    chord(K, t + 0.33, ["F5", "D6"], { wave: 0.25, v: 0.08, d: 0.4 });
+  },
+  // practice: a word you knew, and one to see again (soft, not a buzzer)
+  right: (K, t) => run(K, t, ["A5", "D6"], 0.075, { wave: 0.25, v: 0.12, d: 0.2 }),
+  wrong: (K, t) => run(K, t, ["F4", "D4"], 0.13, { wave: "triangle", v: 0.24, d: 0.22 }),
+  // turning sound on
+  hello: (K, t) => run(K, t, ["D5", "A5", "D6"], 0.08, { wave: 0.25, v: 0.12 }),
+};
+// How long the music steps back for each of the bigger sounds.
+const DUCK = { kill: 1.2, boss: 2.6, bosshit: 1, level: 2.2, finish: 2.2 };
+
+// ---------- the music: "The Long Night" ----------
+// Thirty-two bars in D minor. Each bar is [chord, melody], and a melody is notes with their length in eighths ("R" rests).
+const SONG_BPM = 88;
+const CHORDS = {
+  Dm: ["D3", "F3", "A3", "D4"],
+  Bb: ["Bb2", "D3", "F3", "Bb3"],
+  Gm: ["G2", "Bb3", "D4", "G4"],
+  A: ["A2", "C#3", "E3", "A3"],
+  Eb: ["Eb3", "G3", "Bb3", "Eb4"],
+  C: ["C3", "E3", "G3", "C4"],
+  F: ["F2", "A3", "C4", "F4"],
+};
+const SONG = [
+  // the watch begins
+  ["Dm", "A4:3 D5:1 F5:4"],
+  ["Bb", "F5:2 D5:4 Bb4:2"],
+  ["Gm", "G4:3 Bb4:1 D5:4"],
+  ["A", "C#5:4 E5:2 C#5:2"],
+  ["Dm", "A4:3 D5:1 F5:2 A5:2"],
+  ["Bb", "Bb5:3 A5:1 F5:4"],
+  ["Eb", "G5:3 F5:1 Eb5:4"],
+  ["A", "E5:2 C#5:2 A4:4"],
+  // the march
+  ["Dm", "D5:2 A5:4 F5:2"],
+  ["C", "E5:3 F5:1 G5:4"],
+  ["Bb", "F5:3 D5:1 Bb4:4"],
+  ["A", "C#5:2 E5:2 A5:4"],
+  ["Gm", "Bb5:3 A5:1 G5:4"],
+  ["Dm", "F5:3 E5:1 D5:4"],
+  ["A", "E5:2 A5:2 C#5:4"],
+  ["Dm", "D5:6 R:2"],
+  // a light on the hill
+  ["F", "C5:2 F5:2 A5:4"],
+  ["C", "G5:3 E5:1 C5:4"],
+  ["Gm", "Bb4:2 D5:2 G5:4"],
+  ["Dm", "F5:3 E5:1 D5:4"],
+  ["Bb", "D5:2 F5:2 Bb5:4"],
+  ["F", "A5:3 G5:1 F5:4"],
+  ["Eb", "G5:2 Bb5:2 G5:4"],
+  ["A", "A5:4 E5:4"],
+  // embers
+  ["Dm", "D5:6 R:2"],
+  ["F", "A4:6 R:2"],
+  ["Bb", "Bb4:4 D5:4"],
+  ["Gm", "G4:6 R:2"],
+  ["Dm", "F5:6 R:2"],
+  ["Bb", "D5:6 R:2"],
+  ["A", "C#5:4 E5:4"],
+  ["A", "A4:6 R:2"],
+];
+const STEP = 60 / SONG_BPM / 2; // one eighth note
+
+// The melody by step: step number -> [note, length].
+const TUNE = {};
+SONG.forEach(([, m], bar) => {
+  let at = bar * 8;
+  for (const x of m.split(" ")) {
+    const [n, l] = x.split(":");
+    if (n !== "R") TUNE[at] = [n, +l];
+    at += +l;
+  }
+});
+
+// The band: four layers that fade in and out, so one piece suits every screen.
+function band(ctx, out) {
+  const K = soundKit(ctx, out),
+    layer = {};
+  // the melody and the plucked notes echo, as if in a stone hall
+  const echo = ctx.createDelay(1),
+    again = ctx.createGain(),
+    wet = ctx.createGain(),
+    soft = ctx.createBiquadFilter();
+  echo.delayTime.value = STEP * 1.5;
+  again.gain.value = 0.34;
+  wet.gain.value = 0.38;
+  soft.type = "lowpass";
+  soft.frequency.value = 2400;
+  echo.connect(soft).connect(again).connect(echo);
+  soft.connect(wet).connect(out);
+  for (const n of ["lead", "pluck", "bass", "drum", "choir"]) {
+    layer[n] = ctx.createGain();
+    layer[n].connect(out);
+    if (n === "lead" || n === "pluck") layer[n].connect(echo);
+  }
+  return {
+    layer,
+    // everything that starts on one eighth note
+    play(step, t) {
+      const at = step % (SONG.length * 8),
+        bar = Math.floor(at / 8),
+        i = at % 8,
+        c = CHORDS[SONG[bar][0]],
+        embers = bar >= 24;
+      const m = TUNE[at];
+      if (m)
+        K.tone({
+          t,
+          f: m[0],
+          d: m[1] * STEP * 0.95,
+          v: 0.13,
+          wave: 0.25,
+          fall: false,
+          wobble: m[1] > 2 ? 4 : 0,
+          dest: layer.lead,
+        });
+      // plucked chord notes, up and back down
+      if (!embers || i % 2 === 0)
+        K.tone({
+          t,
+          f: pitch(c[[0, 1, 2, 3, 2, 1, 2, 1][i]]) * 2,
+          d: STEP * 1.1,
+          v: 0.055,
+          wave: 0.125,
+          dest: layer.pluck,
+        });
+      const low = pitch(c[0]) / (c[0].endsWith("3") ? 2 : 1);
+      if (embers ? i === 0 : [0, 3, 4, 6].includes(i)) {
+        const f = i === 6 ? low * 2 : low,
+          d = embers ? STEP * 7 : STEP * (i === 0 ? 2.6 : i === 4 ? 1.8 : 0.9);
+        K.tone({ t, f, d, v: 0.24, wave: "triangle", fall: false, dest: layer.bass });
+        // the same line an octave up and quieter, because a phone's speaker can't play the low one
+        K.tone({ t, f: f * 2, d, v: 0.045, wave: 0.5, fall: false, dest: layer.bass });
+      }
+      // a low held chord, only heard when a boss is waiting
+      if (i === 0)
+        for (const n of c.slice(1))
+          K.tone({ t, f: n, d: STEP * 7.8, v: 0.045, wave: 0.5, fall: false, dest: layer.choir });
+      if (embers) return;
+      if (i === 0 || i === 4 || (i === 3 && bar % 2)) {
+        K.tone({ t, f: 120, to: 42, d: 0.16, v: 0.3, wave: "triangle", dest: layer.drum });
+        K.noise({ t, d: 0.03, v: 0.06, f: 900, dest: layer.drum });
+      }
+      if (i === 2 || i === 6) K.noise({ t, d: 0.12, v: 0.11, f: 1700, to: 1100, dest: layer.drum });
+      if (i % 2 === 1) K.noise({ t, d: 0.025, v: 0.035, f: 8000, kind: "highpass", dest: layer.drum });
+    },
+  };
+}
+// How loud each layer is: at rest on most screens, in full on Home when a monster is waiting, and heavier for a boss.
+const MOODS = {
+  calm: { lead: 0.55, pluck: 0.9, bass: 0.7, drum: 0, choir: 0 },
+  battle: { lead: 0.9, pluck: 0.8, bass: 1, drum: 0.8, choir: 0 },
+  boss: { lead: 1, pluck: 0.7, bass: 1.1, drum: 1.1, choir: 1 },
+};
+function moodNow() {
+  if (tab !== "home" || rBeast) return "calm";
+  const now = activeBook(),
+    foe = now && foeAt(now[0], beaten(now[1]));
+  return !foe ? "calm" : foe[3] ? "boss" : "battle";
+}
+
+// ---------- playing it ----------
+let snd = null; // {ctx, kit, music, songs}: made on the first tap after sound or music is turned on
+function soundOn() {
+  if (!rSound && rMusic === "off") return null;
+  if (!snd) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    // on an iPhone: respect the silent switch, and mix with whatever else is playing instead of stopping it
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "ambient";
+    } catch (_) {}
+    const ctx = new AC(),
+      limit = ctx.createDynamicsCompressor(),
+      effects = ctx.createGain(),
+      music = ctx.createGain(),
+      duck = ctx.createGain();
+    limit.connect(ctx.destination);
+    effects.gain.value = 1.4;
+    effects.connect(limit);
+    music.gain.value = 0;
+    music.connect(duck).connect(limit);
+    snd = {
+      ctx,
+      kit: soundKit(ctx, effects),
+      music,
+      duck,
+      band: band(ctx, music),
+      step: 0,
+      next: 0,
+      timer: null,
+    };
+  }
+  if (snd.ctx.state !== "running" && !document.hidden) snd.ctx.resume().catch(() => {});
+  return snd;
+}
+
+// Play a sound effect by name. Anything after the name is passed to it. Sound must never break the app, so errors stop here.
+function sfx(name, ...more) {
+  if (!rSound) return;
+  try {
+    const s = soundOn();
+    if (!s || document.hidden) return;
+    const t = s.ctx.currentTime + 0.02;
+    SFX[name](s.kit, t, ...more);
+    if (DUCK[name]) {
+      s.duck.gain.cancelScheduledValues(t);
+      s.duck.gain.setTargetAtTime(0.22, t, 0.05);
+      s.duck.gain.setTargetAtTime(1, t + DUCK[name], 0.5);
+    }
+  } catch (_) {}
+}
+
+// Keeps the music going: every tenth of a second, line up the notes for the next half second.
+function musicTick() {
+  const s = snd;
+  if (!s || s.ctx.state !== "running") return;
+  const now = s.ctx.currentTime;
+  if (s.next < now) s.next = now + 0.1;
+  while (s.next < now + 0.5) {
+    if (s.step % 8 === 0) {
+      const m = MOODS[moodNow()];
+      for (const n in m) s.band.layer[n].gain.setTargetAtTime(m[n], s.next, 0.6);
+    }
+    s.band.play(s.step, s.next);
+    s.step = (s.step + 1) % (SONG.length * 8);
+    s.next += STEP;
+  }
+}
+// Start, stop or change the loudness of the music to match the setting.
+function musicApply() {
+  try {
+    const s = soundOn();
+    if (!s) {
+      if (snd) {
+        clearInterval(snd.timer);
+        snd.timer = null;
+        snd.ctx.suspend();
+      }
+      return;
+    }
+    s.music.gain.setTargetAtTime(MUSIC_LEVEL[rMusic] * 0.42, s.ctx.currentTime, 0.25);
+    if (rMusic === "off") {
+      clearInterval(s.timer);
+      s.timer = null;
+    } else if (!s.timer) {
+      s.step = 0;
+      s.timer = setInterval(() => {
+        try {
+          musicTick();
+        } catch (_) {}
+      }, 100);
+    }
+  } catch (_) {}
+}
+// Phones only allow sound after a tap, so it starts, or picks up again, with the next one.
+for (const kind of ["touchend", "click"])
+  document.addEventListener(
+    kind,
+    () => {
+      if ((rSound || rMusic !== "off") && (!snd || snd.ctx.state !== "running")) musicApply();
+    },
+    { capture: true, passive: true },
+  );
+// Quiet when the app is in the background.
+document.addEventListener("visibilitychange", () => {
+  if (!snd) return;
+  if (document.hidden) snd.ctx.suspend().catch(() => {});
+  else soundOn();
+});

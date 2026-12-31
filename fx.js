@@ -553,7 +553,7 @@ let fxQ = [],
 
 // True when the phone is set to reduce motion. A small message is shown instead of a scene.
 const fxCalm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-// x: {kind:"fight"|"level", cls, region, foe:[w,h,src], head, text}. Tap anywhere to skip.
+// x: {kind:"fight"|"level", cls, region, foe:[w,h,src], head, text, boss, end}. Tap anywhere to skip.
 function playFx(x) {
   fxQ.push(x);
   if (!fxOn) nextFx();
@@ -606,10 +606,11 @@ async function nextFx() {
   };
   const px = foe ? fxPixels(foe) : [],
     floor = H - 3,
-    T = x.kind === "fight" ? 3500 : 4200;
+    T = x.kind === "fight" ? (x.boss ? 4700 : x.end ? 4200 : 3500) : 4200;
   let done = false,
     t0 = 0,
-    hitSound = false;
+    heard = {},
+    now = 0;
   const end = () => {
     if (done) return;
     done = true;
@@ -622,6 +623,12 @@ async function nextFx() {
     setTimeout(end, 1600);
     return;
   }
+  // play a sound once, when the scene reaches a moment
+  const cue = (at, name, ...more) => {
+    if (now < at || heard[at]) return;
+    heard[at] = true;
+    sfx(name, ...more);
+  };
   const sky = () => {
     const o = Math.floor((bg.width - W) / 2);
     c.drawImage(bg, 70, 0, 1, 1, 0, 0, W, H);
@@ -703,10 +710,10 @@ async function nextFx() {
       }
     }
     c.restore();
-    if (t > 1500 && !hitSound) {
-      hitSound = true;
-      chime([330, 220, 165]);
-    }
+    // sounds: the attack, the blow, then the victory as the text appears
+    cue(500, "attack", cls, 1);
+    cue(1500, x.boss ? "bosshit" : "hit");
+    cue(2050, x.boss ? "boss" : x.end ? "finish" : "kill");
     if (t > 1900) say();
   };
   const level = (t) => {
@@ -731,16 +738,14 @@ async function nextFx() {
       c.fillRect(0, 0, W, H);
     }
     if (t > 700) say();
-    if (t > 250 && !hitSound) {
-      hitSound = true;
-      chime([523, 659, 784, 1047]);
-    }
+    cue(250, "level");
   };
   el._draw = x.kind === "fight" ? fight : level; // lets a test look at one moment
   const step = (n) => {
     if (done) return;
     if (!t0) t0 = n;
     const t = el._t ?? n - t0;
+    now = t;
     (x.kind === "fight" ? fight : level)(t);
     if (t >= T) return end();
     requestAnimationFrame(step);

@@ -195,21 +195,7 @@ const ICON = {
   moon: ["..aaa...", ".aa.....", "aa....w.", "aa......", "aa...w..", ".aa....a", "..aaaaa.", "........"],
   shield: ["aaaaaaaa", "aAAwwAAa", "aAAwwAAa", "awwwwwwa", "aAAwwAAa", ".aAwwAa.", "..aAAa..", "...aa..."],
   boot: [".aaaa...", ".aaaa...", ".aAaa...", ".aaaa...", ".aAaaaa.", ".aaaaaaa", ".kkkkkkk", "........"],
-  gear: [
-    ".....aaa.....",
-    ".....aaa.....",
-    "..aaaaaaaaa..",
-    "..aaaaaaaaa..",
-    "..aaaa.aaaa..",
-    "aaaaa...aaaaa",
-    "aaaa.....aaaa",
-    "aaaaa...aaaaa",
-    "..aaaa.aaaa..",
-    "..aaaaaaaaa..",
-    "..aaaaaaaaa..",
-    ".....aaa.....",
-    ".....aaa.....",
-  ],
+  gear: ["...aa...", ".aaaaaa.", ".aAAAAa.", "aaA..Aaa", "aaA..Aaa", ".aAAAAa.", ".aaaaaa.", "...aa..."],
 };
 const ICOL = {
   book: ["#4d7bd6", "#2d4f99"],
@@ -222,7 +208,7 @@ const ICOL = {
   moon: ["#9fb1ff", "#6b7bd0"],
   shield: ["#8b5cf6", "#5b35b5"],
   boot: ["#b0573a", "#7a3520"],
-  gear: ["var(--muted)", "var(--muted)"],
+  gear: ["#94a6cc", "#64759f"],
 };
 
 // Draws an icon, grayed out when on is false.
@@ -476,16 +462,12 @@ function setActive(id) {
 
 // What Home is showing.
 //   rBeast     the bestiary is open, and rBeastPick is the monster tapped in it
-//   rAll, rPick  all achievements shown, and the one tapped     rSound  sound is on
+//   rAll, rPick  all achievements shown, and the one tapped
 let rBeast = false,
   rBeastPick = null,
   rAll = false,
   rPick = null,
-  rPct = null,
-  rSound = false;
-try {
-  rSound = localStorage.getItem("reading-sound") === "1";
-} catch (_) {}
+  rPct = null;
 
 // A bar split into blocks: have out of n.
 const seg = (have, n, cls = "") =>
@@ -661,30 +643,6 @@ function beastPage(s) {
 }
 
 // ---------- effects ----------
-let actx = null;
-
-// Plays a few short notes, when sound is on.
-function chime(notes) {
-  if (!rSound) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    actx.resume();
-    let t = actx.currentTime;
-    for (const n of notes) {
-      const o = actx.createOscillator(),
-        g = actx.createGain();
-      o.type = "square";
-      o.frequency.value = n;
-      g.gain.setValueAtTime(0.05, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-      o.connect(g).connect(actx.destination);
-      o.start(t);
-      o.stop(t + 0.14);
-      t += 0.09;
-    }
-  } catch (_) {}
-}
-
 // Messages waiting to appear at the top, one at a time. They wait for a scene to finish.
 let popQ = [],
   popOn = false;
@@ -713,7 +671,7 @@ function nextPop() {
   d.innerHTML = `${x.art}<div><b>${esc(x.head)}</b><span>${esc(x.text)}</span></div>${x.big ? `<span class="conf">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 53) % 100}%;--d:${(i % 6) * 70}ms;--c:${["#f2c14e", "#f0642b", "#39b8c9", "#8b5cf6"][i % 4]}"></i>`).join("")}</span>` : ""}`;
   d.offsetWidth;
   d.className = "on";
-  chime(x.big ? [523, 659, 784, 1047] : [659, 880]);
+  if (x.snd) sfx(x.snd);
   setTimeout(
     () => {
       d.className = "";
@@ -728,10 +686,21 @@ let rWins = null;
 // The class for a book's genre.
 const classFor = (b) => (CLASSES[genreOf(b)] || CLASSES.Other)[0];
 
-// Plays a victory, or shows it as a message when motion is reduced.
-function winScene(m, b, head, text, zone = m[2]) {
-  const x = { kind: "fight", cls: classFor(b), region: zone, foe: m[5], anim: animSrc(m[0]), head, text };
-  if (fxCalm()) pop({ head, text, art: tile(img(m[5], 2), zone) });
+// Plays a victory, or shows it as a message when motion is reduced. end is true for the last monster in a book.
+function winScene(m, b, head, text, zone = m[2], end = false) {
+  const x = {
+    kind: "fight",
+    cls: classFor(b),
+    region: zone,
+    foe: m[5],
+    anim: animSrc(m[0]),
+    head,
+    text,
+    end,
+    boss: !!m[3],
+  };
+  if (fxCalm())
+    pop({ head, text, snd: m[3] ? "boss" : end ? "finish" : "kill", art: tile(img(m[5], 2), zone) });
   else playFx(x);
 }
 
@@ -762,6 +731,7 @@ function checkWins() {
           ? `Plus ${more} more along the way`
           : `${n + 1 - w} ${n + 1 - w === 1 ? "fight" : "fights"} left in this book`,
       zoneNow(),
+      end,
     );
   }
 }
@@ -797,12 +767,23 @@ function rpgCheck() {
             : `${titleOf(s.lvl)} ${s.cls}`,
       };
     if (fxCalm())
-      pop({ big: true, head: `Level up! ${x.head}`, text: x.text, art: tile(heroSprite(s.cls, 3), n) });
+      pop({
+        big: true,
+        snd: "level",
+        head: `Level up! ${x.head}`,
+        text: x.text,
+        art: tile(heroSprite(s.cls, 3), n),
+      });
     else playFx(x);
   }
   if (s.qDone > (r.q || 0))
-    pop({ head: "Quest complete", text: `+${(s.qDone - (r.q || 0)) * XP.quest} XP`, art: icon("scroll", 4) });
-  fresh.forEach((a) => pop({ head: a.name, text: a.desc, art: icon(a.ic, 4) }));
+    pop({
+      snd: "quest",
+      head: "Quest complete",
+      text: `+${(s.qDone - (r.q || 0)) * XP.quest} XP`,
+      art: icon("scroll", 4),
+    });
+  fresh.forEach((a) => pop({ snd: "achievement", head: a.name, text: a.desc, art: icon(a.ic, 4) }));
   settings.rpg = {
     ...r,
     lvl: Math.max(r.lvl, s.lvl),
@@ -856,9 +837,11 @@ document.addEventListener("submit", (e) => {
     render();
   }
   if (d > 0 && !fxOn) {
-    chime([330, 247]);
     const you = document.getElementById("you"),
-      mage = rpgState().cls === "Mage" && !fxCalm();
+      cls = rpgState().cls,
+      mage = cls === "Mage" && !fxCalm();
+    sfx("attack", cls, mage ? 0.8 : 0.3);
+    setTimeout(() => sfx("hit"), mage ? 800 : 300);
     if (you && mage) {
       you.innerHTML = strip8(MAGE_CAST, 24, 24, 4, "once");
       you.insertAdjacentHTML("afterend", `<span class="bolt"></span>`);
