@@ -14,10 +14,7 @@ let copyT=null;const FULL="This phone is out of space for the app, so that chang
 function mirror(){clearTimeout(copyT);copyT=setTimeout(()=>{if(lab)return;idbDo("copy","readwrite",s=>s.put(JSON.stringify({books,words,settings}),"log")).catch(()=>{})},400)}
 const bareSave=o=>{let ok=true;for(const [k,v] of Object.entries(o))try{localStorage.setItem(k,JSON.stringify(v))}catch(e){ok=false}const m=document.getElementById("msg");if(!ok)m.textContent=FULL;else if(m.textContent===FULL)m.textContent="";mirror()};
 saveLocal=function(){if(!lab)bareSave({[LS]:books,[LS_SET]:settings})};
-saveWords=function(){if(!lab)bareSave({[LS_WORDS]:words})};
-persist=async function(){saveLocal()};
-persistWord=async function(){saveWords()};
-flushPend=async function(){};
+saveWords=function(){if(!lab)bareSave({[LS_WORDS]:words,[LS_WPEND]:wPending})};
 // another tab of the app changed the log
 addEventListener("storage",e=>{if(lab||openId||wEdit||![LS,LS_SET,LS_WORDS].includes(e.key))return;books={};words={};loadLocal();loadWords();render()});
 
@@ -64,9 +61,9 @@ function hostCard(){if(lab||tab!=="home"||rBeast||!document.getElementById("addC
   if(!onHome()&&!host.browser&&!n)return `<section class="win hello">${mage}<h2>Welcome to Reading Log</h2><p>Your books become battles. Log the page you're on to fight the monsters inside.</p><p><b>First, put it on your Home Screen.</b> Your log is saved on your phone, and it's safest there.</p>
     ${isIOS?`<ol><li>Tap Share ${shareIcon} at the bottom or top of Safari. You may need to tap ••• first.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open Reading Log from its new icon.</li></ol>`:installEvt?`<button class="btn primary" type="button" data-h="install">Add to Home Screen</button>`:`<p>In your browser's menu, choose <b>Add to Home screen</b> or <b>Install app</b>.</p>`}
     <button class="btn ghost" type="button" data-h="browser">Keep using it in the browser</button></section>`;
-  if(!n&&!host.hello)return `<section class="win hello">${mage}<h2>What are you reading?</h2><p>Add your book and its first monster appears. Type the title and the author, page count and cover are filled in for you.</p><button class="btn primary" type="button" data-act="openAdd" data-status="reading">Add my book</button><button class="btn ghost" type="button" data-h="hello">Look around first</button><button class="btn ghost" type="button" data-h="restore">I have a backup</button></section>`;
+  if(!n&&!host.hello)return `<section class="win hello">${mage}<h2>What are you reading?</h2><p>Add your book and its first monster appears. Type the title and the author, page count and cover are filled in for you.</p><button class="btn primary" type="button" data-act="openAdd" data-status="reading">Add my book</button><button class="btn ghost" type="button" data-h="hello">Look around first</button><button class="btn ghost" type="button" data-h="restore">I have a backup</button><button class="btn ghost" type="button" data-c="open">I use this on another device</button></section>`;
   const since=host.backup||Object.values(books).map(b=>b.added||"").filter(Boolean).sort()[0]||todayK();
-  if(n>=3&&daysBetween(since,todayK())>=30&&!(host.later&&daysBetween(host.later,todayK())<14))return `<section class="win"><h2>Time for a backup</h2><p class="author" style="margin:0">Your log is only on this phone. A backup file lets you bring it back if you lose the phone or get a new one.</p><div class="row"><button class="btn primary" type="button" data-h="backup">Back up now</button><button class="btn ghost" type="button" data-h="later">Later</button></div></section>`;
+  if(!host.sync&&n>=3&&daysBetween(since,todayK())>=30&&!(host.later&&daysBetween(host.later,todayK())<14))return `<section class="win"><h2>Time for a backup</h2><p class="author" style="margin:0">Your log is only on this phone. A backup file lets you bring it back if you lose the phone or get a new one.</p><div class="row"><button class="btn primary" type="button" data-h="backup">Back up now</button><button class="btn ghost" type="button" data-h="later">Later</button></div></section>`;
   return ""}
 function hostUI(){let el=document.getElementById("hostCard");if(!el){el=document.createElement("div");el.id="hostCard";document.getElementById("v-home").before(el)}
   const h=hostCard(),hi=h.includes("hello\"")||!lab&&tab==="home"&&!Object.keys(books).length&&!document.getElementById("addCard").hidden;if(el._h!==h){el._h=h;el.innerHTML=h}el.hidden=!h;document.getElementById("v-home").classList.toggle("under",hi)}
@@ -74,13 +71,13 @@ document.addEventListener("click",async e=>{const a=e.target.closest("[data-h]")
   if(a==="install"&&installEvt){const ev=installEvt;installEvt=null;ev.prompt();return}
   if(a==="browser")host.browser=true;else if(a==="hello")host.hello=true;else if(a==="later")host.later=todayK();
   else if(a==="backup")return document.getElementById("backupBtn").click();
-  else if(a==="restore"){host.hello=true;document.querySelector(".backup").open=true;document.getElementById("restoreBtn").click()}
+  else if(a==="restore"){host.hello=true;document.getElementById("backupBtn").closest("details").open=true;document.getElementById("restoreBtn").click()}
   saveHost();hostUI()});
 new MutationObserver(()=>hostUI()).observe(document.getElementById("addCard"),{attributes:true,attributeFilter:["hidden"]});
 const drawApp=render;render=function(){drawApp();hostUI()};
 
 // ---------- start ----------
-(async()=>{
+const hostReady=(async()=>{
   // the log went missing but its second copy didn't
   if(!Object.keys(books).length&&!Object.keys(words).length)try{const c=JSON.parse(await idbDo("copy","readonly",s=>s.get("log"))||"null");if(c&&(Object.keys(c.books||{}).length||Object.keys(c.words||{}).length)&&!localStorage.getItem(LS)){books=c.books||{};words=c.words||{};settings=Object.assign({goals:{}},c.settings);Object.values(books).forEach(norm);saveLocal();saveWords()}}catch(e){}
   await loadPhotos();

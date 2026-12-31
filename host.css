@@ -9,3 +9,4 @@ html{background:#141936;-webkit-text-size-adjust:100%}
 .recap a,.inline-note a,#v-finished .author a{color:var(--ink)}
 .credit{font-size:13px;color:var(--muted)}.credit a,.about a{color:var(--ink)}
 .about{font-size:14px;color:var(--muted);margin:6px 0 0;text-align:center}
+#cloudBody{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font-size:15px}#cloudBody p{margin:0;max-width:46ch}#cloudBody .row{justify-content:center}#cloudBody:not(:empty){padding-top:8px}.cnote{color:var(--accent,#f2c14e)}

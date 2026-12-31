@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://covers.openlibrary.org https://archive.org https://*.archive.org; connect-src 'self' https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.archive.org https://api.dictionaryapi.dev https://en.wiktionary.org https://en.wikipedia.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://apis.google.com; frame-src https://reading-log-39bfb.firebaseapp.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://covers.openlibrary.org https://archive.org https://*.archive.org; connect-src 'self' https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.archive.org https://api.dictionaryapi.dev https://en.wiktionary.org https://en.wikipedia.org https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Reading Log</title>
 <meta name="description" content="A reading log that turns your books into battles. Log your pages, fight monsters, level up, and keep the new words you find.">
@@ -304,11 +304,12 @@ button.cover{cursor:pointer}
     </form>
   </section>
 
+  <details class="backup" id="cloud" hidden><summary id="cloudSum">Sync across devices</summary><div id="cloudBody"></div></details>
   <details class="backup"><summary>Backup and restore</summary>
     <div class="row"><span class="row" id="exportRow" hidden><button class="btn" id="backupBtn" type="button">Full backup</button><button class="btn" id="exportBtn" type="button">Spreadsheet (CSV)</button></span><button class="btn" id="restoreBtn" type="button">Restore a backup</button></div>
-    <span class="inline-note">Your log is saved only on this phone. A full backup holds everything and can be restored here or on a new phone. The spreadsheet is for reading in Excel or Numbers.</span>
+    <span class="inline-note">Unless you turn on sync, your log is saved only on this phone. A full backup holds everything and can be restored here or on a new phone. The spreadsheet is for reading in Excel or Numbers.</span>
     <div id="restoreBox"></div><input type="file" id="restoreFile" accept=".json,application/json" hidden></details>
-  <details class="backup"><summary>About</summary><p class="about">Book details and covers come from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, definitions from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> and summaries from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>. Definitions and summaries are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a> and shortened here.</p><p class="about">Looking up a book or word sends that title or word to those sites. Your log, notes and scores never leave your phone unless you back them up yourself.</p></details>
+  <details class="backup"><summary>About</summary><p class="about">Book details and covers come from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>, definitions from <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> and summaries from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>. Definitions and summaries are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a> and shortened here.</p><p class="about">Looking up a book or word sends that title or word to those sites. Your log, notes and scores never leave your phone unless you turn on sync or save a backup. With sync on, a copy is kept in this app's Firebase project (Google), and you can delete it any time under Sync.</p></details>
   <div class="msg" id="msg"></div>
   <input type="file" id="coverFile" accept="image/*" hidden>
 </div>
@@ -1067,4 +1068,5 @@ async function startSync(snap){const {remote,rs,rw}=readSnap(snap),empty=!rs&&!O
   bKnown=true;savePend();saveLocal();return true}
 </script>
 <script src="host.js"></script>
+<script src="cloud.js"></script>
 </body></html>
