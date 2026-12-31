@@ -526,15 +526,7 @@ document.addEventListener("click", async (e) => {
     if (fOpen === id) fOpen = null;
     return fGo(() => cloud.social.end(me.uid, id));
   } else if (a === "share") {
-    const text = `Be my friend in Reading Log! My code is ${showCode(me.code)}. Open the Friends tab to add it.`,
-      url = "https://cwrig1014.github.io/reading-tracker-app/";
-    try {
-      if (navigator.share) await navigator.share({ text, url });
-      else {
-        await navigator.clipboard.writeText(`${text} ${url}`);
-        toast("Copied. Paste it in a message to a friend.");
-      }
-    } catch (_) {}
+    shareApp(`Be my friend in Reading Log! My code is ${showCode(me.code)}. Open the Friends tab to add it.`);
     return;
   } else if (a === "codeYes") {
     fAsk = "";

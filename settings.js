@@ -1,4 +1,4 @@
-// The Settings page: colors, sound, music, sync, backups and About. It opens from the gear at the end of the tab bar.
+// The Settings page: colors, sound, music, sharing, sync, backups and About. It opens from the gear at the end of the tab bar.
 // Its boxes are written out in index.html. Sync is filled in by cloud.js, and backups are handled by backup.js.
 // Loaded before the main script; uses its globals.
 
@@ -82,6 +82,29 @@ function openSettings(section) {
   document.querySelector('.tabs [data-tab="settings"]').click();
   document.getElementById(section)?.scrollIntoView({ block: "start" });
 }
+
+// ---------- sharing the app ----------
+const APP_URL = "https://cwrig1014.github.io/reading-tracker-app/";
+
+// Opens the phone's own share menu with a message and the app's link. Where there isn't one, it copies them instead.
+async function shareApp(text) {
+  try {
+    if (navigator.share) return await navigator.share({ text, url: APP_URL });
+  } catch (e) {
+    if (e.name === "AbortError") return; // they closed the menu
+  }
+  try {
+    await navigator.clipboard.writeText(`${text} ${APP_URL}`);
+    toast("Copied. Paste it in a message to a friend.");
+  } catch (_) {
+    toast("The link is " + APP_URL);
+  }
+}
+document
+  .getElementById("shareBtn")
+  .addEventListener("click", () =>
+    shareApp("Try Reading Log. It tracks your books and turns your reading into a pixel RPG."),
+  );
 
 // The color choices: data-v is the new value.
 document.addEventListener("click", (e) => {

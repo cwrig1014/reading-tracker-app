@@ -17,6 +17,13 @@
       property="og:description"
       content="Your books become battles. Log your pages, fight monsters and level up."
     />
+    <!-- the picture shown when the link is shared in a message -->
+    <meta property="og:image" content="https://cwrig1014.github.io/reading-tracker-app/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://cwrig1014.github.io/reading-tracker-app/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#141936" />
     <meta name="color-scheme" content="dark" />
     <meta name="referrer" content="no-referrer" />
@@ -209,6 +216,14 @@
           <span class="inline-note"
             >On an iPhone, sound follows the silent switch. Your own music or audiobook keeps playing.</span
           >
+        </section>
+        <section class="win" id="share">
+          <h2>Share the app</h2>
+          <span class="inline-note"
+            >Send a friend the link. It's free, and there's nothing to download from a store. Your log isn't
+            shared.</span
+          >
+          <button class="btn primary" id="shareBtn" type="button">Share the app</button>
         </section>
         <section class="win" id="cloud" hidden>
           <h2 id="cloudSum">Sync across devices</h2>
