@@ -1,36 +1,191 @@
 /* new-word tracker: the Words tab, the "+ Word" panel on a book, and practice cards */
-.tabs{grid-template-columns:repeat(4,1fr)}
-.tabs button{font-size:13px;padding-inline:0}
-.wform{display:flex;flex-direction:column;gap:10px}
-.wform .two{display:grid;grid-template-columns:1fr 96px;gap:10px}
-.wform textarea,.wfind input,.wfind select{width:100%}
-.wcheck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
-.wcheck input{width:20px;height:20px;accent-color:var(--ink);flex:none}
-.wfind{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.wfind input{grid-column:1/-1}
-.wlist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
-.wlist>div+div{border-top:1px solid var(--line)}
-.wword{font-family:var(--display);font-size:19px;line-height:1.2;overflow-wrap:anywhere}
-.wbody{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
-.wbody p{margin:0;overflow-wrap:anywhere}
-.wpron{font-size:14px;color:var(--muted)}
-.wsent{border-left:3px solid var(--stamp);padding-left:10px;font-style:italic;color:var(--muted);font-size:15px}
-.wsent mark{background:var(--stamp-soft);color:var(--fg);font-style:normal;border-radius:3px;padding:0 2px}
-.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 18px 18px;display:flex;flex-direction:column;gap:14px;text-align:center;min-height:300px}
-.pcard .big{font-family:var(--display);font-size:34px;line-height:1.1;overflow-wrap:anywhere}
-.pcard .mid{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center}
-.pcard p{margin:0}
-.pcard .wsent{text-align:left}
-.pcard .row .btn{flex:1}
-.wchips{display:flex;flex-wrap:wrap;gap:8px}
-.wchips button{font:inherit;font-family:var(--display);font-size:16px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--stamp-soft);color:var(--fg);cursor:pointer;max-width:100%;overflow-wrap:anywhere}
-.wchips button[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-.wchips .more{background:none;font-family:var(--body);font-size:14px;font-weight:700;color:var(--muted)}
-.wstrip .wbody{padding:0}
-.wstrip{padding-top:10px}
-.wline{display:flex;align-items:center;gap:10px}
-.wline .btn{flex:none}
-.wmenu{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:44px;padding:0;background:none;border:none;font:inherit;font-weight:700;font-size:15px;color:var(--fg);text-align:left}
-button.wmenu{cursor:pointer}
-.wmenu .chev{transition:transform .2s}
-.wmenu[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.tabs {
+  grid-template-columns: repeat(4, 1fr);
+}
+.tabs button {
+  font-size: 13px;
+  padding-inline: 0;
+}
+.wform {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wform .two {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: 10px;
+}
+.wform textarea,
+.wfind input,
+.wfind select {
+  width: 100%;
+}
+.wcheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.wcheck input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+  flex: none;
+}
+.wfind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wfind input {
+  grid-column: 1/-1;
+}
+.wlist {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.wlist > div + div {
+  border-top: 1px solid var(--line);
+}
+.wword {
+  font-family: var(--display);
+  font-size: 19px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.wbody {
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wbody p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wpron {
+  font-size: 14px;
+  color: var(--muted);
+}
+.wsent {
+  border-left: 3px solid var(--stamp);
+  padding-left: 10px;
+  font-style: italic;
+  color: var(--muted);
+  font-size: 15px;
+}
+.wsent mark {
+  background: var(--stamp-soft);
+  color: var(--fg);
+  font-style: normal;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.pcard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 26px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  min-height: 300px;
+}
+.pcard .big {
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.pcard .mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+}
+.pcard p {
+  margin: 0;
+}
+.pcard .wsent {
+  text-align: left;
+}
+.pcard .row .btn {
+  flex: 1;
+}
+.wchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wchips button {
+  font: inherit;
+  font-family: var(--display);
+  font-size: 16px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--stamp-soft);
+  color: var(--fg);
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.wchips button[aria-expanded="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+.wchips .more {
+  background: none;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.wstrip .wbody {
+  padding: 0;
+}
+.wstrip {
+  padding-top: 10px;
+}
+.wline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wline .btn {
+  flex: none;
+}
+.wmenu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--fg);
+  text-align: left;
+}
+button.wmenu {
+  cursor: pointer;
+}
+.wmenu .chev {
+  transition: transform 0.2s;
+}
+.wmenu[aria-expanded="true"] .chev {
+  transform: rotate(90deg);
+}

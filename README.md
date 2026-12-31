@@ -1,11 +1,58 @@
 # Reading Log
 
-A reading log that turns books into battles. It is a static site: no account needed and no tracking.
+A reading log that turns books into battles. Log the page you're on, and you hit the monster guarding that part of the book.
 
-- Each person's log is saved in their own browser (localStorage, with a second copy and cover photos in IndexedDB).
-- Book details and covers: Open Library. Definitions: Wiktionary, also through dictionaryapi.dev. Summaries: Wikipedia. All free, with no key.
-- Sync is optional: Google sign-in and Cloud Firestore (`cloud.js`, with Firebase bundled in `firebase.js`). `firestore.rules` lets each person reach only their own log. The Firebase web config in `cloud.js` is public by design; the rules are what protect the data.
-- To host it, serve this folder over HTTPS from any static host.
-- `sw.js` keeps the app working offline. When you change a file, change the version in it so phones pick up the update.
+**Use it:** https://cwrig1014.github.io/reading-tracker-app/
 
-Fonts: Figtree and VT323, under the SIL Open Font License (see `fonts/LICENSES.txt`). Firebase JS SDK: Apache License 2.0 (https://github.com/firebase/firebase-js-sdk).
+It is a static site: plain JavaScript, HTML and CSS, with no framework and nothing to build. No account is needed and there is no tracking.
+
+## Where to find things
+
+| File | What it does |
+|---|---|
+| `index.html` | The page: empty boxes for each screen, the Add form, and the order the files load in |
+| `main.js` | The log itself, saving, Up next, Stats, and what most buttons do. **Start here.** |
+| `rpg.js` | The game: XP, levels, monsters, quests, achievements, the bestiary, and the Home screen |
+| `words.js` | The Words tab and practice cards |
+| `library.js` | The bookcase |
+| `shell.js` | The banner and tab icons, and test mode |
+| `ease.js` | Undo messages, pinned books, and the next book in a series |
+| `backup.js` | Backup and restore |
+| `sources.js` | Look-ups: Open Library, Wiktionary and Wikipedia |
+| `host.js` | Saving on the phone, finding covers, the welcome screen and backup reminders |
+| `cloud.js` | Optional sync |
+| `fx.js` | Battle and level-up scenes |
+| `art.js`, `anim.js`, `field.js` | Pictures, written as long strings of text |
+| `sw.js` | Makes the app work offline |
+| `firebase.js` | Google's Firebase library, bundled. Not meant to be read; its source is `src/fb-entry.js` |
+| `*.css` | The look. `main.css` is the base, and the others build on it in the order `index.html` lists them |
+
+## How it works
+
+1. The log is two plain objects: `books` and `words`. The top of `main.js` lists what a book holds, and the top of `words.js` does the same for a word.
+2. `render()` draws the open tab from them.
+3. A button carries its action, such as `data-act="start"`. One click handler per file reads it and changes the log.
+4. Then `render()` runs again, and `persist(id)` saves that book.
+
+The game is never stored. `rpgState()` works it out from the log each time, so correcting a page also corrects your XP. Only which monster lives in each book, and what has already been announced, is remembered.
+
+Short names used throughout: `b` is a book, `id` its key, `w` a word, `k` a day such as `"2026-12-31"`, `h` a piece of HTML being built, and `el` an element on the page.
+
+## Changing it
+
+- Edit a file, then **change the version (`V`) in `sw.js`**, or phones keep showing the old copy.
+- A push to `main` updates the live site within a few minutes.
+- To try it on a computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
+- **Monsters are remembered by their place in `BEASTS` (`art.js`).** Add new ones at the end, and never remove or reorder them.
+- Text from people or websites must go through `esc()` before it is placed in a page.
+- To rebuild `firebase.js`: `npm i firebase esbuild`, then `npx esbuild src/fb-entry.js --bundle --minify --format=iife --target=safari15,chrome100 --outfile=firebase.js`
+
+## Where the data goes
+
+- Each person's log stays in their own browser (localStorage, with a second copy and cover photos in IndexedDB).
+- Looking up a book or word sends only that title, author or word to Open Library, Wiktionary (also through dictionaryapi.dev) or Wikipedia. All are free and need no key.
+- Sync is optional. It uses Google sign-in and Cloud Firestore, and `firestore.rules` lets each person reach only their own log. The Firebase settings in `cloud.js` are public by design; the rules are what protect the data.
+
+## Credits
+
+Book details and covers: Open Library. Definitions: Wiktionary (CC BY-SA). Summaries: Wikipedia (CC BY-SA). Fonts: Figtree and VT323, under the SIL Open Font License (see `fonts/LICENSES.txt`). Firebase JS SDK: Apache License 2.0 (https://github.com/firebase/firebase-js-sdk).

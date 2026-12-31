@@ -1,12 +1,96 @@
-@font-face{font-family:Figtree;src:url(fonts/figtree-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Figtree;src:url(fonts/figtree-600.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:Figtree;src:url(fonts/figtree-700.woff2) format("woff2");font-weight:700;font-display:swap}
-html{background:#141936;-webkit-text-size-adjust:100%}
-.hello{align-items:center;text-align:center;padding:22px 18px}.hello h2{font-size:22px}.hello p{margin:0;font-size:16px;max-width:40ch}
-.hello ol{margin:0;padding-left:22px;text-align:left;font-size:16px;display:flex;flex-direction:column;gap:10px}.hello svg{vertical-align:-5px;color:var(--ink)}
-.hello .btn{width:100%;max-width:320px}
-#v-home.under{display:none}
-.recap a,.inline-note a,#v-finished .author a{color:var(--ink)}
-.credit{font-size:13px;color:var(--muted)}.credit a,.about a{color:var(--ink)}
-.about{font-size:14px;color:var(--muted);margin:6px 0 0;text-align:center}
-#cloudBody{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font-size:15px}#cloudBody p{margin:0;max-width:46ch}#cloudBody .row{justify-content:center}#cloudBody:not(:empty){padding-top:8px}.cnote{color:var(--accent,#f2c14e)}
+/* Fonts, the welcome card, the sync panel and source credits. Loaded last. */
+@font-face {
+  font-family: Figtree;
+  src: url(fonts/figtree-400.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url(fonts/figtree-600.woff2) format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Figtree;
+  src: url(fonts/figtree-700.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+html {
+  background: #141936;
+  -webkit-text-size-adjust: 100%;
+}
+.hello {
+  align-items: center;
+  text-align: center;
+  padding: 22px 18px;
+}
+.hello h2 {
+  font-size: 22px;
+}
+.hello p {
+  margin: 0;
+  font-size: 16px;
+  max-width: 40ch;
+}
+.hello ol {
+  margin: 0;
+  padding-left: 22px;
+  text-align: left;
+  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hello svg {
+  vertical-align: -5px;
+  color: var(--ink);
+}
+.hello .btn {
+  width: 100%;
+  max-width: 320px;
+}
+#v-home.under {
+  display: none;
+}
+.recap a,
+.inline-note a,
+#v-finished .author a {
+  color: var(--ink);
+}
+.credit {
+  font-size: 13px;
+  color: var(--muted);
+}
+.credit a,
+.about a {
+  color: var(--ink);
+}
+.about {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0 0;
+  text-align: center;
+}
+#cloudBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+  font-size: 15px;
+}
+#cloudBody p {
+  margin: 0;
+  max-width: 46ch;
+}
+#cloudBody .row {
+  justify-content: center;
+}
+#cloudBody:not(:empty) {
+  padding-top: 8px;
+}
+.cnote {
+  color: var(--accent, #f2c14e);
+}

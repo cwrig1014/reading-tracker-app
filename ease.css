@@ -1,16 +1,106 @@
 /* progress box, undo message, Reading soon */
-.pageform input[type=number]{font-size:18px;min-height:48px}
-.pageform .btn{min-height:48px;padding-inline:20px}
-.when{display:none;align-items:center;gap:8px;min-height:40px;font-size:14px;color:var(--muted);cursor:pointer}
-.when input{width:20px;height:20px;accent-color:var(--ink)}
-.pageform:has(input[type=number]:not(:placeholder-shown)){flex-wrap:wrap}
-.pageform:has(input[type=number]:not(:placeholder-shown)) .when{display:flex;order:3;width:100%}
-.pageform input[type=number]{flex:1;width:auto}
-.metab{background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:44px}
-.star{flex:none;width:44px;height:44px;margin-inline:-6px;border:none;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer}
-.star[aria-pressed="true"]{color:var(--stamp)}
-.srow{gap:8px}
-#toast{position:fixed;inset:auto 0 calc(16px + env(safe-area-inset-bottom,0px)) 0;margin:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:14px;background:var(--fg);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;min-height:52px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(12px);transition:.2s;z-index:9}
-#toast.on{opacity:1;visibility:visible;transform:none}
-#toast span{overflow-wrap:anywhere;padding-block:6px}
-#toast button{font:inherit;font-weight:700;color:inherit;background:none;border:1.5px solid currentColor;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+.pageform input[type="number"] {
+  font-size: 18px;
+  min-height: 48px;
+}
+.pageform .btn {
+  min-height: 48px;
+  padding-inline: 20px;
+}
+.when {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.when input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+.pageform:has(input[type="number"]:not(:placeholder-shown)) {
+  flex-wrap: wrap;
+}
+.pageform:has(input[type="number"]:not(:placeholder-shown)) .when {
+  display: flex;
+  order: 3;
+  width: 100%;
+}
+.pageform input[type="number"] {
+  flex: 1;
+  width: auto;
+}
+.metab {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+.star {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline: -6px;
+  border: none;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+.star[aria-pressed="true"] {
+  color: var(--stamp);
+}
+.srow {
+  gap: 8px;
+}
+#toast {
+  position: fixed;
+  inset: auto 0 calc(16px + env(safe-area-inset-bottom, 0px)) 0;
+  margin: auto;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 12px;
+  padding: 6px 8px 6px 16px;
+  min-height: 52px;
+  font-size: 15px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: 0.2s;
+  z-index: 9;
+}
+#toast.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+#toast span {
+  overflow-wrap: anywhere;
+  padding-block: 6px;
+}
+#toast button {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  cursor: pointer;
+}
