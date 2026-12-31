@@ -1284,6 +1284,7 @@ function render() {
     home: "Home",
     finished: "Library",
     friends: "Friends",
+    settings: "Settings",
   }[tab];
   if (!["home", "want", "words", "finished"].includes(tab)) document.getElementById("addCard").hidden = true;
   drawNav();

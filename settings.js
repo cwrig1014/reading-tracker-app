@@ -1,4 +1,4 @@
-// The Settings page: colors, sound, music, sharing, sync, backups and About. It opens from the gear at the top of Home.
+// The Settings page: colors, sound, music, sharing, sync, backups and About. It is the last tab.
 // Its boxes are written out in index.html. Sync is filled in by cloud.js, and backups are handled by backup.js.
 // Loaded before the main script; uses its globals.
 

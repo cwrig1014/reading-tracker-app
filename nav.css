@@ -1,4 +1,4 @@
-/* Getting around: the bar at the bottom, the top of Home, pages inside a tab, and the two lists in Books */
+/* Getting around: the bar at the bottom, pages inside a tab, and the two lists in Books */
 
 /* everything that sits at the bottom edge has to clear the bar and the phone's home line */
 :root {
@@ -16,7 +16,7 @@ body {
   z-index: 8;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 2px;
   height: var(--bottom);
   padding: 5px max(8px, calc(50vw - 270px)) calc(5px + env(safe-area-inset-bottom, 0px));
@@ -57,7 +57,6 @@ body {
 
 /* a dot when something needs a look: new gear, a friend request, or being signed out of sync */
 .tabs .alert::after,
-.topbar .alert::after,
 .btn.alert::after {
   content: "";
   position: absolute;
@@ -76,44 +75,6 @@ body {
   left: auto;
   right: 9px;
 }
-
-/* ---- the top of a page ---- */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-block: -8px -8px;
-}
-.topbar b {
-  font: 400 25px/1 var(--px);
-}
-.topbar button {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  margin-right: -10px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.topbar .alert::after {
-  left: auto;
-  right: 6px;
-}
-#subhead h2 {
-  margin: 0;
-}
-.seg.wide {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.seg.wide button {
-  min-height: 44px;
-}
-[hidden].topbar,
 [hidden].bhead,
 [hidden].seg {
   display: none;

@@ -2,19 +2,27 @@
 // Loaded after rpg.js and before the main script.
 
 // ---------- banner and tabs ----------
-// The bar has five parts. Some hold more than one page: tab is always the page that's open.
+// The bar has six parts. Some hold more than one page: tab is always the page that's open.
 const BAR = {
-  home: ["home", "stats", "settings"],
+  home: ["home", "stats"],
   books: ["want", "finished"],
   words: ["words"],
   hero: ["hero", "gear"],
   friends: ["friends"],
+  settings: ["settings"],
 };
 const barOf = (t) => Object.keys(BAR).find((k) => BAR[k].includes(t));
-const BAR_ICON = { home: "flame", books: "book", words: "gem", hero: "helmet", friends: "friends" };
+const BAR_ICON = {
+  home: "flame",
+  books: "book",
+  words: "gem",
+  hero: "helmet",
+  friends: "friends",
+  settings: "gear",
+};
 
 // Pages inside another one: where Back goes, and their title.
-const SUB = { stats: ["home", "Year in books"], settings: ["home", "Settings"], gear: ["hero", "Gear"] };
+const SUB = { stats: ["home", "Year in books"], gear: ["hero", "Gear"] };
 
 const pageY = {}; // how far down each page was when it was left
 
@@ -27,7 +35,6 @@ function drawNav() {
     .querySelectorAll(".tabs button")
     .forEach((b) => b.setAttribute("aria-selected", b.dataset.bar === part));
   const s = SUB[tab];
-  document.getElementById("topbar").hidden = tab !== "home";
   document.getElementById("subhead").hidden = !s;
   if (s) {
     document.getElementById("backBtn").dataset.tab = s[0];
@@ -91,7 +98,6 @@ function dress() {
     document.querySelectorAll(".tabs button").forEach((b) => {
       b.innerHTML = `${icon(BAR_ICON[b.dataset.bar], 3, true)}<span>${b.textContent}</span>`;
     });
-    document.getElementById("cog").innerHTML = icon("gear", 3);
   }
   let bar = document.getElementById("labbar");
   if (lab && !bar) {

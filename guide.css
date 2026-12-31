@@ -1,7 +1,7 @@
 /* The first-run guide: picking a book, setting it up, and the tip in the first battle */
 
-/* nothing else to visit yet, so the bar and the title step aside */
-.guiding :is(.tabs, .topbar) {
+/* nothing else to visit yet, so the bar steps aside */
+.guiding .tabs {
   display: none;
 }
 .guide .gstep,
