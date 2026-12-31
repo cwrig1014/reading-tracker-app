@@ -817,7 +817,7 @@ function gearCheck(s) {
     kit = settings.rpg?.kit,
     fresh = own.filter((id) => !kit?.seen?.includes(id));
   if (!fresh.length || lab?.all) return;
-  if (kit || !hasLog()) fresh.forEach((id) => gearPop(GEAR_BY[id]));
+  if (kit || !Object.keys(books).length) fresh.forEach((id) => gearPop(GEAR_BY[id]));
   else
     pop({
       snd: "achievement",
@@ -827,7 +827,7 @@ function gearCheck(s) {
     });
   settings.rpg = {
     ...settings.rpg,
-    kit: { on: kit?.on || {}, seen: [...(kit?.seen || []), ...fresh], fresh: true },
+    kit: { on: kit?.on || {}, seen: [...(kit?.seen || []), ...fresh], fresh: tab !== "gear" },
   };
   persistSettings();
 }
