@@ -1,0 +1,7 @@
+// Keeps the app working without a connection. The version changes with every build, so updates arrive the next time the app is opened online.
+const V="755f8aa9e2",FILES=["./", "anim.js", "art.js", "backup.js", "battle.css", "ease.css", "ease.js", "field.js", "fonts/figtree-400.woff2", "fonts/figtree-600.woff2", "fonts/figtree-700.woff2", "fx.js", "host.css", "host.js", "icon-180.png", "icon-192.png", "icon-512.png", "library.css", "library.js", "manifest.webmanifest", "pixel.woff2", "rpg.css", "rpg.js", "shell.js", "sources.js", "theme.css", "words.css", "words.js"];
+self.addEventListener("install",e=>e.waitUntil(caches.open("app-"+V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("app-")&&k!=="app-"+V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET")return;
+  if(u.origin===location.origin)e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)).catch(()=>caches.match("./")));
+  else if(u.hostname==="covers.openlibrary.org")e.respondWith(caches.open("covers").then(async c=>{const hit=await c.match(e.request);if(hit)return hit;const r=await fetch(e.request);if(r.ok||r.type==="opaque")c.put(e.request,r.clone());return r}))});

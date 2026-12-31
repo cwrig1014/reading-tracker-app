@@ -1,0 +1,56 @@
+/* One look for the whole app, taken from the Home screen. Loaded last. */
+:root{--px:var(--mono);--display:var(--px);--off:#c3cad6;--off2:#dde2ea;--gold:#f2c14e;--night:#141936;--cream:#f6f0dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--off:#3a4660;--off2:#2a3448}}
+:root[data-theme="dark"]{--off:#3a4660;--off2:#2a3448}
+/* pixel type is for headings, card titles and numbers. Lists, words and definitions stay in the plain face so they read easily */
+.book-title,.ghead .gn,.empty h2,.hmtitle,.yearnav h2,.recap h4,.gv,.stat .v{letter-spacing:-.04em;line-height:1.2;font-weight:400}
+.book-title{font-size:16px}.dhero .book-title{font-size:18px}.toprow .book-title{font-size:15px!important}
+.ghead .gn{font-size:17px}.empty h2,.recap h4,.hmtitle{font-size:17px}.yearnav h2,.gv{font-size:21px}.stat .v{font-size:23px}
+.entry .t,.wword,.wchips button,.match b,.pcard .big,.cover{font-family:var(--body);font-weight:700}
+.entry .t{font-size:16px}.wword{font-size:17px}.pcard .big{font-size:32px}.wchips button{font-size:15px}
+.progline .pct,.scores button,.snum,.beats li::before{font-family:var(--px);letter-spacing:-.04em}
+.eyebrow{letter-spacing:.02em;text-transform:none;font-size:13px}
+.cover{color:#f3efe6!important}
+/* panels, buttons and fields */
+.card,.ledger,.empty,.stat,.wlist,.pcard,.tabs{border-radius:8px}
+.card,.stat{padding:14px}.empty{background:var(--surface);border:1px solid var(--line)}
+.btn,.navbtn,input,select,textarea,.match,.hcell,.scores button,.pageform input[type=number]{border-radius:6px}
+.btn.primary,.btn.stamp{box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.btn.primary:active,.btn.stamp:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
+.seg button,.pill,.chipfmt,.wchips button{border-radius:4px}
+.panel,.recap{border-top-style:solid}
+.ledger .entry,.wlist .entry{padding-block:11px}
+/* bars come in blocks, like XP and HP */
+.track,.gtrack{position:relative;border-radius:0;background:var(--off2)}.track .fill,.gtrack .fill{border-radius:0}
+.track::after,.gtrack::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8px,var(--surface) 8px 10px)}
+.gtrack .mark{z-index:1;border-radius:0}
+.ccol .cb{border-radius:0;-webkit-mask:repeating-linear-gradient(0deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(0deg,#000 0 6px,transparent 6px 8px)}
+.ccol .cv{font-family:var(--px);letter-spacing:-.06em}
+.yc{border-radius:0}.legend i,.yfoot .legend i{border-radius:2px}
+/* scores look like achievement badges */
+.badge,.entry .badge{border:none;border-radius:4px;transform:none;background:var(--stamp-soft);box-shadow:inset 0 0 0 3px var(--stamp);color:var(--stamp);font-family:var(--px);font-size:27px;line-height:1;letter-spacing:-.08em}
+.badge.none,.badge.dnf,.entry .badge.none,.entry .badge.dnf{background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);color:var(--muted);font-size:13px}
+.snum{border-radius:4px;font-size:13px}.beats li::before{border-radius:4px}
+/* scene banner on every tab but Home, which has the big one */
+.wrap>header.hd{position:relative;height:90px;align-items:flex-end;gap:10px;padding:0 12px 15px;border-radius:8px;overflow:hidden;color:var(--cream);background:var(--night) center bottom 7px/441px 126px repeat-x;image-rendering:pixelated;text-shadow:0 2px 0 #0b0e22,2px 0 0 #0b0e22,-2px 0 0 #0b0e22,0 -2px 0 #0b0e22}
+.wrap>header.hd[hidden]{display:none}
+.hd>div:not(.yearcount):not(#hdXp){flex:1;min-width:0;align-self:flex-start;padding-top:12px}
+.hd h1{font-size:23px;line-height:1.05;letter-spacing:-.05em;margin:0}
+.hd .eyebrow{font-family:var(--px);font-weight:400;font-size:13px;letter-spacing:-.04em;color:var(--gold);margin-bottom:4px}
+.hd .yearcount{align-self:flex-start;padding-top:12px;text-align:right}
+.hd .yearcount b{font-size:22px;letter-spacing:-.05em}.hd .yearcount span{font-family:var(--px);font-size:10px;letter-spacing:-.04em;color:#d6dbf0;display:block;margin-top:3px;max-width:78px}
+#hdXp{position:absolute;inset:auto 0 0 0;height:7px;background:#0f1330}
+.tabs{gap:2px;padding:4px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;font-size:12px;border-radius:5px}
+.tabs button .pix{opacity:.55}.tabs button[aria-selected="true"] .pix{opacity:1}
+.tabs button[aria-selected="true"]{background:var(--night);color:var(--gold)}
+/* the monster inside a book */
+.rfoe{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.rfoe>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.rfoe small{font-size:13px;color:var(--muted)}
+.tile.md{width:64px;height:64px;padding-bottom:4px;flex:none}
+#toast{background:var(--night);color:var(--cream);border:1px solid var(--gold);border-radius:8px}#toast button{border-radius:6px;border-width:1px;color:var(--gold)}
+/* test mode */
+#labbar{position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:8;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#8a2e14;color:#fff3dc;border-radius:8px;padding:6px 6px 6px 12px;font-size:14px;line-height:1.3}
+#labbar b{font-family:var(--px);font-weight:400;letter-spacing:-.04em;font-size:15px;display:block}
+#labbar button{flex:none;font:inherit;font-weight:700;color:#5b1c0a;background:#ffd98a;border:none;border-radius:6px;min-height:44px;padding:0 18px;cursor:pointer}
+.lab{border:2px dashed #c8623a}.labrow{display:flex;flex-wrap:wrap;gap:8px}.labrow .btn{flex:1 1 40%;padding-inline:8px}.lab select{width:100%}
