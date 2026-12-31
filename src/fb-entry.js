@@ -17,6 +17,10 @@ import {
   doc,
   setDoc,
   deleteDoc,
+  getDocFromServer,
+  updateDoc,
+  query,
+  where,
   onSnapshot,
   getDocsFromServer,
   writeBatch,
@@ -30,7 +34,46 @@ globalThis.cloudAPI = (cfg) => {
     db = initializeFirestore(app, { ignoreUndefinedProperties: true });
   const log = (uid) => collection(db, "users", uid, "log"),
     ON = "_on";
+  // friendships are stored under both people's ids, the lower one first, as firestore.rules expects
+  const pair = (a, b) => (a < b ? a + "_" + b : b + "_" + a),
+    mine = (uid) => query(collection(db, "friends"), where("who", "array-contains", uid)),
+    dataOf = async (d) => (await getDocFromServer(d)).data() || null;
+  const social = {
+    claim: (code, uid, name) => setDoc(doc(db, "codes", code), { uid, name }),
+    drop: (code) => deleteDoc(doc(db, "codes", code)),
+    find: (code) => dataOf(doc(db, "codes", code)),
+    publish: (uid, card) => setDoc(doc(db, "profiles", uid), card),
+    card: (uid) => dataOf(doc(db, "profiles", uid)),
+    ask: (me, to, code, names) =>
+      setDoc(doc(db, "friends", pair(me, to)), {
+        who: [me, to],
+        from: me,
+        to,
+        code,
+        names,
+        ok: false,
+        at: Date.now(),
+      }),
+    accept: (me, other) => updateDoc(doc(db, "friends", pair(me, other)), { ok: true }),
+    end: (me, other) => deleteDoc(doc(db, "friends", pair(me, other))),
+    watch: (uid, cb, err) =>
+      onSnapshot(
+        mine(uid),
+        { includeMetadataChanges: true },
+        (s) => {
+          if (!s.metadata.fromCache) cb(s.docs.map((d) => d.data()));
+        },
+        err,
+      ),
+    // leave: the code first, so nobody can ask any more, then every friendship and the card
+    leave: async (uid, code) => {
+      if (code) await deleteDoc(doc(db, "codes", code)).catch(() => {});
+      for (const d of (await getDocsFromServer(mine(uid))).docs) await deleteDoc(d.ref);
+      await deleteDoc(doc(db, "profiles", uid));
+    },
+  };
   return {
+    social,
     onUser: (cb) => onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, email: u.email || "" } : null)),
     signIn: () => {
       const p = new GoogleAuthProvider();
@@ -54,7 +97,8 @@ globalThis.cloudAPI = (cfg) => {
         ),
     }),
     // the marker goes first, so other devices stop syncing and keep their own copy
-    wipe: async (uid) => {
+    wipe: async (uid, code) => {
+      await social.leave(uid, code);
       await deleteDoc(doc(log(uid), ON));
       const all = (await getDocsFromServer(log(uid))).docs;
       for (let i = 0; i < all.length; i += 400) {

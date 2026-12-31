@@ -1,0 +1,277 @@
+/* The Gear and Friends tabs */
+
+/* seven tabs have to fit on a small phone */
+.tabs {
+  gap: 1px;
+  padding: 3px;
+}
+.tabs button {
+  font-size: clamp(10px, 2.9vw, 12.5px);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ---- gear ---- */
+/* the hero standing in the region you're in */
+.mirror {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: 168px;
+  padding-bottom: 14px;
+  border-radius: 6px;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+.gsay {
+  margin: 0;
+}
+.gsay.next {
+  color: var(--muted);
+  font-size: 14px;
+}
+.gears {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.gearbox {
+  height: 72px;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: none;
+  border-radius: 6px;
+  background: #0f1330;
+  color: #8d98c4;
+  cursor: pointer;
+}
+.gearbox.own {
+  background: #2b3564;
+}
+.gearbox.worn {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.gearbox svg {
+  max-width: 88%;
+  max-height: 62px;
+}
+/* not earned yet: only its shape */
+.gearbox:not(.own) svg {
+  filter: brightness(0) invert(0.42) sepia(0.4) hue-rotate(190deg);
+}
+/* a companion takes turns between two drawings */
+.pet {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  margin-right: -4px;
+  display: grid;
+}
+.pet svg {
+  grid-area: 1/1;
+  animation: petA 1.1s steps(1) infinite;
+}
+.pet svg + svg {
+  animation-name: petB;
+}
+@keyframes petA {
+  50% {
+    visibility: hidden;
+  }
+}
+@keyframes petB {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}
+.pet svg + svg {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet svg {
+    animation: none !important;
+  }
+}
+
+/* ---- friends ---- */
+#v-friends p {
+  margin: 0;
+}
+.shared {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+.fform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.chk input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--gold);
+}
+.addcode {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.addcode input {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.addcode input::placeholder {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.mycode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mycode b {
+  display: block;
+  font: 400 28px/1.1 var(--px);
+  letter-spacing: 0.02em;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.party {
+  display: flex;
+  flex-direction: column;
+}
+.mate {
+  display: grid;
+  grid-template-columns: 16px 56px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+.mate:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+button.mate {
+  cursor: pointer;
+}
+.mate.none {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+.mate small,
+.nowread small,
+.pick small {
+  display: block;
+}
+.mate .place {
+  font: 400 20px var(--px);
+  color: var(--muted);
+  text-align: center;
+}
+.mate .who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mate .qt b,
+.pick b,
+.nowread b {
+  overflow-wrap: anywhere;
+}
+.mate .lv {
+  font: 400 18px var(--px);
+  white-space: nowrap;
+}
+.matebox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 12px;
+}
+.matetop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.matetop .mirror {
+  height: 142px;
+  background-position: 15% bottom !important; /* keeps half a moon out of the corner */
+}
+.nums {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.nums b {
+  display: block;
+  font: 400 24px/1 var(--px);
+}
+.nowread {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+#v-friends .wears {
+  font-size: 14px;
+  color: var(--muted);
+}
+.sent > div,
+.endask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+#v-friends .pick p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.pick p small {
+  display: inline;
+}
+.pickacts {
+  display: flex;
+  flex-direction: column;
+}
+.pick .have {
+  max-width: 76px;
+  text-align: right;
+}

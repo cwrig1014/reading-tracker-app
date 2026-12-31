@@ -61,6 +61,7 @@
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="library.css" />
     <link rel="stylesheet" href="battle.css" />
+    <link rel="stylesheet" href="social.css" />
     <link rel="stylesheet" href="light.css" />
     <link rel="stylesheet" href="host.css" />
   </head>
@@ -80,6 +81,8 @@
         <button role="tab" data-tab="want" aria-selected="false">Up next</button>
         <button role="tab" data-tab="words" aria-selected="false">Words</button>
         <button role="tab" data-tab="finished" aria-selected="false">Library</button>
+        <button role="tab" data-tab="gear" aria-selected="false">Gear</button>
+        <button role="tab" data-tab="friends" aria-selected="false">Friends</button>
         <button role="tab" data-tab="settings" class="gear" aria-selected="false">Settings</button>
       </div>
 
@@ -90,6 +93,8 @@
       <section class="view" id="v-words" hidden></section>
       <section class="view" id="v-finished" hidden></section>
       <section class="view" id="v-stats" hidden></section>
+      <section class="view" id="v-gear" hidden></section>
+      <section class="view" id="v-friends" hidden></section>
 
       <!-- The form for adding a book -->
       <section class="card" id="addCard" hidden>
@@ -243,7 +248,8 @@
           <p class="about">
             Looking up a book or word sends that title or word to those sites. Your log, notes and scores
             never leave your phone unless you turn on sync or save a backup. With sync on, a copy is kept in
-            this app's Firebase project (Google), and you can delete it any time under Sync above.
+            this app's Firebase project (Google), and you can delete it any time under Sync above. If you join
+            Friends, only people you accept see your name, hero, reading totals and recommendations.
           </p>
         </section>
       </section>
@@ -261,10 +267,13 @@
     <script src="sound.js"></script>
     <script src="fx.js"></script>
     <script src="rpg.js"></script>
+    <script src="gearfit.js"></script>
+    <script src="gear.js"></script>
     <script src="shell.js"></script>
     <script src="library.js"></script>
     <script src="backup.js"></script>
     <script src="settings.js"></script>
+    <script src="social.js"></script>
     <script src="main.js"></script>
     <script src="host.js"></script>
     <script src="cloud.js"></script>

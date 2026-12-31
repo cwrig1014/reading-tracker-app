@@ -30,7 +30,7 @@ function loadCloud() {
     cloudLoad ||
     new Promise((ok, no) => {
       const s = document.createElement("script");
-      s.src = "firebase.js?v=1af8bcac69";
+      s.src = "firebase.js?v=bcbac85963";
       s.onload = ok;
       s.onerror = () => {
         s.remove();
@@ -85,6 +85,7 @@ function stopCloud(s) {
   synced = false;
   coverWorking = false;
   cloudState = s;
+  socialStop();
 }
 
 // True if this phone has a log at all.
@@ -169,6 +170,7 @@ function connect(ok) {
       phase = 2;
       applySnap(last);
       setCloud("on");
+      socialStart();
       fillCovers();
     } catch (e) {
       fail();
@@ -191,12 +193,12 @@ function cloudHTML() {
       (host.lost ? "You've been signed out. Your log is still on this phone. Sign in to keep syncing." : ""),
     note = say ? `<p class="cnote" role="status">${esc(say)}</p>` : "";
   if (cloudAsk === "wipe")
-    return `<p>Delete the online copy of your log? Your log stays on this phone, and sync turns off on all your devices. This can't be undone.</p><div class="row">${b("wipeYes", "Delete online copy", "danger")}${b("no", "Keep it")}</div>`;
+    return `<p>Delete the online copy of your log, and your friends list? Your log stays on this phone, and sync turns off on all your devices. This can't be undone.</p><div class="row">${b("wipeYes", "Delete online copy", "danger")}${b("no", "Keep it")}</div>`;
   if (cloudState === "ask")
     return `<p>This phone's log was synced with a different account. Add it to <b>${esc(cloudUser?.email)}</b> as well?</p><div class="row">${b("mix", "Add this log", "primary")}${b("out", "Cancel")}</div>`;
   if (cloudOn())
     return `<p>Signed in as <b>${esc(cloudUser?.email || "your account")}</b>.<br>${cloudState === "syncing" ? "Syncing your log…" : cloudState === "wait" || navigator.onLine === false ? "Can't reach your online copy right now. Changes are saved on this phone and sent when you're back online." : pendN() ? "Saving your latest changes…" : "Everything is saved online."}</p>${note}<div class="row">${b("out", "Sign out")}${b("wipe", "Delete online copy")}</div>`;
-  return `${note}<p>Sign in to keep a copy of your log online and use it on any phone or computer. It's free and optional.</p>${cloud ? b("in", "Sign in with Google", "primary") : cloudLoad ? b("load", "Getting ready…", "primary", "disabled") : b("load", "Turn on sync", "primary")}<p class="inline-note">Your books, pages, notes, scores and words are stored in this app's Firebase project, run by Google. Other readers can't see them. The person who runs this app could. Your own cover photos stay on this phone.</p>`;
+  return `${note}<p>Sign in to keep a copy of your log online and use it on any phone or computer. It's free and optional.</p>${cloud ? b("in", "Sign in with Google", "primary") : cloudLoad ? b("load", "Getting ready…", "primary", "disabled") : b("load", "Turn on sync", "primary")}<p class="inline-note">Your books, pages, notes, scores and words are stored in this app's Firebase project, run by Google. Other readers can't see them unless you join Friends and share something. The person who runs this app could. Your own cover photos stay on this phone.</p>`;
 }
 
 // Redraws the panel if it changed.
@@ -211,6 +213,7 @@ function cloudUI() {
   document.getElementById("cloudSum").textContent = cloudOn() ? "Sync is on" : "Sync across devices";
   document.querySelector(".tabs .gear").classList.toggle("alert", !!host.lost || cloudState === "ask");
   hostUI();
+  if (tab === "friends") renderFriends();
 }
 document.getElementById("cloud").hidden = !CLOUD_CFG;
 
@@ -282,7 +285,9 @@ document.addEventListener("click", async (e) => {
     cloudNote = "Deleting the online copy…";
     cloudUI();
     try {
-      await cloud.wipe(uid);
+      await cloud.wipe(uid, settings.social?.uid === uid ? settings.social.code : "");
+      delete settings.social;
+      persistSettings();
       cloudNote = "The online copy is deleted. Your log is still on this phone.";
     } catch (x) {
       host.uid = uid;

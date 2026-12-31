@@ -2,7 +2,15 @@
 // Loaded after rpg.js and before the main script.
 
 // ---------- banner and tabs ----------
-const TAB_ICON = { home: "flame", want: "scroll", words: "gem", finished: "book", settings: "gear" };
+const TAB_ICON = {
+  home: "flame",
+  want: "scroll",
+  words: "gem",
+  finished: "book",
+  gear: "armor",
+  friends: "friends",
+  settings: "gear",
+};
 
 // Dresses up the top of each tab: icons, the banner with your hero and XP, and the test mode bar.
 function dress() {
@@ -26,11 +34,11 @@ function dress() {
   } else if (!lab && bar) bar.remove();
   if (tab === "home") return;
   const s = rpgState(),
-    k = s.lvl + s.cls;
+    k = s.lvl + s.cls + Object.values(myKit());
   if (hd.dataset.k !== k) {
     hd.dataset.k = k;
     hd.style.backgroundImage = `url(${ART.bg[regionOf(s.lvl)]})`;
-    document.getElementById("hdHero").innerHTML = heroSprite(s.cls, 3);
+    document.getElementById("hdHero").innerHTML = heroSprite(s.cls, 3, myKit());
     hd.querySelector(".eyebrow").textContent = `Level ${s.lvl} ${s.cls}`;
   }
   hd.querySelector("#hdXp i").style.width = ((s.xp - s.lo) / (s.hi - s.lo)) * 100 + "%";

@@ -69,13 +69,13 @@
 }
 
 .tabs {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-.tabs .gear {
+.tabs button {
   position: relative;
 }
-/* a dot when something in Settings needs a look, such as being signed out of sync */
-.tabs .gear.alert::after {
+/* a dot when something in that tab needs a look: new gear, a friend request, or being signed out of sync */
+.tabs button.alert::after {
   content: "";
   position: absolute;
   top: 7px;
@@ -181,4 +181,18 @@
 }
 #restoreBox:empty {
   display: none;
+}
+
+/* gear boxes stay dark enough for pale gear to show */
+[data-theme="light"] .gearbox {
+  background: #cdd3ea;
+}
+[data-theme="light"] .gearbox.own {
+  background: #55618f;
+}
+[data-theme="light"] .gearbox .qm {
+  color: #414c78;
+}
+[data-theme="light"] .gearbox.worn {
+  box-shadow: inset 0 0 0 3px #dc9a14;
 }

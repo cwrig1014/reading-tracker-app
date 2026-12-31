@@ -56,13 +56,15 @@ function pix(rows, pal, px, cls = "") {
 const img = ([w, h, src], px, cls = "") =>
   `<img class="pix ${cls}" src="${src}" width="${w * px}" height="${h * px}" alt="">`;
 // plays an 8-frame strip from anim.js. Its frames have 3 pixels of room at each side and 4 above, which hang outside the sprite's own box
-const strip8 = (src, w, h, px, cls = "", n = 8) =>
-  `<span class="spr pix ${cls}" style="width:${w * px}px;height:${h * px}px"><span class="fr" style="left:${-3 * px}px;top:${-4 * px}px;width:${(w + 6) * px}px;height:${(h + 4) * px}px"><img src="${src}" width="${(w + 6) * px * n}" height="${(h + 4) * px}" alt=""></span></span>`;
+const strip8 = (src, w, h, px, cls = "", n = 8, dress = "") =>
+  `<span class="spr pix ${cls}" style="width:${w * px}px;height:${h * px}px"><span class="fr" style="left:${-3 * px}px;top:${-4 * px}px;width:${(w + 6) * px}px;height:${(h + 4) * px}px"><img src="${src}" width="${(w + 6) * px * n}" height="${(h + 4) * px}" alt="" ${dress ? `data-dress="${dress}"` : ""}></span></span>`;
 
-// The hero's animation strip, and heroSprite draws it. The Mage has 16 frames, the others 8.
-const heroStrip = (cls) => "data:image/png;base64," + (HERO_ANIM[cls] || HERO_ANIM.Wanderer);
-const heroSprite = (cls, px) =>
-  strip8(heroStrip(cls), 24, 24, px, cls === "Mage" ? "hero n16" : "hero", cls === "Mage" ? 16 : 8);
+// The hero, moving. The Mage's strip has 16 frames, the others 8. kit is the gear they wear, and pet adds their companion.
+const heroSprite = (cls, px, kit, pet) => {
+  const mage = cls === "Mage",
+    h = strip8(heroStrip(cls, kit), 24, 24, px, mage ? "hero n16" : "hero", mage ? 16 : 8, dressId(cls, kit));
+  return pet && kit?.pet ? h.replace(/<\/span>$/, petHTML(kit.pet, px) + "</span>") : h;
+};
 const regionOf = (l) => REGIONS.filter((r) => r[1] <= l).length - 1; // the furthest region open at this level
 
 // The background picture for a level.
@@ -168,7 +170,7 @@ const foeAt = (id, k) =>
   k >= lesser(books[id]) ? foeOf(id) : BEASTS[settings.rpg?.mobs?.[id]?.[k]] || foeOf(id);
 document.head.insertAdjacentHTML(
   "beforeend",
-  `<style>${ART.bg.map((b, i) => `.tile.z${i}{background-image:url(${b})}.field.z${i}{background-image:url(data:image/png;base64,${FIELD[i]})}.field.z${i} .ground{background-image:url(data:image/png;base64,${GROUND[i]})}`).join("")}</style>`,
+  `<style>${ART.bg.map((b, i) => `.tile.z${i}{background-image:url(${b})}.mirror.z${i}{background:url(${b}) center bottom/588px 168px repeat-x}.field.z${i}{background-image:url(data:image/png;base64,${FIELD[i]})}.field.z${i} .ground{background-image:url(data:image/png;base64,${GROUND[i]})}`).join("")}</style>`,
 );
 
 // A picture standing on the background of region r.
@@ -195,6 +197,8 @@ const ICON = {
   moon: ["..aaa...", ".aa.....", "aa....w.", "aa......", "aa...w..", ".aa....a", "..aaaaa.", "........"],
   shield: ["aaaaaaaa", "aAAwwAAa", "aAAwwAAa", "awwwwwwa", "aAAwwAAa", ".aAwwAa.", "..aAAa..", "...aa..."],
   boot: [".aaaa...", ".aaaa...", ".aAaa...", ".aaaa...", ".aAaaaa.", ".aaaaaaa", ".kkkkkkk", "........"],
+  armor: ["aa....aa", "aaaaaaaa", "aaAwwAaa", "a.aAAa.a", "..aaaa..", "..AAAA..", "..aaaa..", ".aa..aa."],
+  friends: [".aa.....", ".aa..AA.", "aaaa.AA.", "aaaaAAAA", "aaaaAAAA", "aaaaAAAA", ".aa.AAAA", ".aa..AA."],
   gear: ["...aa...", ".aaaaaa.", ".aAAAAa.", "aaA..Aaa", "aaA..Aaa", ".aAAAAa.", ".aaaaaa.", "...aa..."],
 };
 const ICOL = {
@@ -208,6 +212,8 @@ const ICOL = {
   moon: ["#9fb1ff", "#6b7bd0"],
   shield: ["#8b5cf6", "#5b35b5"],
   boot: ["#b0573a", "#7a3520"],
+  armor: ["#b0bdd6", "#6b7a9c"],
+  friends: ["#4fb58a", "#c77bd1"],
   gear: ["#94a6cc", "#64759f"],
 };
 
@@ -532,7 +538,7 @@ function renderHome() {
   } else ask2 = `<button class="btn primary" type="button" data-tab="want">Choose a book</button>`;
   let h = `<section class="arena"><div class="field z${zone}"><span class="ground g1"></span><span class="ground g2"></span>${them}
     <div class="campfire">${s.today ? `<span class="fire">${img(ART.f[0], 2)}${img(ART.f[1], 2)}</span>` : img(ART.f[2], 2)}<span>${s.today ? `${s.streak.cur}-day streak` : "Not yet today"}</span></div>
-    <span class="fighter you" id="you">${heroSprite(s.cls, 4)}</span>
+    <span class="fighter you" id="you">${heroSprite(s.cls, 4, myKit(), true)}</span>
     <div class="plate2 us"><div class="ln"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b>Lv&nbsp;${s.lvl}</b></div><div class="gauge xpg">XP<i role="img" aria-label="${Math.round(pct)}% of the way to level ${s.lvl + 1}"><u id="xpfill" style="width:${pct}%"></u></i></div><div class="ln"><span>${(s.hi - s.xp).toLocaleString()} to level ${s.lvl + 1}</span></div></div></div>
     <div class="talk"><p class="say" role="status">${say}</p>${ask2}</div>${below}</section>`;
   if (lab) h += labPanel(s);
@@ -772,7 +778,7 @@ function rpgCheck() {
         snd: "level",
         head: `Level up! ${x.head}`,
         text: x.text,
-        art: tile(heroSprite(s.cls, 3), n),
+        art: tile(heroSprite(s.cls, 3, myKit()), n),
       });
     else playFx(x);
   }
@@ -843,10 +849,10 @@ document.addEventListener("submit", (e) => {
     sfx("attack", cls, mage ? 0.8 : 0.3);
     setTimeout(() => sfx("hit"), mage ? 800 : 300);
     if (you && mage) {
-      you.innerHTML = strip8(MAGE_CAST, 24, 24, 4, "once");
+      you.innerHTML = strip8(heroStrip("Mage", myKit(), true), 24, 24, 4, "once") + petHTML(myKit().pet, 4);
       you.insertAdjacentHTML("afterend", `<span class="bolt"></span>`);
       setTimeout(() => {
-        if (you.isConnected) you.innerHTML = heroSprite("Mage", 4);
+        if (you.isConnected) you.innerHTML = heroSprite("Mage", 4, myKit(), true);
         document.querySelector(".bolt")?.remove();
       }, 1000);
     } else if (you) {

@@ -1,11 +1,64 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // each signed-in person can reach only their own log
+    function me() {
+      return request.auth.uid;
+    }
+
+    // The log: each signed-in person can reach only their own.
     match /users/{uid}/log/{id} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read, delete: if request.auth != null && me() == uid;
+      allow create, update: if request.auth != null && me() == uid
         && request.resource.data.keys().size() < 80;
+    }
+
+    // The card friends see. Its owner writes it, and only accepted friends can read it.
+    // A friendship is stored under both people's ids, the lower one first.
+    function pair(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+    function isFriend(uid) {
+      return exists(/databases/$(database)/documents/friends/$(pair(uid, me())))
+        && get(/databases/$(database)/documents/friends/$(pair(uid, me()))).data.ok == true;
+    }
+    match /profiles/{uid} {
+      allow get: if request.auth != null && (me() == uid || isFriend(uid));
+      allow delete: if request.auth != null && me() == uid;
+      allow create, update: if request.auth != null && me() == uid
+        && request.resource.data.keys().hasOnly(['name', 'cls', 'lvl', 'xp', 'streak', 'last', 'week',
+          'weekOf', 'books', 'pages', 'kit', 'reading', 'recs', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && request.resource.data.recs is list && request.resource.data.recs.size() <= 12;
+    }
+
+    // Friend codes. You can look one up only if you already know it: there is no way to list them.
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow create, update: if request.auth != null
+        && (resource == null || resource.data.uid == me())
+        && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid', 'name'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && code.matches('[A-Z2-9]{8}');
+      allow delete: if request.auth != null && resource.data.uid == me();
+    }
+
+    // Friendships. Asking takes the other person's current code, and only they can say yes. Either can end it.
+    match /friends/{id} {
+      allow read: if request.auth != null && me() in resource.data.who;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['who', 'from', 'to', 'code', 'names', 'ok', 'at'])
+        && request.resource.data.from == me()
+        && request.resource.data.to is string && request.resource.data.to != me()
+        && request.resource.data.ok == false
+        && request.resource.data.who.size() == 2
+        && me() in request.resource.data.who && request.resource.data.to in request.resource.data.who
+        && id == pair(me(), request.resource.data.to)
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == request.resource.data.to;
+      allow update: if request.auth != null && resource.data.to == me() && resource.data.ok == false
+        && request.resource.data.ok == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
+      allow delete: if request.auth != null && me() in resource.data.who;
     }
   }
 }

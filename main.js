@@ -27,13 +27,14 @@ const LS = "reading-log-v1",
 //   noAutoCover  true after removing a cover, so the app doesn't add it back     coverTried  the day a search found none
 //   recap      the summary: {type: fiction or nonfiction, points: [{h: heading, d: text}], at: day, edited, src: where it's from}
 //   order      place in Up next     soon   when it was pinned to Reading soon
+//   rec        {t: a few words} when it is recommended to friends
 //   touched, at  when it last changed, in milliseconds
 let books = {},
   settings = { goals: {} };
 
 // What the app is showing right now. None of this is saved with the log.
 //   col        the online copy (Firestore) when sync is on, otherwise null
-//   tab        home, want (Up next), words, finished (Library), stats or settings
+//   tab        home, want (Up next), words, finished (Library), stats, gear, friends or settings
 //   openId     the open panel, as "<book id>:<panel>": view, edit, finish or dnf (didn't finish)
 //   confirmDel the book waiting for "Delete for good?"
 //   hmY, hmM   the year and month shown in the daily reading calendar; hmSel is the day tapped in it
@@ -388,6 +389,15 @@ function mergeSettings(other, mine) {
       mobs: { ...x.mobs, ...y.mobs },
       ach: [...new Set([...(x.ach || []), ...(y.ach || [])])],
       q: Math.max(x.q || 0, y.q || 0),
+      ...(x.kit || y.kit
+        ? {
+            kit: {
+              ...x.kit,
+              ...y.kit,
+              seen: [...new Set([...(x.kit?.seen || []), ...(y.kit?.seen || [])])],
+            },
+          }
+        : {}),
       ...(x.lvl || y.lvl ? { lvl: Math.max(x.lvl || 0, y.lvl || 0) } : {}),
     };
   return JSON.parse(JSON.stringify(s));
@@ -684,7 +694,7 @@ function detailPanel(id, b) {
     ${foeStrip(id)}
     ${done ? nextInSeries(id, b) : ""}
     ${recapSection(id, b)}
-    <div class="row" style="justify-content:flex-end"><button class="btn" data-act="editOpen" data-id="${id}">Edit details</button></div>
+    <div class="row" style="justify-content:flex-end">${done && socialOn() ? `<button class="btn" data-f="recThis" data-id="${id}">${b.rec ? "Change recommendation" : "Recommend to friends"}</button>` : ""}<button class="btn" data-act="editOpen" data-id="${id}">Edit details</button></div>
   </div>`;
 }
 
@@ -1274,13 +1284,15 @@ function render() {
     home: "Home",
     finished: "Library",
     stats: "Year in books",
+    gear: "Gear",
+    friends: "Friends",
     settings: "Settings",
   }[tab];
-  if (tab === "settings") document.getElementById("addCard").hidden = true;
+  if (["gear", "friends", "settings"].includes(tab)) document.getElementById("addCard").hidden = true;
   // Home has its own banner, and Stats is a page inside Home
   document.querySelector(".wrap>header").hidden = tab === "home";
   document.getElementById("backHome").hidden = tab !== "stats";
-  for (const t of ["home", "want", "words", "finished", "stats", "settings"])
+  for (const t of ["home", "want", "words", "finished", "stats", "gear", "friends", "settings"])
     document.getElementById("v-" + t).hidden = t !== tab;
   document
     .querySelectorAll(".tabs button")
@@ -1291,9 +1303,16 @@ function render() {
     words: renderWords,
     finished: renderLibrary,
     stats: renderStats,
+    gear: renderGear,
+    friends: renderFriends,
     settings: renderSettings,
   })[tab]();
   rpgCheck();
+  if (booksReady && settings.rpg?.lvl != null) gearCheck(rpgState());
+  document
+    .querySelector('.tabs [data-tab="gear"]')
+    .classList.toggle("alert", !!settings.rpg?.kit?.fresh && tab !== "gear");
+  shareSoon();
 }
 
 // ---------- actions ----------

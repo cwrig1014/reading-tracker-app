@@ -26,6 +26,10 @@ It installs from the browser, with no app store. Afterwards it opens from its ow
 
 To use one log on several devices, turn on **Settings → Sync across devices** and sign in with the same Google account on each. New versions arrive by themselves: they download when you open the app online, and show up the next time you open it.
 
+## Add friends
+
+Open **Friends**, sign in with Google, and pick a name. Send your code to a friend, or type in theirs. Once they accept, you see each other's hero, level, XP, streak, reading totals, current book (you can turn that off) and recommendations. Email, notes, words and the rest of the library are never shared.
+
 ## About the code
 
 It is a static site: plain JavaScript, HTML and CSS, with no framework and nothing to build. No account is needed and there is no tracking.
@@ -46,9 +50,11 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `sources.js` | Look-ups: Open Library, Wiktionary and Wikipedia |
 | `host.js` | Saving on the phone, finding covers, the welcome screen and backup reminders |
 | `cloud.js` | Optional sync |
+| `social.js` | The Friends tab: codes, requests, and what friends see |
+| `gear.js` | The Gear tab: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
 | `fx.js` | Battle and level-up scenes |
 | `sound.js` | Sound effects and music, made on the spot by a tiny synthesizer |
-| `art.js`, `anim.js`, `field.js` | Pictures, written as long strings of text |
+| `art.js`, `anim.js`, `field.js`, `gearfit.js` | Pictures, written as long strings of text |
 | `sw.js` | Makes the app work offline |
 | `firebase.js` | Google's Firebase library, bundled. Not meant to be read; its source is `src/fb-entry.js` |
 | `*.css` | The look. `main.css` is the base, and the others build on it in the order `index.html` lists them. `light.css` holds light mode |
@@ -70,6 +76,7 @@ Short names used throughout: `b` is a book, `id` its key, `w` a word, `k` a day 
 - A push to `main` updates the live site within a few minutes.
 - To try it on a computer, run `python3 -m http.server` in this folder and open http://localhost:8000.
 - **Monsters are remembered by their place in `BEASTS` (`art.js`).** Add new ones at the end, and never remove or reorder them.
+- To add gear, add an entry to `GEAR` (`gear.js`). It then fits every hero by itself. Keep the ids of existing pieces.
 - Text from people or websites must go through `esc()` before it is placed in a page.
 - To rebuild `firebase.js`: `npm i firebase esbuild`, then `npx esbuild src/fb-entry.js --bundle --minify --format=iife --target=safari15,chrome100 --outfile=firebase.js`
 
@@ -77,7 +84,9 @@ Short names used throughout: `b` is a book, `id` its key, `w` a word, `k` a day 
 
 - Each person's log stays in their own browser (localStorage, with a second copy and cover photos in IndexedDB).
 - Looking up a book or word sends only that title, author or word to Open Library, Wiktionary (also through dictionaryapi.dev) or Wikipedia. All are free and need no key.
-- Sync is optional. It uses Google sign-in and Cloud Firestore, and `firestore.rules` lets each person reach only their own log. The Firebase settings in `cloud.js` are public by design; the rules are what protect the data.
+- Sync is optional. It uses Google sign-in and Cloud Firestore, and `firestore.rules` lets each person reach only their own log.
+- Friends is optional too. It stores a card (`profiles`), a friend code (`codes`) and friendships (`friends`). Only accepted friends can read a card, and codes can't be listed. **A change to `firestore.rules` has to be published in the Firebase console**; pushing the file doesn't do it.
+- The Firebase settings in `cloud.js` are public by design; the rules are what protect the data.
 
 ## Credits
 

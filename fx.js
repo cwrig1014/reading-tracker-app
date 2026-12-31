@@ -594,7 +594,7 @@ async function nextFx() {
     fxImg(ART.h[cls][2]),
     x.foe ? fxImg(x.foe[2]) : null,
     x.anim ? fxImg(x.anim) : null,
-    fxImg(heroStrip(cls)),
+    fxImg(heroStrip(cls, myKit())),
   ]);
   const drawHero = (t, X, Y) =>
     hs

@@ -48,6 +48,7 @@ function cleanBook(x) {
   ])
     if (bkStr(x[k], n)) b[k] = bkStr(x[k], n);
   if (GENRES.includes(x.genre)) b.genre = x.genre;
+  if (x.rec && typeof x.rec === "object") b.rec = { t: bkStr(x.rec.t, 200) };
   if (x.noAutoCover === true) b.noAutoCover = true;
   if (!coverOk(b.cover)) delete b.cover;
   const r = bkObj(x.recap),
@@ -110,6 +111,14 @@ function cleanSettings(x) {
       foes: {},
       mobs: {},
       ...(r.owl === true ? { owl: true } : {}),
+      ...(r.kit
+        ? {
+            kit: {
+              on: cleanKit(r.kit.on),
+              seen: (Array.isArray(r.kit.seen) ? r.kit.seen : []).filter((g) => Object.hasOwn(GEAR_BY, g)),
+            },
+          }
+        : {}),
     };
     for (const [k, f] of Object.entries(bkObj(r.foes)))
       if (bkId(k) && typeof f === "string" && Object.hasOwn(BEAST, f)) s.rpg.foes[k] = f;
@@ -117,6 +126,9 @@ function cleanSettings(x) {
       if (bkId(k) && Array.isArray(m) && m.every((i) => BEASTS[i] && Number.isInteger(i)))
         s.rpg.mobs[k] = m.slice(0, 300);
   }
+  const f = bkObj(x.social);
+  if (cleanName(f.name) && codeOf(f.code) && /^\w{1,128}$/.test(f.uid))
+    s.social = { uid: f.uid, name: cleanName(f.name), code: codeOf(f.code), book: f.book === true };
   return s;
 }
 
