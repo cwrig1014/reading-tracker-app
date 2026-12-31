@@ -440,9 +440,13 @@ function renderHome() {
           ? esc(rSay.text)
           : `${m[1]} ${k < n ? `guards ${at}.` : "waits on the last page."} ${ask}`;
     } else say = ask;
-    ask2 = `<form class="hform" data-hform="${id}"><input id="hg-${id}" data-keep type="number" inputmode="decimal" step="any" min="0" ${t ? `max="${t}"` : ""} placeholder="${b.unit === "pages" ? `Page (at ${c})` : b.unit === "percent" ? `% (at ${r1(c)})` : `Hours (at ${r1(c)})`}" aria-label="Progress for ${esc(b.title)}"><button class="btn primary" type="submit">Log</button><label class="when"><input id="hy-${id}" data-keep type="checkbox">I read this yesterday</label></form>`;
+    const box = timerBox(id, b);
+    if (box) say = box.say;
+    ask2 =
+      box?.ask ||
+      `<form class="hform" data-hform="${id}"><input id="hg-${id}" data-keep type="number" inputmode="decimal" step="any" min="0" ${t ? `max="${t}"` : ""} placeholder="${b.unit === "pages" ? `Page (at ${c})` : b.unit === "percent" ? `% (at ${r1(c)})` : `Hours (at ${r1(c)})`}" aria-label="Progress for ${esc(b.title)}"><button class="btn primary" type="submit">Log</button>${box ? box.form : `<label class="when"><input id="hy-${id}" data-keep type="checkbox">I read this yesterday</label>`}</form>${box ? "" : timerStart(id)}`;
     below = `<div class="bk"><div class="bktop">${coverHTML(b, "m", id, true)}<div class="foemid"><h3>${esc(b.title)}</h3>${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
-      <div class="facts"><b>${progText(b)}</b>${t ? `<span>${b.unit === "percent" ? "" : Math.min(100, Math.round((c / t) * 100)) + "%, "}${leftText(b)}</span>` : ""}<span>${p ? `${r1(p.rate)}${b.unit === "percent" ? "%" : " " + unitWord(b.unit)} a day${p.days > 365 ? "" : `, done by ${fmtDate(p.date, false)}`}` : `Started ${fmtDate(b.started, false)}`}</span></div></div></div>
+      <div class="facts"><b>${progText(b)}</b>${t ? `<span>${b.unit === "percent" ? "" : Math.min(100, Math.round((c / t) * 100)) + "%, "}${leftText(b)}${timeLeft(b)}</span>` : ""}<span>${p ? `${r1(p.rate)}${b.unit === "percent" ? "%" : " " + unitWord(b.unit)} a day${p.days > 365 ? "" : `, done by ${fmtDate(p.date, false)}`}` : `Started ${fmtDate(b.started, false)}`}</span></div></div></div>
       ${n ? `<div class="trail" role="img" aria-label="Fight ${k + 1} of ${n + 1}">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i < k ? "won" : i === k ? "now" : ""} ${i === n ? "end" : ""}"></i>`).join("")}</div>` : ""}
       <div class="acts3"><button class="btn" type="button" data-act="finishOpen" data-id="${id}" aria-expanded="${mode === "finish"}">Finished</button><button class="btn" type="button" data-w="panel" data-id="${id}" aria-expanded="${mode === "word"}">+ Word</button><button class="btn" type="button" data-act="editOpen" data-id="${id}" aria-expanded="${mode === "edit"}">Edit</button></div>
       <div id="bp-${id}">${mode === "finish" ? finishPanel(id, b) : mode === "edit" ? editPanel(id, b) : mode === "dnf" ? dnfPanel(id, b) : ""}</div>${mode === "word" || wCount(id) ? wordStrip(id) : ""}</div>`;
@@ -483,6 +487,7 @@ function renderHome() {
     .join("")}</section>`;
   h += `<div class="homefoot"><button class="btn" type="button" data-tab="stats">Full stats</button></div>`;
   paint(el, h);
+  timerTick();
   const f = document.getElementById("xpfill");
   if (f && rPct != null && rPct !== pct && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
     f.style.transition = "none";
@@ -756,16 +761,18 @@ document.addEventListener("submit", (e) => {
     i = document.getElementById("hg-" + id),
     y = document.getElementById("hy-" + id),
     v = parseFloat(i.value),
-    off = y.checked ? -1 : 0;
+    off = y?.checked ? -1 : 0;
   if (!b || isNaN(v)) return;
   i.value = "";
-  y.checked = false;
+  if (y) y.checked = false;
   i.blur();
   setActive(id);
   const was = b.current || 0,
     foe = foeAt(id, beaten(b)),
     hitBy = beaten(b);
-  setProgress(id, v, key(addDays(new Date(), off)));
+  const took = timerTake(id);
+  setProgress(id, v, key(addDays(new Date(), off)), took?.m);
+  timerUndo(took);
   const d = r1((books[id].current || 0) - was);
   if (openId === id + ":finish") {
     showPanel(id);

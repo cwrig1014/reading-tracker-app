@@ -41,6 +41,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `index.html` | The page: empty boxes for each screen, the Add form, and the order the files load in |
 | `main.js` | The log itself, saving, Up next, Stats, and what most buttons do. **Start here.** |
 | `rpg.js` | The game: XP, levels, monsters, quests, achievements, the bestiary, and the Home screen |
+| `timer.js` | The reading timer, reading speed, and the time left in a book |
 | `words.js` | The Words tab and practice cards |
 | `library.js` | The bookcase |
 | `shell.js` | The banner and tab icons, and test mode |

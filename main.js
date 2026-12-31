@@ -22,6 +22,7 @@ const LS = "reading-log-v1",
 //   current    where the reader is now, in that unit.  base is where they were when tracking began
 //   reads      pages read each day, such as {"2026-12-31": 25}.  Ebooks and audiobooks are converted to pages
 //   added, started, finished, stopped   days
+//   sits       readings timed with the timer (timer.js)
 //   score      1 to 10     note   the reader's own words
 //   cover      "ol:<number>" from Open Library, or "my:<id>" for the reader's own photo
 //   noAutoCover  true after removing a cover, so the app doesn't add it back     coverTried  the day a search found none
@@ -688,7 +689,7 @@ function detailPanel(id, b) {
       ? `Stopped ${fmtDate(b.stopped)}`
       : "";
   return `<div class="detail">
-    <div class="dhero">${coverHTML(b, "l", id, true)}<div class="meta"><div class="book-title">${esc(b.title)}</div><div class="s">${sub}</div><div class="s">${when}</div>
+    <div class="dhero">${coverHTML(b, "l", id, true)}<div class="meta"><div class="book-title">${esc(b.title)}</div><div class="s">${sub}</div><div class="s">${when}</div>${b.sits ? `<div class="s">${timedText(b)}</div>` : ""}
       ${done ? `<div class="row" style="gap:10px;margin-top:4px"><span class="badge ${b.score ? "" : "none"}">${b.score || "–"}</span><span class="s">${b.score ? "Your score" : "No score yet"}</span></div>` : ""}</div></div>
     ${b.note ? `<div class="note">“${esc(b.note)}”</div>` : ""}
     ${foeStrip(id)}
@@ -1236,6 +1237,7 @@ function renderStats() {
         ? `<div class="stat"><div class="v">${st.cur}</div><div class="l">Day reading streak · best ${st.best}</div></div>`
         : `<div class="stat"><div class="v">${logged.toLocaleString()}</div><div class="l">Pages logged</div></div>`
     }
+    ${timeStats(Y)}
   </div>
   ${yearCard()}
   ${heatCard()}
@@ -1271,6 +1273,7 @@ function renderStats() {
 
 // Redraws the open tab from the log. Called after every change. paint() skips parts that came out the same.
 function render() {
+  timerTidy();
   const y = new Date().getFullYear(),
     n = finishedIn(y).length,
     g = +settings.goals?.[y] || 0;
@@ -1330,19 +1333,21 @@ function takeBack(b, n) {
 }
 
 // You typed the page you're on. Works out how many pages that adds, logs them on day dk, and opens the finish panel
-// when the book is done. A lower page than before counts as a correction.
-function setProgress(id, v, dk) {
+// when the book is done. A lower page than before counts as a correction. min is the minutes from the timer, if it was used.
+function setProgress(id, v, dk, min) {
   rSay = null;
   const b = books[id];
   if (!b) return;
   const t = totalOf(b);
   dk = dk || todayK();
-  undoable(id, "Progress saved");
-  rpgLogged();
   v = Math.max(0, +v || 0);
   if (t) v = Math.min(v, t);
   v = b.unit === "pages" ? Math.round(v) : r1(v);
-  const moved = pageEq(b, v - (b.current || 0));
+  const moved = pageEq(b, v - (b.current || 0)),
+    fast = min >= 5 && moved > 0 && b.unit !== "hours" ? `, ${speedText(moved / (min / 60))}` : "";
+  undoable(id, min ? `${minText(min)} saved${fast}` : "Progress saved");
+  rpgLogged();
+  if (min) addSit(b, dk, min, moved);
   if (v < (b.current || 0)) {
     takeBack(b, -moved);
     if (b.base > v) b.base = v;
@@ -1944,6 +1949,7 @@ function buildCSV() {
       "Series",
       "Series number",
       "Genre",
+      "Minutes timed",
     ],
   ];
   Object.values(books)
@@ -1971,6 +1977,7 @@ function buildCSV() {
         b.series || "",
         b.seriesNo || "",
         genreOf(b),
+        (b.sits || []).reduce((s, x) => s + x.m, 0) || "",
       ]);
     });
   return rows.map((r) => r.map(csvCell).join(",")).join("\n");

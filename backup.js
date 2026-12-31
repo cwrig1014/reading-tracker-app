@@ -39,6 +39,11 @@ function cleanBook(x) {
   for (const [k, n] of Object.entries(bkObj(x.reads))) if (bkDay(k) && bkNum(n, 20000)) b.reads[k] = n;
   for (const k of ["added", "started", "finished", "stopped"]) if (bkDay(x[k])) b[k] = x[k];
   for (const k of ["order", "touched", "soon", "seriesNo"]) if (bkNum(x[k])) b[k] = x[k];
+  const sits = (Array.isArray(x.sits) ? x.sits : [])
+    .filter((s) => bkDay(s?.d) && bkNum(s.m, 1440))
+    .slice(-3000)
+    .map((s) => ({ d: s.d, m: bkNum(s.m, 1440), ...(bkNum(s.p, 20000) ? { p: bkNum(s.p, 20000) } : {}) }));
+  if (sits.length) b.sits = sits;
   if (typeof x.base === "number" && isFinite(x.base)) b.base = Math.max(0, x.base);
   if (bkNum(x.score)) b.score = Math.min(10, Math.max(1, Math.round(x.score)));
   for (const [k, n] of [

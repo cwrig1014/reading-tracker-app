@@ -1,0 +1,93 @@
+/* The reading timer in the battle on Home */
+.tmclock {
+  font: 400 34px/1 var(--px);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.tmbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tmbox .tmclock {
+  flex: 1;
+}
+.tmbox .btn,
+.tmstart,
+.tmgo {
+  min-height: 48px;
+}
+/* typing a page swaps this for "I read this yesterday", so the battle stays the same height */
+.hform:has(input[type="number"]:not(:placeholder-shown)) ~ .tmstart,
+.talk:has(#coach) .tmstart {
+  display: none;
+}
+.tmgo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.tmgo span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tmgo .tmclock {
+  font-size: 22px;
+}
+
+/* stopped: check the minutes, then log the page */
+.tmdone {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tmdone label {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.hform .tmdone input[type="number"] {
+  flex: none;
+  width: 66px;
+  padding-inline: 8px;
+  text-align: center;
+  min-width: 0;
+  min-height: 44px;
+}
+.talk .hform .tmdone .btn {
+  font: 600 14px var(--body);
+  min-height: 44px;
+  padding-inline: 8px;
+}
+.tmnote {
+  margin: 0;
+  width: 100%;
+  font-size: 14px;
+  color: var(--stamp);
+}
+@media (max-width: 359px) {
+  .tmbox .tmclock {
+    font-size: 28px;
+  }
+  .tmdone {
+    gap: 4px;
+  }
+}
+@media (max-width: 359px) {
+  .hform .tmdone input[type="number"] {
+    width: 50px;
+    padding-inline: 2px;
+  }
+  .talk .hform .tmdone .btn {
+    padding-inline: 5px;
+  }
+}

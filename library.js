@@ -141,7 +141,7 @@ function shelfOpen(id, b) {
   if (openId === id + ":edit")
     return `<div class="libopen"><div class="editbox">${editPanel(id, b)}</div></div>`;
   if (b.status !== "reading") return `<div class="libopen">${detailPanel(id, b)}</div>`;
-  return `<div class="libopen"><div class="detail"><div class="dhero">${coverHTML(b, "l", id)}<div class="meta"><div class="book-title">${esc(b.title)}</div><div class="s">${esc(b.author || "")}</div><div class="s">Started ${fmtDate(b.started)}</div></div></div>
+  return `<div class="libopen"><div class="detail"><div class="dhero">${coverHTML(b, "l", id)}<div class="meta"><div class="book-title">${esc(b.title)}</div><div class="s">${esc(b.author || "")}</div><div class="s">Started ${fmtDate(b.started)}</div>${b.sits ? `<div class="s">${timedText(b)}</div>` : ""}</div></div>
     <div class="prog"><div class="track"><div class="fill" style="width:${pctOf(b)}%"></div></div><div class="progline"><span>${progText(b)}</span><span class="left">${leftText(b)}</span></div></div>${foeStrip(id)}
     <button class="btn primary" type="button" data-tab="home">Log pages on Home</button></div></div>`;
 }
