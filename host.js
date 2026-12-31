@@ -69,7 +69,7 @@ function hostCard(){if(lab||tab!=="home"||rBeast||!document.getElementById("addC
   if(n>=3&&daysBetween(since,todayK())>=30&&!(host.later&&daysBetween(host.later,todayK())<14))return `<section class="win"><h2>Time for a backup</h2><p class="author" style="margin:0">Your log is only on this phone. A backup file lets you bring it back if you lose the phone or get a new one.</p><div class="row"><button class="btn primary" type="button" data-h="backup">Back up now</button><button class="btn ghost" type="button" data-h="later">Later</button></div></section>`;
   return ""}
 function hostUI(){let el=document.getElementById("hostCard");if(!el){el=document.createElement("div");el.id="hostCard";document.getElementById("v-home").before(el)}
-  const h=hostCard(),hi=h.includes("hello\"");if(el._h!==h){el._h=h;el.innerHTML=h}el.hidden=!h;document.getElementById("v-home").classList.toggle("under",hi)}
+  const h=hostCard(),hi=h.includes("hello\"")||!lab&&tab==="home"&&!Object.keys(books).length&&!document.getElementById("addCard").hidden;if(el._h!==h){el._h=h;el.innerHTML=h}el.hidden=!h;document.getElementById("v-home").classList.toggle("under",hi)}
 document.addEventListener("click",async e=>{const a=e.target.closest("[data-h]")?.dataset.h;if(!a)return;
   if(a==="install"&&installEvt){const ev=installEvt;installEvt=null;ev.prompt();return}
   if(a==="browser")host.browser=true;else if(a==="hello")host.hello=true;else if(a==="later")host.later=todayK();
