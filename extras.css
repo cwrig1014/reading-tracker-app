@@ -1,16 +1,60 @@
 /* Bringing books from Goodreads, the barcode scanner, and quotes */
 
 /* ---- Goodreads ---- */
-#goodreads ol {
+.grsteps {
+  list-style: none;
+  counter-reset: gr;
   margin: 0;
-  padding-left: 22px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 15px;
+  gap: 18px;
 }
-#goodreads a {
+.grsteps li {
+  counter-increment: gr;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: center;
+}
+.grsteps li::before {
+  content: counter(gr);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font: 400 20px/1 var(--px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.grsteps li > :not(b:first-child) {
+  grid-column: 2;
+}
+.grsteps li > span {
+  font-size: 15px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.grsteps .btn {
+  margin-top: 4px;
+}
+a.btn {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+#goodreads summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
   color: var(--ink);
+  cursor: pointer;
+}
+#goodreads details p {
+  margin: 0 0 10px;
+  font-size: 15px;
 }
 #grBox .card {
   display: flex;

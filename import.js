@@ -222,6 +222,12 @@ function grAdd() {
   setTimeout(fillCovers, 1500);
 }
 
+// Once Goodreads has been opened, choosing the file is the next thing to do.
+document.getElementById("grOpen").addEventListener("click", () => {
+  document.getElementById("grOpen").classList.remove("primary");
+  document.getElementById("grPick").classList.add("primary");
+});
+
 document.getElementById("grFile").addEventListener("change", async (e) => {
   const f = e.target.files?.[0];
   if (!f) return;
@@ -232,7 +238,9 @@ document.getElementById("grFile").addEventListener("change", async (e) => {
   e.target.value = "";
   grData = readGoodreads(t);
   grXp = false;
-  grMsg(grData ? "" : "That isn't a Goodreads export. Pick the file that ends in .csv from Export Library.");
+  grMsg(
+    grData ? "" : "That isn't a Goodreads export. Pick goodreads_library_export, the .csv file from step 1.",
+  );
   drawGoodreads();
   document.getElementById("grBox").scrollIntoView({ block: "nearest" });
 });
@@ -245,6 +253,11 @@ document.addEventListener("click", (e) => {
     if (lab) return grMsg("Exit test mode first.");
     if (!booksReady) return grMsg("Your log is still loading. Try again in a moment.");
     document.getElementById("grFile").click();
+  } else if (a === "copy") {
+    navigator.clipboard
+      .writeText(document.getElementById("grOpen").href)
+      .then(() => toast("Link copied."))
+      .catch(() => toast("Copying isn't available here. The page is goodreads.com/review/import."));
   } else if (a === "open") {
     // from the first-run guide
     host.hello = true;

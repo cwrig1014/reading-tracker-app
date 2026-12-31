@@ -271,18 +271,47 @@
         </section>
         <section class="win" id="goodreads">
           <h2>Bring books from Goodreads</h2>
-          <ol>
+          <ol class="grsteps">
             <li>
-              On a computer, sign in at
-              <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener"
-                >goodreads.com</a
+              <b>Get your file</b>
+              <span
+                >Sign in on Goodreads and tap <b>Export Library</b>. After a moment a link to your file
+                appears. Tap it to save the file.</span
               >
-              and open <b>My Books</b>, then <b>Import and export</b>.
+              <a
+                class="btn primary"
+                id="grOpen"
+                href="https://www.goodreads.com/review/import"
+                target="_blank"
+                rel="noopener"
+                >Open Goodreads</a
+              >
             </li>
-            <li>Choose <b>Export Library</b>, wait a moment, and download the file.</li>
-            <li>Open the file here. If it's on your computer, send it to your phone first.</li>
+            <li>
+              <b>Choose it here</b>
+              <span
+                >Come back to this page. The file is called goodreads_library_export, usually in
+                Downloads.</span
+              >
+              <button class="btn" type="button" id="grPick" data-gr="pick">Choose the file</button>
+            </li>
+            <li>
+              <b>Check and add</b>
+              <span>You'll see what was found before anything is added.</span>
+            </li>
           </ol>
-          <button class="btn" type="button" data-gr="pick">Choose the file</button>
+          <details>
+            <summary>The file didn't save?</summary>
+            <p>
+              Copy the link and paste it into Safari or Chrome, or open it on a computer. From a computer,
+              send the file to your phone, for example by email or AirDrop, and save it there.
+            </p>
+            <button class="btn" type="button" data-gr="copy">Copy the link</button>
+          </details>
+          <span class="inline-note"
+            >You sign in on Goodreads' own site. This app never sees your password, and the file is read on
+            your phone.</span
+          >
           <span class="inline-note" id="grMsg" role="status"></span>
           <div id="grBox"></div>
           <input
