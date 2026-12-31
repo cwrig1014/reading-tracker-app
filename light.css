@@ -1,0 +1,140 @@
+/* Light mode, and the Settings page. Loaded after battle.css.
+   Light mode is on when the page has data-theme="light" (see settings.js). It replaces the colors set in battle.css.
+   The pixel scenes stay as they are, because they are pictures of a night battle, and so does text that sits on them. */
+:root:root:root[data-theme="light"] {
+  --bg: #e9ebf6;
+  --surface: #ffffff;
+  --fg: #1b2148;
+  --muted: #555d88;
+  --line: #ccd1e8;
+  --ink: #3d4db3;
+  --ink-soft: #e0e4f7;
+  --on-ink: #ffffff;
+  --stamp: #8f4406;
+  --stamp-soft: #fbe6d3;
+  --warn: #b3361c;
+  --off: #a9b1d6;
+  --off2: #d9ddf0;
+  color-scheme: light;
+}
+:root[data-theme="light"] {
+  background: #e9ebf6;
+}
+/* the clock at the top of an iPhone is always white here, so it keeps a dark strip behind it */
+:root[data-theme="light"] body::before {
+  content: "";
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: #141936;
+}
+[data-theme="light"] :is(input, select, textarea) {
+  background: #f6f7fd;
+}
+[data-theme="light"] .tabs {
+  background: #d9ddf0;
+}
+[data-theme="light"] .tabs button[aria-selected="true"] {
+  background: #ffffff;
+  color: var(--ink);
+}
+[data-theme="light"] .badge8,
+[data-theme="light"] :is(.binfo, .slist) {
+  background: #eef0fa;
+}
+[data-theme="light"] .talk {
+  background: #dfe3f4;
+}
+[data-theme="light"] .say {
+  color: var(--fg);
+}
+/* the name plates in a battle */
+[data-theme="light"] .plate2 {
+  background: #fffdf5;
+  border-color: #b9bfdd;
+  color: #1b2148;
+}
+[data-theme="light"] .gauge i {
+  background: #ccd1e8;
+}
+[data-theme="light"] .gauge.hpg {
+  color: #b3361c;
+}
+[data-theme="light"] .gauge.xpg {
+  color: #7d5200;
+}
+[data-theme="light"] .gauge.xpg u {
+  background: #dc9a14;
+}
+
+/* the gear at the end of the tab bar */
+.tabs {
+  grid-template-columns: repeat(4, 1fr) 46px;
+}
+.tabs .gear span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tabs .gear {
+  position: relative;
+  justify-content: center;
+}
+/* a dot when something in Settings needs a look, such as being signed out of sync */
+.tabs .gear.alert::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e5563c;
+}
+/* the Settings page */
+#v-settings .win {
+  gap: 12px;
+  scroll-margin-top: 12px;
+}
+.setrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+#v-settings .btn {
+  min-height: 44px;
+}
+.setrow .seg button {
+  min-height: 40px;
+  padding-inline: 13px;
+}
+#v-settings .inline-note {
+  font-size: 13px;
+}
+#v-settings .about {
+  margin: 0;
+  text-align: left;
+}
+/* messages such as "Backup saved" stay in view above the bottom edge */
+.msg:not(:empty) {
+  position: sticky;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 14px;
+}
+#restoreBox:empty {
+  display: none;
+}
+.tabs button.gear .pix {
+  opacity: 1;
+}

@@ -18,6 +18,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `shell.js` | The banner and tab icons, and test mode |
 | `ease.js` | Undo messages, pinned books, and the next book in a series |
 | `backup.js` | Backup and restore |
+| `settings.js` | The Settings page, with light and dark colors |
 | `sources.js` | Look-ups: Open Library, Wiktionary and Wikipedia |
 | `host.js` | Saving on the phone, finding covers, the welcome screen and backup reminders |
 | `cloud.js` | Optional sync |
@@ -25,7 +26,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `art.js`, `anim.js`, `field.js` | Pictures, written as long strings of text |
 | `sw.js` | Makes the app work offline |
 | `firebase.js` | Google's Firebase library, bundled. Not meant to be read; its source is `src/fb-entry.js` |
-| `*.css` | The look. `main.css` is the base, and the others build on it in the order `index.html` lists them |
+| `*.css` | The look. `main.css` is the base, and the others build on it in the order `index.html` lists them. `light.css` holds light mode |
 
 ## How it works
 

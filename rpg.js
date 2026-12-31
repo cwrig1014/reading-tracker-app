@@ -195,6 +195,21 @@ const ICON = {
   moon: ["..aaa...", ".aa.....", "aa....w.", "aa......", "aa...w..", ".aa....a", "..aaaaa.", "........"],
   shield: ["aaaaaaaa", "aAAwwAAa", "aAAwwAAa", "awwwwwwa", "aAAwwAAa", ".aAwwAa.", "..aAAa..", "...aa..."],
   boot: [".aaaa...", ".aaaa...", ".aAaa...", ".aaaa...", ".aAaaaa.", ".aaaaaaa", ".kkkkkkk", "........"],
+  gear: [
+    ".....aaa.....",
+    ".....aaa.....",
+    "..aaaaaaaaa..",
+    "..aaaaaaaaa..",
+    "..aaaa.aaaa..",
+    "aaaaa...aaaaa",
+    "aaaa.....aaaa",
+    "aaaaa...aaaaa",
+    "..aaaa.aaaa..",
+    "..aaaaaaaaa..",
+    "..aaaaaaaaa..",
+    ".....aaa.....",
+    ".....aaa.....",
+  ],
 };
 const ICOL = {
   book: ["#4d7bd6", "#2d4f99"],
@@ -207,6 +222,7 @@ const ICOL = {
   moon: ["#9fb1ff", "#6b7bd0"],
   shield: ["#8b5cf6", "#5b35b5"],
   boot: ["#b0573a", "#7a3520"],
+  gear: ["var(--muted)", "var(--muted)"],
 };
 
 // Draws an icon, grayed out when on is false.
@@ -570,7 +586,7 @@ function renderHome() {
     <div class="achinfo" role="status">${p ? (p.hidden && !p.on ? "<b>???</b> A secret. Keep reading." : `<b>${esc(p.name)}</b> ${esc(p.desc)}${p.on ? " ✓" : p.n > 1 ? ` (${p.have.toLocaleString()} of ${p.n.toLocaleString()})` : ""}`) : todo[0] ? `<b>Closest:</b> ${esc(todo[0].name)}. ${esc(todo[0].desc)}${todo[0].n > 1 ? ` (${todo[0].have.toLocaleString()} of ${todo[0].n.toLocaleString()})` : ""}` : ""}</div><button class="btn ghost" type="button" data-g="all">${rAll ? "Show fewer" : "See all " + s.ach.length}</button></section>`;
   if (s.skills.length)
     h += `<section class="win"><div class="wh"><h2>Skills</h2></div>${s.skills.map((k) => `<button type="button" class="skill" data-g="show" data-id="${k.name}" aria-label="Play the ${k.name} animation">${tile(heroSprite(k.name, 2), regionOf(s.lvl), "sm")}<div><div class="qt"><span>${k.name} <small>${esc(k.g)}</small></span><b>Lv ${k.l}</b></div>${seg(k.x - need(k.l), need(k.l + 1) - need(k.l))}</div></button>`).join("")}</section>`;
-  h += `<div class="homefoot"><button class="btn" type="button" data-tab="stats">Full stats</button><button class="btn ghost" type="button" data-g="sound" aria-pressed="${rSound}">Sound: ${rSound ? "on" : "off"}</button></div>`;
+  h += `<div class="homefoot"><button class="btn" type="button" data-tab="stats">Full stats</button></div>`;
   paint(el, h);
   const f = document.getElementById("xpfill");
   if (f && rPct != null && rPct !== pct && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
@@ -932,12 +948,5 @@ document.addEventListener("click", (e) => {
   }
   if (a === "ach") rPick = rPick === id ? null : id;
   else if (a === "all") rAll = !rAll;
-  else if (a === "sound") {
-    rSound = !rSound;
-    try {
-      localStorage.setItem("reading-sound", rSound ? "1" : "0");
-    } catch (_) {}
-    chime([659, 880]);
-  }
   render();
 });

@@ -77,20 +77,12 @@ html {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  align-items: center;
-  text-align: center;
   font-size: 15px;
 }
 #cloudBody p {
   margin: 0;
   max-width: 46ch;
 }
-#cloudBody .row {
-  justify-content: center;
-}
-#cloudBody:not(:empty) {
-  padding-top: 8px;
-}
 .cnote {
-  color: var(--accent, #f2c14e);
+  color: var(--stamp);
 }

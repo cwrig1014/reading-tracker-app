@@ -2,7 +2,7 @@
 // Loaded after rpg.js and before the main script.
 
 // ---------- banner and tabs ----------
-const TAB_ICON = { home: "flame", want: "scroll", words: "gem", finished: "book" };
+const TAB_ICON = { home: "flame", want: "scroll", words: "gem", finished: "book", settings: "gear" };
 
 // Dresses up the top of each tab: icons, the banner with your hero and XP, and the test mode bar.
 function dress() {

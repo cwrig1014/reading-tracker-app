@@ -357,10 +357,12 @@ document.addEventListener("click", async (e) => {
   if (a === "browser") host.browser = true;
   else if (a === "hello") host.hello = true;
   else if (a === "later") host.later = todayK();
-  else if (a === "backup") return document.getElementById("backupBtn").click();
-  else if (a === "restore") {
+  else if (a === "backup") {
+    openSettings("backup");
+    return document.getElementById("backupBtn").click();
+  } else if (a === "restore") {
     host.hello = true;
-    document.getElementById("backupBtn").closest("details").open = true;
+    openSettings("backup");
     document.getElementById("restoreBtn").click();
   }
   saveHost();

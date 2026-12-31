@@ -48,8 +48,8 @@ function loadCloud() {
             stopCloud("off");
             if (lost) {
               host.sync = false;
+              host.lost = true; // shows a dot on the gear until they sign in again
               saveHost();
-              cloudNote = "You've been signed out. Your log is still on this phone. Sign in to keep syncing.";
             }
             cloudUI();
           }
@@ -59,7 +59,7 @@ function loadCloud() {
       .catch((e) => {
         cloudLoad = null;
         if (host.sync) setCloud("wait");
-        else cloudNote = "Couldn't reach the sign-in service. Check your connection and open this again.";
+        else cloudNote = "Couldn't reach the sign-in service. Check your connection and try again.";
         cloudUI();
         throw e;
       }));
@@ -164,6 +164,7 @@ function connect(ok) {
       if (!up) return fail();
       host.uid = u.uid;
       host.sync = true;
+      host.lost = false;
       saveHost();
       phase = 2;
       applySnap(last);
@@ -185,14 +186,17 @@ const pendN = () => Object.keys(bPend).length + Object.keys(wPending).length;
 function cloudHTML() {
   const b = (a, t, c = "ghost", x = "") =>
       `<button class="btn ${c}" type="button" data-c="${a}" ${x}>${t}</button>`,
-    note = cloudNote ? `<p class="cnote" role="status">${esc(cloudNote)}</p>` : "";
+    say =
+      cloudNote ||
+      (host.lost ? "You've been signed out. Your log is still on this phone. Sign in to keep syncing." : ""),
+    note = say ? `<p class="cnote" role="status">${esc(say)}</p>` : "";
   if (cloudAsk === "wipe")
     return `<p>Delete the online copy of your log? Your log stays on this phone, and sync turns off on all your devices. This can't be undone.</p><div class="row">${b("wipeYes", "Delete online copy", "danger")}${b("no", "Keep it")}</div>`;
   if (cloudState === "ask")
     return `<p>This phone's log was synced with a different account. Add it to <b>${esc(cloudUser?.email)}</b> as well?</p><div class="row">${b("mix", "Add this log", "primary")}${b("out", "Cancel")}</div>`;
   if (cloudOn())
     return `<p>Signed in as <b>${esc(cloudUser?.email || "your account")}</b>.<br>${cloudState === "syncing" ? "Syncing your log…" : cloudState === "wait" || navigator.onLine === false ? "Can't reach your online copy right now. Changes are saved on this phone and sent when you're back online." : pendN() ? "Saving your latest changes…" : "Everything is saved online."}</p>${note}<div class="row">${b("out", "Sign out")}${b("wipe", "Delete online copy")}</div>`;
-  return `${note}<p>Sign in to keep a copy of your log online and use it on any phone or computer. It's free and optional.</p>${b("in", cloud ? "Sign in with Google" : "Getting ready…", "primary", cloud ? "" : "disabled")}<p class="inline-note">Your books, pages, notes, scores and words are stored in this app's Firebase project, run by Google. Other readers can't see them. The person who runs this app could. Your own cover photos stay on this phone.</p>`;
+  return `${note}<p>Sign in to keep a copy of your log online and use it on any phone or computer. It's free and optional.</p>${cloud ? b("in", "Sign in with Google", "primary") : cloudLoad ? b("load", "Getting ready…", "primary", "disabled") : b("load", "Turn on sync", "primary")}<p class="inline-note">Your books, pages, notes, scores and words are stored in this app's Firebase project, run by Google. Other readers can't see them. The person who runs this app could. Your own cover photos stay on this phone.</p>`;
 }
 
 // Redraws the panel if it changed.
@@ -205,13 +209,10 @@ function cloudUI() {
     el.innerHTML = h;
   }
   document.getElementById("cloudSum").textContent = cloudOn() ? "Sync is on" : "Sync across devices";
+  document.querySelector(".tabs .gear").classList.toggle("alert", !!host.lost || cloudState === "ask");
   hostUI();
 }
 document.getElementById("cloud").hidden = !CLOUD_CFG;
-// loaded when the panel opens, so the sign-in window can open straight from the tap (phones block it otherwise)
-document.getElementById("cloud").addEventListener("toggle", (e) => {
-  if (e.target.open && !cloud) loadCloud().catch(() => {});
-});
 
 // The panel's buttons: data-c says what to do.
 document.addEventListener("click", async (e) => {
@@ -222,10 +223,16 @@ document.addEventListener("click", async (e) => {
     return cloudUI();
   }
   if (a === "open") {
-    const d = document.getElementById("cloud");
-    d.open = true;
-    d.scrollIntoView({ block: "center" });
-    return;
+    host.hello = true;
+    saveHost();
+    openSettings("cloud");
+  }
+  // Google is only contacted once someone asks for sync. It loads first, and the sign-in button follows,
+  // because phones block a sign-in window that doesn't open straight from a tap.
+  if (a === "open" || a === "load") {
+    cloudNote = "";
+    if (!cloud) loadCloud().catch(() => {});
+    return cloudUI();
   }
   if (a === "in") {
     cloudNote = "";

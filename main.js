@@ -33,7 +33,7 @@ let books = {},
 
 // What the app is showing right now. None of this is saved with the log.
 //   col        the online copy (Firestore) when sync is on, otherwise null
-//   tab        home, want (Up next), words, finished (Library) or stats
+//   tab        home, want (Up next), words, finished (Library), stats or settings
 //   openId     the open panel, as "<book id>:<panel>": view, edit, finish or dnf (didn't finish)
 //   confirmDel the book waiting for "Delete for good?"
 //   hmY, hmM   the year and month shown in the daily reading calendar; hmSel is the day tapped in it
@@ -1274,18 +1274,25 @@ function render() {
     home: "Home",
     finished: "Library",
     stats: "Year in books",
+    settings: "Settings",
   }[tab];
+  if (tab === "settings") document.getElementById("addCard").hidden = true;
   // Home has its own banner, and Stats is a page inside Home
   document.querySelector(".wrap>header").hidden = tab === "home";
   document.getElementById("backHome").hidden = tab !== "stats";
-  for (const t of ["home", "want", "words", "finished", "stats"])
+  for (const t of ["home", "want", "words", "finished", "stats", "settings"])
     document.getElementById("v-" + t).hidden = t !== tab;
   document
     .querySelectorAll(".tabs button")
     .forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === (tab === "stats" ? "home" : tab)));
-  ({ home: renderHome, want: renderWant, words: renderWords, finished: renderLibrary, stats: renderStats })[
-    tab
-  ]();
+  ({
+    home: renderHome,
+    want: renderWant,
+    words: renderWords,
+    finished: renderLibrary,
+    stats: renderStats,
+    settings: renderSettings,
+  })[tab]();
   rpgCheck();
 }
 
@@ -1960,20 +1967,21 @@ function buildCSV() {
 // How files are saved; filled in by host.js.
 let downloads = null;
 
-// Save a spreadsheet: books, or words when that tab is open.
-document.getElementById("exportBtn").addEventListener("click", async () => {
-  const msg = document.getElementById("msg");
-  // on the Words tab the backup is the word list
-  if (tab === "words" && !Object.keys(words).length) {
-    msg.textContent = "Add a word first, then you can back up your list.";
+// Save a spreadsheet of books or words. data-csv on the button says which.
+document.getElementById("exportRow").addEventListener("click", async (e) => {
+  const which = e.target.closest("[data-csv]")?.dataset.csv;
+  if (!which) return;
+  const msg = document.getElementById("msg"),
+    forWords = which === "words";
+  if (forWords && !Object.keys(words).length) {
+    msg.textContent = "Add a word first, then you can save your list.";
     return;
   }
-  if (tab !== "words" && !Object.keys(books).length) {
-    msg.textContent = "Add a book first, then you can back it up.";
+  if (!forWords && !Object.keys(books).length) {
+    msg.textContent = "Add a book first, then you can save your list.";
     return;
   }
   try {
-    const forWords = tab === "words";
     await downloads.save({
       filename: `${forWords ? "new-words" : "reading-log"}-${todayK()}.csv`,
       data: forWords ? buildWordsCSV() : buildCSV(),
