@@ -219,6 +219,14 @@ const SFX = {
     chord(K, t + 0.85, ["D5", "F#5", "A5", "D6"], { wave: 0.25, v: 0.06, d: 1.2 });
     K.tone({ t: t + 0.85, f: "D3", d: 1.2, v: 0.22, wave: "triangle" });
   },
+  // putting gear on: a rustle and a bright click. Taking it off is softer and falls
+  equip(K, t) {
+    K.noise({ t, d: 0.09, v: 0.22, f: 1500, to: 3200 });
+    run(K, t + 0.06, ["D5", "A5"], 0.055, { wave: 0.25, v: 0.11, d: 0.12 });
+  },
+  unequip(K, t) {
+    K.noise({ t, d: 0.1, v: 0.18, f: 2200, to: 900 });
+  },
   achievement(K, t) {
     run(K, t, ["A5", "D6"], 0.09, { wave: 0.25, v: 0.12, d: 0.3 });
     run(K, t + 0.2, ["F#6", "A6", "D7"], 0.05, { wave: 0.125, v: 0.05, d: 0.2 });

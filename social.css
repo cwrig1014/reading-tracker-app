@@ -14,18 +14,161 @@
 }
 .gsay {
   margin: 0;
+  font-size: 15px;
 }
-.gsay.next {
-  color: var(--muted);
+
+/* the hero between four slots. The scene stays at night in both color modes, so these colors are fixed */
+.stage {
+  height: 236px;
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
+  padding: 0;
+}
+/* a bigger scene, moved along so the moon shows between the slots */
+.mirror.stage {
+  background-position: calc(50% - 146px) bottom !important;
+  background-size: 882px 252px !important;
+}
+.stage > div {
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 0 8px 8px;
+  z-index: 1;
+}
+.stage > div:last-child {
+  padding: 8px 8px 8px 0;
+}
+.stage > .spr {
+  margin-bottom: 14px;
+}
+.stage.two > .spr {
+  left: 18px;
+}
+.eqslot {
+  --gr: #4a5690;
+  position: relative;
+  width: 68px;
+  min-width: 0;
+  padding: 0 0 5px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  font: inherit;
+  color: #b9c2e6;
+  background: rgba(13, 17, 46, 0.86);
+  border: 2px solid var(--gr);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.eqslot > span {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.eqslot svg {
+  max-width: 58px;
+  max-height: 74px;
+}
+.eqslot small {
+  font-size: 12px;
+  color: inherit;
+}
+.eqslot b {
+  font: 400 34px/1 var(--px);
+  opacity: 0.45;
+}
+.eqslot[aria-pressed="true"] {
+  background: #35407a;
+  color: #fff;
+}
+.eqslot[aria-pressed="true"] small {
+  font-weight: 700;
+}
+.eqslot.alert::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e8503f;
+}
+.eqslot.gr1,
+.gearbox.gr1 {
+  --gr: #a9713a;
+}
+.eqslot.gr2,
+.gearbox.gr2 {
+  --gr: #9aa8c2;
+}
+.eqslot.gr3,
+.gearbox.gr3 {
+  --gr: #f0b63c;
+}
+.eqslot.gr4,
+.gearbox.gr4 {
+  --gr: #a56bf5;
+}
+
+/* the picked piece */
+.gearinfo {
+  min-height: 106px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gearinfo > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gearinfo :is(h3, p) {
+  margin: 0;
+}
+.gearinfo h3 {
+  font: 400 23px/1 var(--px);
+}
+.gearinfo small {
   font-size: 14px;
+  color: var(--muted);
 }
+.gearinfo .tier {
+  font-weight: 700;
+  color: var(--gr);
+}
+.gearinfo .btn {
+  flex: none;
+}
+.gpic {
+  flex: none;
+  width: 72px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+  background: #0f1330;
+  border: 2px solid var(--gr);
+  border-radius: 6px;
+}
+.gpic.own {
+  background: #2b3564;
+}
+.gpic svg {
+  max-width: 60px;
+  max-height: 66px;
+}
+
 .gears {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 .gearbox {
-  height: 72px;
+  position: relative;
+  height: 80px;
   min-width: 0;
   padding: 0;
   display: grid;
@@ -37,20 +180,233 @@
   color: #8d98c4;
   cursor: pointer;
 }
+/* the frame is the piece's rarity, faint until it's earned */
+.gearbox::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--gr);
+  border-radius: 6px;
+  opacity: 0.4;
+  pointer-events: none;
+}
 .gearbox.own {
   background: #2b3564;
 }
-.gearbox.worn {
-  box-shadow: inset 0 0 0 3px var(--gold);
+.gearbox.own::before {
+  opacity: 1;
+}
+/* Mythic has a gold thread inside */
+.gearbox.gr4::before,
+.eqslot.gr4,
+.gpic:is(.gr4 *) {
+  box-shadow: inset 0 0 0 1px #f0b63c;
+}
+.gearbox.chosen {
+  background: #46548f;
+}
+.gearbox.chosen:not(.own) {
+  background: #1c2350;
 }
 .gearbox svg {
-  max-width: 88%;
+  max-width: 84%;
   max-height: 62px;
 }
-/* not earned yet: only its shape */
+.gearbox .mbar {
+  position: absolute;
+  inset: auto 9px 8px;
+  width: auto;
+}
 .gearbox:not(.own) svg {
+  margin-bottom: 8px;
+}
+.gearbox em {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px 6px;
+  font: 700 12px/1.3 var(--body);
+  color: #14121f;
+  background: #f0b63c;
+  border-radius: 0 6px 0 6px;
+}
+.gearbox em.new {
+  color: #fff;
+  background: #c23a2c;
+}
+/* not earned yet: only its shape */
+:is(.gearbox, .gpic):not(.own) svg {
   filter: brightness(0) invert(0.42) sepia(0.4) hue-rotate(190deg);
 }
+
+@media (max-width: 359px) {
+  .gearinfo {
+    flex-wrap: wrap;
+  }
+  .gearinfo .btn {
+    width: 100%;
+  }
+}
+
+/* saved outfits */
+.fits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.fit {
+  height: 100px;
+  min-width: 0;
+  padding: 0 0 8px;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  font: inherit;
+  background: #1a2148;
+  border: 2px solid #35407a;
+  border-radius: 6px;
+}
+button.fit {
+  cursor: pointer;
+}
+span.fit {
+  background: none;
+  border-style: dashed;
+  border-color: var(--line);
+}
+.fit[aria-pressed="true"] {
+  border-color: #f0b63c;
+}
+.fit .spr:has(.pet) {
+  left: 10px;
+}
+
+/* ---- particles from Gold and Mythic gear: single pixels, no glow ---- */
+.aura,
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.aura i,
+.burst i {
+  position: absolute;
+  width: var(--p);
+  height: var(--p);
+}
+.aura i {
+  opacity: 0;
+  animation: p-ember 2s steps(9) infinite;
+}
+.aura .glint {
+  animation-name: p-glint;
+  animation-timing-function: steps(1);
+}
+.aura .star {
+  animation-name: p-star;
+  animation-timing-function: steps(1);
+}
+.aura .snow {
+  animation-name: p-snow;
+}
+.aura .wisp {
+  animation-name: p-wisp;
+}
+.aura .feather {
+  animation-name: p-feather;
+}
+@keyframes p-ember {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--p) * 2), calc(var(--p) * -9));
+  }
+}
+@keyframes p-snow {
+  0% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--p) * -2), calc(var(--p) * 12));
+  }
+}
+@keyframes p-wisp {
+  0% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate(calc(var(--p) * 3), calc(var(--p) * -4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--p) * -1), calc(var(--p) * -9));
+  }
+}
+@keyframes p-feather {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+    transform: translate(calc(var(--p) * -3), calc(var(--p) * 1));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--p) * 1), calc(var(--p) * 3));
+  }
+}
+/* a glint shows for a moment, then rests */
+@keyframes p-glint {
+  0% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0;
+  }
+}
+@keyframes p-star {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  70% {
+    opacity: 0;
+  }
+}
+/* something was just put on */
+.burst i {
+  animation: p-burst 0.7s steps(8) both;
+}
+@keyframes p-burst {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--p) * var(--x)), calc(var(--p) * var(--y)));
+  }
+}
+.spr.hop {
+  animation: hop 0.35s steps(6);
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-12px);
+  }
+}
+
 /* a companion takes turns between two drawings */
 .pet {
   position: absolute;
@@ -83,8 +439,13 @@
   visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pet svg {
+  .pet svg,
+  .spr.hop {
     animation: none !important;
+  }
+  .aura,
+  .burst {
+    display: none;
   }
 }
 

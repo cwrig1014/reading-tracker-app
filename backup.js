@@ -134,7 +134,16 @@ function cleanSettings(x) {
         ? {
             kit: {
               on: cleanKit(r.kit.on),
-              seen: (Array.isArray(r.kit.seen) ? r.kit.seen : []).filter((g) => Object.hasOwn(GEAR_BY, g)),
+              ...Object.fromEntries(
+                ["seen", "new"].map((k) => [
+                  k,
+                  (Array.isArray(r.kit[k]) ? r.kit[k] : []).filter((g) => Object.hasOwn(GEAR_BY, g)),
+                ]),
+              ),
+              fits: (Array.isArray(r.kit.fits) ? r.kit.fits : [])
+                .map(cleanKit)
+                .filter((f) => Object.keys(f).length)
+                .slice(0, FITS),
             },
           }
         : {}),

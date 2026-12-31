@@ -1,6 +1,7 @@
 // The Gear page, inside Hero: hats, robes, things to hold and companions, all earned by reading.
 // Gear is only for looks. What you own is worked out from the log each time, like the rest of the game.
-// settings.rpg.kit remembers {on: {hat, robe, held, pet}, seen: [ids already announced]}.
+// settings.rpg.kit remembers {on: {hat, robe, held, pet}, seen: [ids already announced], new: [ids not looked at yet],
+// fits: [up to three saved outfits]}.
 // Loaded before the main script; uses its globals.
 
 // ---------- the pictures ----------
@@ -659,6 +660,74 @@ const GEAR = [
 ];
 const GEAR_BY = Object.fromEntries(GEAR.map((g) => [g.id, g]));
 const SLOTS = { hat: "Hats", robe: "Robes", held: "Weapons", pet: "Companions" };
+const SLOT_ONE = { hat: "Hat", robe: "Robe", held: "Weapon", pet: "Companion" };
+
+// How rare each piece is, on the achievements' scale: 1 Bronze, 2 Silver, 3 Gold, 4 Mythic. Harder to earn is rarer.
+const RARITY = [
+  [],
+  ["cap", "helm", "moss", "crimson", "ash", "torch", "oak", "sword", "slimelet", "cat"],
+  [
+    "owlhood",
+    "horns",
+    "bone",
+    "candle",
+    "tide",
+    "bonewhite",
+    "quill",
+    "axe",
+    "bat",
+    "raven",
+    "mimic",
+    "wisp",
+  ],
+  ["crown", "ember", "gilded", "frost", "scythe", "owl"],
+  ["dragonhelm", "night", "dragonblade", "drake"],
+];
+RARITY.forEach((ids, n) => ids.forEach((id) => (GEAR_BY[id].tier = n)));
+
+// ---------- particles ----------
+// Gold and Mythic pieces shed a few loose pixels, more for Mythic. Each kind moves its own way: see .aura in social.css.
+const PARTICLES = {
+  dragonhelm: "ember",
+  ember: "ember",
+  dragonblade: "ember",
+  drake: "ember",
+  crown: "glint",
+  gilded: "glint",
+  night: "star",
+  frost: "snow",
+  scythe: "wisp",
+  owl: "feather",
+};
+const PART_COLOR = {
+  ember: ["#ffe9a0", "#ffc34f", "#e8703f", "#ad4332"],
+  glint: ["#ffffff", "#ffe9a0", "#ffc34f"],
+  star: ["#ffffff", "#9fe3ee", "#a9b6ff"],
+  snow: ["#ffffff", "#9fe3ee", "#3f9ec0"],
+  wisp: ["#d9b8ff", "#a47fc4", "#744a94"],
+  feather: ["#ded2b4", "#a57a50"],
+};
+// Where a piece's particles start, in the hero's own pixels: left, top, width, height.
+const PART_AT = { hat: [6, -3, 12, 6], robe: [4, 10, 16, 13], held: [19, -1, 6, 11], pet: [-9, 15, 8, 8] };
+
+function auraHTML(kit, px) {
+  let h = "";
+  for (const slot in PART_AT) {
+    const g = GEAR_BY[kit[slot]],
+      kind = PARTICLES[g?.id];
+    if (!kind) continue;
+    const [x, y, w, t] = PART_AT[slot],
+      n = g.tier === 4 ? 8 : 5,
+      col = PART_COLOR[kind];
+    for (let i = 0; i < n; i++) {
+      const X = x + ((i * 7 + 3) % w),
+        Y = y + ((i * 5 + 2) % t),
+        d = 1.5 + ((i * 3) % 5) * 0.35; // seconds, all a little different so they never move together
+      h += `<i class="${kind}" style="left:${X * px}px;top:${Y * px}px;background:${col[i % col.length]};animation-duration:${d.toFixed(2)}s;animation-delay:-${((i * d) / n).toFixed(2)}s"></i>`;
+    }
+  }
+  return h ? `<span class="aura" style="--p:${px}px" aria-hidden="true">${h}</span>` : "";
+}
 
 // The cloth colors of each hero, dark to light. A robe swaps them for its own.
 const CLOAK = {
@@ -809,6 +878,12 @@ function gearState(s) {
   });
 }
 
+// Change what's remembered about gear: on (worn), seen (announced), new (not looked at yet), fits (saved outfits).
+function kitSave(o) {
+  settings.rpg = { ...settings.rpg, kit: { on: {}, seen: [], ...settings.rpg?.kit, ...o } };
+  persistSettings();
+}
+
 // Announces gear earned since last time. The first time, one message covers everything already earned.
 function gearCheck(s) {
   const own = gearState(s)
@@ -825,11 +900,12 @@ function gearCheck(s) {
       text: "Your reading earned them. See them under Hero.",
       art: icon("armor", 4),
     });
-  settings.rpg = {
-    ...settings.rpg,
-    kit: { on: kit?.on || {}, seen: [...(kit?.seen || []), ...fresh], fresh: tab !== "gear" },
-  };
-  persistSettings();
+  kitSave({
+    on: kit?.on || {},
+    seen: [...(kit?.seen || []), ...fresh],
+    new: [...(kit?.new || []), ...fresh],
+    fresh: tab !== "gear",
+  });
 }
 const gearPop = (g) => pop({ snd: "achievement", head: g.name, text: "New gear", art: gearArt(g, 2) });
 
@@ -848,14 +924,65 @@ const ROBE_ART = [
   ".232222121",
   ".111111111",
 ];
-let gearPick = null;
+
+// What the page is showing: the kind of gear, the piece picked, and whether an outfit is about to be replaced.
+let gearSlot = "hat",
+  gearPick = null,
+  gearSwap = false;
+const FITS = 3; // how many outfits can be saved
 
 // One piece's picture, about the same size whatever it is.
-function gearArt(g, px) {
+const GEAR_PX = { hat: 4, robe: 5, held: 3, pet: 5 };
+function gearArt(g, px = GEAR_PX[g.slot]) {
   if (g.slot === "robe")
     return pix(ROBE_ART, { 1: g.dye[0], 2: g.dye[1], 3: g.dye[2], k: GP.k, g: GP.y }, px);
   if (g.slot === "held") return pix(gearRows({ ...g, long: 19 }), GP, px);
   return pix(g.art, GP, px);
+}
+
+const sameKit = (a, b) => Object.keys(SLOTS).every((s) => (a?.[s] || "") === (b?.[s] || ""));
+
+// The hero with a slot on each side for what's worn.
+function gearStage(s, kit, fresh) {
+  const side = (slots) =>
+    `<div>${slots
+      .map((k) => {
+        const g = GEAR_BY[kit[k]];
+        return `<button type="button" class="eqslot ${g ? "gr" + g.tier : ""} ${fresh.some((id) => GEAR_BY[id]?.slot === k) ? "alert" : ""}" data-gs="${k}" aria-pressed="${gearSlot === k}" aria-label="${SLOT_ONE[k]}: ${g ? g.name : "nothing"}"><span>${g ? gearArt(g) : `<b>+</b>`}</span><small>${SLOT_ONE[k]}</small></button>`;
+      })
+      .join("")}</div>`;
+  return `<div class="mirror stage z${regionOf(s.lvl)} ${kit.pet ? "two" : ""}">${side(["hat", "robe"])}${heroSprite(s.cls, innerWidth < 370 ? 4 : 5, kit, true)}${side(["held", "pet"])}</div>`;
+}
+
+// The picked piece: what it is, how it's earned or how far along you are, and the button to wear it.
+function gearInfo(p, kit, all) {
+  if (!p) {
+    const next = all.filter((g) => !g.own && !g.secret).sort((a, b) => b.have / b.n - a.have / a.n)[0];
+    return `<div class="gearinfo"><div><p>Tap a piece to wear it. Tap it again to take it off.</p>${next ? `<small>Closest: ${next.name}. ${esc(next.desc)}${next.n > 1 ? ` (${next.have.toLocaleString()} of ${next.n.toLocaleString()})` : ""}</small>` : ""}</div></div>`;
+  }
+  const on = kit[p.slot] === p.id;
+  return `<div class="gearinfo gr${p.tier}"><span class="gpic ${p.own ? "own" : ""}">${p.secret ? `<b class="qm">?</b>` : gearArt(p)}</span>
+    <div><h3>${p.secret ? "???" : p.name}</h3><small class="tier">${GRADES[p.tier].name}${p.secret ? " secret" : ""}</small><small>${p.secret ? "Keep reading to find out." : esc(p.desc)}</small>${!p.own && !p.secret && p.n > 1 ? `${seg(p.have, p.n)}<small>${p.have.toLocaleString()} of ${p.n.toLocaleString()}</small>` : ""}</div>
+    ${p.own ? `<button class="btn ${on ? "" : "primary"}" type="button" data-gw="${p.id}">${on ? "Take off" : "Wear"}</button>` : ""}</div>`;
+}
+
+// Three saved outfits. Tapping one puts it on.
+function fitsHTML(s, kit) {
+  const fits = settings.rpg?.kit?.fits || [],
+    any = Object.keys(kit).length,
+    saved = fits.some((f) => sameKit(f, kit));
+  return `<section class="win"><div class="wh"><h2>Outfits</h2>${gearSwap ? `<button class="btn ghost" type="button" data-gf="cancel">Cancel</button>` : any && !saved ? `<button class="btn" type="button" data-gf="save">Save this look</button>` : ""}</div>
+    <p class="gsay" role="status">${gearSwap ? "Tap the outfit to replace." : fits.length ? "Tap an outfit to put it on." : any ? "Save a look here, and put it on again with one tap." : "Put something on, then save the look here."}</p>
+    <div class="fits">${Array.from({ length: FITS }, (_, i) => {
+      const f = fits[i] && cleanKit(fits[i]);
+      return f
+        ? `<button type="button" class="fit" data-gf="${i}" aria-pressed="${!gearSwap && sameKit(f, kit)}" aria-label="Outfit ${i + 1}: ${Object.values(
+            f,
+          )
+            .map((id) => GEAR_BY[id].name)
+            .join(", ")}">${heroSprite(s.cls, 3, f, true)}</button>`
+        : `<span class="fit" aria-hidden="true"></span>`;
+    }).join("")}</div></section>`;
 }
 
 function renderGear() {
@@ -863,51 +990,125 @@ function renderGear() {
     s = rpgState(),
     all = gearState(s),
     kit = myKit(),
-    own = all.filter((g) => g.own),
-    p = all.find((g) => g.id === gearPick),
-    next = all.filter((g) => !g.own && !g.secret).sort((a, b) => b.have / b.n - a.have / a.n)[0];
-  const say = !p
-    ? own.length
-      ? "Tap a piece to wear it. Tap it again to take it off."
-      : "Read to earn gear. Tap a piece to see how."
-    : p.own
-      ? `<b>${p.name}</b> ${kit[p.slot] !== p.id ? "Taken off." : { held: "In hand.", pet: "By your side." }[p.slot] || "You’re wearing it."}`
-      : p.secret
-        ? "<b>???</b> A secret. Keep reading."
-        : `<b>${p.name}</b> ${esc(p.desc)}${p.n > 1 ? ` (${p.have.toLocaleString()} of ${p.n.toLocaleString()})` : ""}`;
-  let h = `<section class="win wardrobe"><div class="mirror z${regionOf(s.lvl)}">${heroSprite(s.cls, 5, kit, true)}</div>
-    <div class="wh"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><span>${own.length} of ${all.length} pieces</span></div>
-    <p class="gsay" role="status">${say}</p>${next && !p ? `<p class="gsay next"><b>Closest:</b> ${next.name}. ${esc(next.desc)}${next.n > 1 ? ` (${next.have.toLocaleString()} of ${next.n.toLocaleString()})` : ""}</p>` : ""}</section>`;
-  for (const slot in SLOTS) {
-    const g = all.filter((x) => x.slot === slot);
-    h += `<section class="win"><div class="wh"><h2>${SLOTS[slot]}</h2><span>${g.filter((x) => x.own).length} of ${g.length}</span></div><div class="gears">${g
-      .map(
-        (x) =>
-          `<button type="button" class="gearbox ${x.own ? "own" : ""} ${kit[slot] === x.id ? "worn" : ""}" data-k="${x.id}" aria-pressed="${kit[slot] === x.id}" aria-label="${x.own ? x.name : x.secret ? "Secret gear" : `${x.name}, not earned yet`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x, slot === "held" ? 2 : 4)}</button>`,
-      )
-      .join("")}</div></section>`;
+    fresh = settings.rpg?.kit?.new || [];
+  // coming to see something new: start where it is
+  if (settings.rpg?.kit?.fresh && GEAR_BY[fresh[fresh.length - 1]]) {
+    gearSlot = GEAR_BY[fresh[fresh.length - 1]].slot;
+    gearPick = null;
   }
-  paint(el, h);
-  if (settings.rpg?.kit?.fresh) {
-    const { fresh, ...kit } = settings.rpg.kit; // the dot on the tab has done its job
-    settings.rpg = { ...settings.rpg, kit };
-    persistSettings();
-  }
+  if (GEAR_BY[gearPick]?.slot !== gearSlot) gearPick = kit[gearSlot] || null;
+  const mine = all.filter((x) => x.slot === gearSlot),
+    own = (l) => l.filter((x) => x.own).length;
+  paint(
+    el,
+    `<section class="win wardrobe">${gearStage(s, kit, fresh)}
+    <div class="wh"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><span>${own(all)} of ${all.length} pieces</span></div>
+    <div role="status">${gearInfo(
+      all.find((g) => g.id === gearPick),
+      kit,
+      all,
+    )}</div></section>
+    <section class="win"><div class="wh"><h2>${SLOTS[gearSlot]}</h2><span>${own(mine)} of ${mine.length}</span></div><div class="gears">${mine
+      .map((x) => {
+        const on = kit[gearSlot] === x.id;
+        return `<button type="button" class="gearbox gr${x.tier} ${x.own ? "own" : ""} ${on ? "worn" : ""} ${gearPick === x.id ? "chosen" : ""}" data-k="${x.id}" aria-pressed="${on}" aria-label="${x.secret ? "Secret gear" : `${x.name}, ${GRADES[x.tier].name}${x.own ? "" : ", not earned yet"}`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x)}${on ? `<em aria-hidden="true">✓</em>` : fresh.includes(x.id) ? `<em class="new">New</em>` : ""}${!x.own && !x.secret && x.n > 1 ? `<i class="mbar"><u style="width:${(x.have / x.n) * 100}%"></u></i>` : ""}</button>`;
+      })
+      .join("")}</div></section>
+    ${fitsHTML(s, kit)}`,
+  );
+  if (settings.rpg?.kit?.fresh) kitSave({ fresh: false }); // the dot on the tab has done its job
 }
 
-// Tapping a piece: wear it, take it off, or see how to earn it.
+// ---------- putting things on ----------
+// The hero hops, and pixels in the piece's color fly off where it went on.
+function gearFlair(ids) {
+  const spr = document.querySelector("#v-gear .stage .spr");
+  if (!spr) return;
+  spr.querySelector(".burst")?.remove();
+  const px = spr.offsetWidth / 24,
+    b = document.createElement("span");
+  b.className = "burst";
+  b.style.setProperty("--p", px + "px");
+  b.innerHTML = ids
+    .map((id) => {
+      const { slot, tier } = GEAR_BY[id],
+        [x, y, w, h] = PART_AT[slot],
+        n = 6 + tier * 2;
+      return Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2,
+          far = 6 + (i % 3) * 2;
+        return `<i style="left:${(x + w / 2) * px}px;top:${(y + h / 2) * px}px;background:${GRADES[tier][i % 2 ? "l" : "m"]};--x:${Math.round(Math.cos(a) * far)};--y:${Math.round(Math.sin(a) * far)}"></i>`;
+      }).join("");
+    })
+    .join("");
+  spr.append(b);
+  spr.classList.remove("hop");
+  void spr.offsetWidth; // starts the hop over if it's still going
+  spr.classList.add("hop");
+  setTimeout(() => b.remove(), 800);
+}
+
+// Wear this kit from now on.
+function gearWear(on) {
+  const was = myKit(),
+    added = Object.values(on).filter((id) => !Object.values(was).includes(id));
+  kitSave({ on });
+  render();
+  sfx(added.length ? "equip" : "unequip");
+  if (added.length) gearFlair(added);
+}
+
+// These pieces have been looked at.
+function gearLooked(test) {
+  const n = settings.rpg?.kit?.new || [],
+    left = n.filter((id) => !test(id));
+  if (left.length < n.length) kitSave({ new: left });
+}
+
+// data-k is a piece, data-gw its Wear button, data-gs a slot beside the hero, and data-gf an outfit.
 document.addEventListener("click", (e) => {
-  const id = e.target.closest("[data-k]")?.dataset.k,
-    g = GEAR_BY[id];
+  const t = e.target.closest("[data-k], [data-gw], [data-gs], [data-gf]");
+  if (!t) return;
+  const { gs, gf } = t.dataset,
+    g = GEAR_BY[t.dataset.k || t.dataset.gw];
+  if (gs) {
+    if (gs !== gearSlot) gearLooked((id) => GEAR_BY[id]?.slot === gearSlot);
+    gearSlot = gs;
+    gearPick = null;
+    return render();
+  }
+  if (gf) return fitTap(gf);
   if (!g) return;
-  gearPick = id;
-  if (gearState(rpgState()).find((x) => x.id === id).own) {
-    const kit = settings.rpg?.kit || { seen: [] },
-      on = { ...myKit() };
-    if (on[g.slot] === id) delete on[g.slot];
-    else on[g.slot] = id;
-    settings.rpg = { ...settings.rpg, kit: { ...kit, on } };
-    persistSettings();
+  gearPick = g.id;
+  gearLooked((id) => id === g.id);
+  if (!gearState(rpgState()).find((x) => x.id === g.id).own) return render();
+  const on = { ...myKit() };
+  if (on[g.slot] === g.id) delete on[g.slot];
+  else on[g.slot] = g.id;
+  gearWear(on);
+});
+
+// Outfits: save the look, choose one to replace when all are taken, or put one on.
+function fitTap(a) {
+  const fits = [...(settings.rpg?.kit?.fits || [])];
+  if (a === "cancel") gearSwap = false;
+  else if (a === "save") {
+    if (fits.length < FITS) {
+      kitSave({ fits: [...fits, myKit()] });
+      toast(`Saved as outfit ${fits.length + 1}.`);
+    } else gearSwap = true;
+  } else if (gearSwap) {
+    const was = [...fits];
+    fits[+a] = myKit();
+    gearSwap = false;
+    kitSave({ fits });
+    toast(`Outfit ${+a + 1} replaced.`, () => {
+      kitSave({ fits: was });
+      render();
+    });
+  } else if (fits[+a]) {
+    gearPick = null;
+    return gearWear(cleanKit(fits[+a]));
   }
   render();
-});
+}

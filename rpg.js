@@ -63,7 +63,9 @@ const strip8 = (src, w, h, px, cls = "", n = 8, dress = "") =>
 const heroSprite = (cls, px, kit, pet) => {
   const mage = cls === "Mage",
     h = strip8(heroStrip(cls, kit), 24, 24, px, mage ? "hero n16" : "hero", mage ? 16 : 8, dressId(cls, kit));
-  return pet && kit?.pet ? h.replace(/<\/span>$/, petHTML(kit.pet, px) + "</span>") : h;
+  // particles only where the hero is big enough to show them
+  const more = pet && kit ? (kit.pet ? petHTML(kit.pet, px) : "") + (px > 3 ? auraHTML(kit, px) : "") : "";
+  return more ? h.replace(/<\/span>$/, more + "</span>") : h;
 };
 const regionOf = (l) => REGIONS.filter((r) => r[1] <= l).length - 1; // the furthest region open at this level
 

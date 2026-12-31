@@ -159,17 +159,24 @@
 }
 
 /* gear boxes stay dark enough for pale gear to show */
-[data-theme="light"] .gearbox {
+[data-theme="light"] .gearbox:not(.own),
+[data-theme="light"] .gpic:not(.own) {
   background: #cdd3ea;
 }
-[data-theme="light"] .gearbox.own {
+[data-theme="light"] :is(.gearbox, .gpic).own {
   background: #55618f;
 }
-[data-theme="light"] .gearbox .qm {
+[data-theme="light"] .gearbox.chosen {
+  background: #3c4880;
+}
+[data-theme="light"] .gearbox.chosen:not(.own) {
+  background: #aeb8dd;
+}
+[data-theme="light"] :is(.gearbox, .gpic) .qm {
   color: #414c78;
 }
-[data-theme="light"] .gearbox.worn {
-  box-shadow: inset 0 0 0 3px #dc9a14;
+[data-theme="light"] .fit:not(span) {
+  background: #3f4a7c;
 }
 
 /* the achievements' grades, dark enough to read on white */
