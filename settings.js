@@ -46,30 +46,36 @@ function renderSettings() {
       theme,
     ),
   );
-  paint(
-    document.getElementById("setSound"),
-    setChoice(
-      "sound",
-      [
-        ["off", "Off"],
-        ["on", "On"],
-      ],
-      rSound ? "on" : "off",
-    ),
-  );
-  paint(
-    document.getElementById("setMusic"),
-    setChoice(
-      "music",
-      [
-        ["off", "Off"],
-        ["soft", "Soft"],
-        ["on", "On"],
-      ],
-      rMusic,
-    ),
-  );
+  for (const k in vol) drawVolume(k);
 }
+
+// Puts one volume slider and the number beside it in line with the setting.
+function drawVolume(k) {
+  const s = document.getElementById("vol-" + k);
+  s.value = vol[k];
+  s.style.setProperty("--at", vol[k] + "%"); // how much of the bar is filled
+  document.getElementById("volN-" + k).textContent = vol[k] ? vol[k] + "%" : "Off";
+}
+
+// Dragging a volume slider: the change is heard right away, and letting go plays a sample.
+document.getElementById("volumes").addEventListener("input", (e) => {
+  const k = e.target.dataset.vol;
+  if (!k) return;
+  vol[k] = +e.target.value;
+  drawVolume(k);
+  soundApply();
+  try {
+    localStorage.setItem(LS_VOL, JSON.stringify(vol));
+  } catch (_) {}
+});
+document.getElementById("volumes").addEventListener("change", (e) => {
+  const k = e.target.dataset.vol;
+  if (k === "effects") sfx("hello");
+  if (k === "taps" && vol.taps) {
+    const s = soundOn();
+    if (s) TAPS.forEach((f, i) => f(s.tapKit, s.ctx.currentTime + 0.05 + i * 0.13));
+  }
+});
 
 // Opens Settings at one section, such as "cloud" or "backup".
 function openSettings(section) {
@@ -77,29 +83,14 @@ function openSettings(section) {
   document.getElementById(section)?.scrollIntoView({ block: "start" });
 }
 
-// The choices above: data-set says which setting, and data-v the new value.
+// The color choices: data-v is the new value.
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-set]");
   if (!t) return;
-  if (t.dataset.set === "theme") {
-    theme = t.dataset.v;
-    try {
-      localStorage.setItem(LS_THEME, theme);
-    } catch (_) {}
-    applyTheme();
-  } else if (t.dataset.set === "music") {
-    rMusic = t.dataset.v;
-    try {
-      localStorage.setItem("reading-music", rMusic);
-    } catch (_) {}
-    musicApply();
-  } else {
-    rSound = t.dataset.v === "on";
-    try {
-      localStorage.setItem("reading-sound", rSound ? "1" : "0");
-    } catch (_) {}
-    if (rSound) sfx("hello");
-    else musicApply();
-  }
+  theme = t.dataset.v;
+  try {
+    localStorage.setItem(LS_THEME, theme);
+  } catch (_) {}
+  applyTheme();
   renderSettings();
 });

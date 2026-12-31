@@ -1,19 +1,26 @@
 // Sound effects and music. Nothing is recorded: every sound is made on the spot from the simple waves old consoles
 // used, a buzzy pulse, a soft triangle and plain noise. The music is written for this app.
-// Loaded before fx.js and rpg.js, which call sfx() by name. Both are off until turned on in Settings.
+// Loaded before fx.js and rpg.js, which call sfx() by name. All of it is off until turned up in Settings.
 //
 // Notes are written as a letter and octave, such as "D5" or "Bb4". Times are in seconds, volumes from 0 to 1.
 
 // ---------- settings ----------
-// Kept on this device. rSound is the sound effects switch; rMusic is "off", "soft" or "on".
-let rSound = false,
-  rMusic = "off";
+// Three volumes from 0 (off) to 100, kept on this device: sound effects, the small sounds of buttons, and music.
+const LS_VOL = "reading-volume";
+let vol = { effects: 0, taps: 0, music: 0 };
 try {
-  rSound = localStorage.getItem("reading-sound") === "1";
-  const m = localStorage.getItem("reading-music");
-  if (["soft", "on"].includes(m)) rMusic = m;
+  const v = JSON.parse(localStorage.getItem(LS_VOL) || "null");
+  if (v) for (const k in vol) vol[k] = Math.min(100, Math.max(0, Math.round(+v[k]) || 0));
+  else {
+    // before there were sliders, these were switches
+    if (localStorage.getItem("reading-sound") === "1") vol = { ...vol, effects: 75, taps: 60 };
+    vol.music = { soft: 42, on: 70 }[localStorage.getItem("reading-music")] || 0;
+  }
 } catch (_) {}
-const MUSIC_LEVEL = { off: 0, soft: 0.45, on: 1 };
+// How loud each is with its slider all the way up. The curve makes the slider feel even to the ear.
+const LOUDEST = { effects: 2.2, taps: 1.6, music: 0.75 };
+const gainOf = (k) => LOUDEST[k] * (vol[k] / 100) ** 1.6;
+const anySound = () => vol.effects + vol.taps + vol.music > 0;
 
 // ---------- the instruments ----------
 // "D5" to its pitch in hertz.
@@ -223,9 +230,25 @@ const SFX = {
   // practice: a word you knew, and one to see again (soft, not a buzzer)
   right: (K, t) => run(K, t, ["A5", "D6"], 0.075, { wave: 0.25, v: 0.12, d: 0.2 }),
   wrong: (K, t) => run(K, t, ["F4", "D4"], 0.13, { wave: "triangle", v: 0.24, d: 0.22 }),
-  // turning sound on
+  // a taste of the volume while setting it
   hello: (K, t) => run(K, t, ["D5", "A5", "D6"], 0.08, { wave: 0.25, v: 0.12 }),
 };
+// Tiny sounds for pressing things. The first four take turns, so tapping around never repeats one note.
+const TAPS = [
+  (K, t) => K.tone({ t, f: "D5", d: 0.05, v: 0.13, wave: "triangle" }),
+  (K, t) => K.tone({ t, f: "F5", d: 0.045, v: 0.12, wave: "triangle" }),
+  (K, t) => {
+    K.noise({ t, d: 0.02, v: 0.16, f: 2600, q: 2 });
+    K.tone({ t, f: "A4", d: 0.05, v: 0.12, wave: "triangle" });
+  },
+  (K, t) => K.tone({ t, f: "C5", to: "D5", d: 0.05, v: 0.13, wave: "triangle" }),
+];
+// Changing tabs: like a page being set down.
+const TAB_TAP = (K, t) => {
+  K.noise({ t, d: 0.05, v: 0.14, f: 1500, to: 3000 });
+  K.tone({ t: t + 0.02, f: "A4", d: 0.06, v: 0.12, wave: "triangle" });
+};
+
 // How long the music steps back for each of the bigger sounds.
 const DUCK = { kill: 1.2, boss: 2.6, bosshit: 1, level: 2.2, finish: 2.2 };
 
@@ -380,9 +403,9 @@ function moodNow() {
 }
 
 // ---------- playing it ----------
-let snd = null; // {ctx, kit, music, songs}: made on the first tap after sound or music is turned on
+let snd = null; // {ctx, kit, tapKit, gain, duck, band...}: made on the first tap once anything is turned up
 function soundOn() {
-  if (!rSound && rMusic === "off") return null;
+  if (!anySound()) return null;
   if (!snd) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -392,20 +415,22 @@ function soundOn() {
     } catch (_) {}
     const ctx = new AC(),
       limit = ctx.createDynamicsCompressor(),
-      effects = ctx.createGain(),
-      music = ctx.createGain(),
-      duck = ctx.createGain();
+      duck = ctx.createGain(),
+      gain = {};
     limit.connect(ctx.destination);
-    effects.gain.value = 1.4;
-    effects.connect(limit);
-    music.gain.value = 0;
-    music.connect(duck).connect(limit);
+    duck.connect(limit);
+    for (const k in vol) {
+      gain[k] = ctx.createGain();
+      gain[k].gain.value = k === "music" ? 0 : gainOf(k);
+      gain[k].connect(k === "music" ? duck : limit);
+    }
     snd = {
       ctx,
-      kit: soundKit(ctx, effects),
-      music,
+      gain,
       duck,
-      band: band(ctx, music),
+      kit: soundKit(ctx, gain.effects),
+      tapKit: soundKit(ctx, gain.taps),
+      band: band(ctx, gain.music),
       step: 0,
       next: 0,
       timer: null,
@@ -416,8 +441,10 @@ function soundOn() {
 }
 
 // Play a sound effect by name. Anything after the name is passed to it. Sound must never break the app, so errors stop here.
+let sfxAt = 0; // when the last effect played
 function sfx(name, ...more) {
-  if (!rSound) return;
+  if (!vol.effects) return;
+  sfxAt = Date.now();
   try {
     const s = soundOn();
     if (!s || document.hidden) return;
@@ -430,6 +457,21 @@ function sfx(name, ...more) {
     }
   } catch (_) {}
 }
+
+// Play the small sound of a button. It waits an instant first: if the press set off an effect, such as an attack,
+// the tap stays quiet so the two don't pile up.
+let tapN = 0;
+addEventListener("click", (e) => {
+  const b = e.target.closest?.("button, summary, a");
+  if (!b || !vol.taps) return;
+  setTimeout(() => {
+    if (Date.now() - sfxAt < 60) return;
+    try {
+      const s = soundOn();
+      if (s) (b.dataset.tab ? TAB_TAP : TAPS[tapN++ % TAPS.length])(s.tapKit, s.ctx.currentTime + 0.01);
+    } catch (_) {}
+  });
+});
 
 // Keeps the music going: every tenth of a second, line up the notes for the next half second.
 function musicTick() {
@@ -447,8 +489,8 @@ function musicTick() {
     s.next += STEP;
   }
 }
-// Start, stop or change the loudness of the music to match the setting.
-function musicApply() {
+// Make everything match the sliders: set the volumes, and start or stop the music.
+function soundApply() {
   try {
     const s = soundOn();
     if (!s) {
@@ -459,8 +501,8 @@ function musicApply() {
       }
       return;
     }
-    s.music.gain.setTargetAtTime(MUSIC_LEVEL[rMusic] * 0.42, s.ctx.currentTime, 0.25);
-    if (rMusic === "off") {
+    for (const k in vol) s.gain[k].gain.setTargetAtTime(gainOf(k), s.ctx.currentTime, 0.08);
+    if (!vol.music) {
       clearInterval(s.timer);
       s.timer = null;
     } else if (!s.timer) {
@@ -478,7 +520,7 @@ for (const kind of ["touchend", "click"])
   document.addEventListener(
     kind,
     () => {
-      if ((rSound || rMusic !== "off") && (!snd || snd.ctx.state !== "running")) musicApply();
+      if (anySound() && (!snd || snd.ctx.state !== "running")) soundApply();
     },
     { capture: true, passive: true },
   );

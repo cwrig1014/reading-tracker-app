@@ -190,13 +190,16 @@
             <b id="lbTheme">Colors</b>
             <div class="seg" id="setTheme" role="group" aria-labelledby="lbTheme"></div>
           </div>
-          <div class="setrow">
-            <b id="lbSound">Sound effects</b>
-            <div class="seg" id="setSound" role="group" aria-labelledby="lbSound"></div>
-          </div>
-          <div class="setrow">
-            <b id="lbMusic">Music</b>
-            <div class="seg" id="setMusic" role="group" aria-labelledby="lbMusic"></div>
+          <div class="volumes" id="volumes">
+            <label for="vol-effects">Sound effects</label>
+            <input type="range" id="vol-effects" data-vol="effects" min="0" max="100" step="5" value="0" />
+            <output id="volN-effects" for="vol-effects">Off</output>
+            <label for="vol-taps">Button taps</label>
+            <input type="range" id="vol-taps" data-vol="taps" min="0" max="100" step="5" value="0" />
+            <output id="volN-taps" for="vol-taps">Off</output>
+            <label for="vol-music">Music</label>
+            <input type="range" id="vol-music" data-vol="music" min="0" max="100" step="5" value="0" />
+            <output id="volN-music" for="vol-music">Off</output>
           </div>
           <span class="inline-note"
             >On an iPhone, sound follows the silent switch. Your own music or audiobook keeps playing.</span
