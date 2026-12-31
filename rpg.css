@@ -791,6 +791,11 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+/* the one whose details are open */
+.medalbox[aria-expanded="true"] svg {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
 .medalbox[aria-expanded="true"] small {
   text-decoration: underline;
   text-underline-offset: 3px;

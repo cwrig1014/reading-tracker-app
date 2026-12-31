@@ -2012,13 +2012,14 @@ const closest = (l) =>
   l.filter((a) => !a.on && !a.hidden).sort((a, b) => b.have / b.n - a.have / a.n || a.grade - b.grade);
 const howFar = (a) => `${a.have.toLocaleString()} of ${a.n.toLocaleString()}`;
 
-// Medals four to a row. The details of the one tapped open right under its row.
+// Medals four to a row. where is "a" in the whole list, which has names, "l" for the latest and "n" for the closest.
+// The details of the one tapped open right under its row.
 function medalGrid(l, where) {
   let h = "";
   l.forEach((a, i) => {
     const known = a.on || !a.hidden,
       open = rPick === where + a.id;
-    h += `<button type="button" class="medalbox ${a.on ? "on" : ""}" data-g="ach" data-id="${where + a.id}" aria-expanded="${open}" aria-label="${known ? esc(a.name) : "Secret achievement"}, ${GRADES[a.grade].name}${a.on ? ", earned" : ""}">${medal(a, 3)}<small>${known ? esc(a.name) : "???"}</small>${where === "n" && a.n > 1 ? `<i class="mbar"><u style="width:${(a.have / a.n) * 100}%"></u></i>` : ""}</button>`;
+    h += `<button type="button" class="medalbox ${a.on ? "on" : ""}" data-g="ach" data-id="${where + a.id}" aria-expanded="${open}" aria-label="${known ? esc(a.name) : "Secret achievement"}, ${GRADES[a.grade].name}${a.on ? ", earned" : ""}">${medal(a, 3)}${where === "a" ? `<small>${known ? esc(a.name) : "???"}</small>` : ""}${where === "n" && a.n > 1 ? `<i class="mbar"><u style="width:${(a.have / a.n) * 100}%"></u></i>` : ""}</button>`;
     if (i % 4 === 3 || i === l.length - 1) {
       const p = l.slice(i - (i % 4), i + 1).find((x) => rPick === where + x.id);
       if (p) h += medalInfo(p);
@@ -2084,31 +2085,29 @@ document.addEventListener("change", (e) => {
   render();
 });
 
+// Kept simple until the whole list is opened: the four latest, then the four closest with their progress.
+// Names show in the details, and in the whole list.
 function achSection(s) {
   const got = s.ach.filter((a) => a.on),
     // announced in the order they were earned, so the end of that list is the latest
     order = settings.rpg?.ach || [],
     latest = [...got].sort((a, b) => order.indexOf(b.id) - order.indexOf(a.id)).slice(0, 4),
     near = closest(s.ach).slice(0, 4);
-  let h = `<section class="win" id="achWin"><div class="wh"><h2>Achievements</h2><span>${got.length} of ${s.ach.length}</span></div><div class="grades">${[
-    1, 2, 3, 4,
-  ]
-    .map((t) => {
-      const l = s.ach.filter((a) => a.grade === t);
-      return `<span><b class="gr${t}">${GRADES[t].name}</b>${l.filter((a) => a.on).length} of ${l.length}</span>`;
-    })
-    .join("")}</div>`;
+  let h = `<section class="win" id="achWin"><div class="wh"><h2>Achievements</h2><span>${got.length} of ${s.ach.length}</span></div>`;
   if (rAll) {
+    h += `<div class="grades">${[1, 2, 3, 4]
+      .map((t) => {
+        const l = s.ach.filter((a) => a.grade === t);
+        return `<span><b class="gr${t}">${GRADES[t].name}</b>${l.filter((a) => a.on).length} of ${l.length}</span>`;
+      })
+      .join("")}</div>`;
     h += `<label class="achsort">Sort by <select id="achSort">${Object.entries(ACH_SORTS)
       .map(([k, t]) => `<option value="${k}" ${k === achSort ? "selected" : ""}>${t}</option>`)
       .join("")}</select></label>`;
     for (const [name, l] of achSorted(s.ach, order))
       if (l.length)
         h += `<div class="wh sub"><h3>${name}</h3><span>${l.filter((a) => a.on).length} of ${l.length}</span></div>${medalGrid(l, "a")}`;
-  } else
-    h +=
-      (latest.length ? `<h3>Latest</h3>${medalGrid(latest, "l")}` : "") +
-      (near.length ? `<h3>Closest</h3>${medalGrid(near, "n")}` : "");
+  } else h += (latest.length ? medalGrid(latest, "l") : "") + (near.length ? medalGrid(near, "n") : "");
   return (
     h +
     `<button class="btn ghost" type="button" data-g="all">${rAll ? "Show fewer" : "See all " + s.ach.length}</button></section>`
