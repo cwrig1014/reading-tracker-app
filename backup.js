@@ -54,6 +54,17 @@ function cleanBook(x) {
     if (bkStr(x[k], n)) b[k] = bkStr(x[k], n);
   if (GENRES.includes(x.genre)) b.genre = x.genre;
   if (x.rec && typeof x.rec === "object") b.rec = { t: bkStr(x.rec.t, 200) };
+  for (const k of ["old", "guess"]) if (x[k] === true) b[k] = true;
+  const qs = (Array.isArray(x.quotes) ? x.quotes : [])
+    .filter((q) => bkStr(q?.t, Q_MAX).trim())
+    .slice(0, 2000)
+    .map((q) => ({
+      id: typeof q.id === "string" && bkId(q.id) ? q.id : newId(),
+      t: bkStr(q.t, Q_MAX),
+      ...(bkNum(q.p, 20000) ? { p: Math.round(bkNum(q.p, 20000)) || 1 } : {}),
+      at: bkNum(q.at) || 0,
+    }));
+  if (qs.length) b.quotes = qs;
   if (x.noAutoCover === true) b.noAutoCover = true;
   if (!coverOk(b.cover)) delete b.cover;
   const r = bkObj(x.recap),

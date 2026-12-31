@@ -27,11 +27,11 @@ function guideFind() {
   return `<section class="win hello guide">${found ? "" : heroSprite("Mage", 4)}<small class="gstep">Step 1 of 3</small><h2>What are you reading?</h2>
     ${found ? "" : `<p>Your books become battles. Each page you read hits the monster inside.</p>`}
     <form id="gdFind" class="gform" novalidate><label class="f">Book title<input id="gdTitle" maxlength="120" autocomplete="off" enterkeyhint="search" value="${esc(gd.q)}"></label>
-    <button class="btn ${found ? "" : "primary"}" type="submit" ${gd.busy ? "disabled" : ""}>${gd.busy ? "Looking…" : found ? "Search again" : "Find my book"}</button></form>
+    <button class="btn ${found ? "" : "primary"}" type="submit" ${gd.busy ? "disabled" : ""}>${gd.busy ? "Looking…" : found ? "Search again" : "Find my book"}</button>${found || gd.busy ? "" : `<button class="btn" type="button" data-scan="guide">Scan its barcode</button>`}</form>
     <p class="gnote" role="status">${gd.note ? esc(gd.note) : found ? "Tap your book." : ""}</p>
     ${found ? `<div class="gpicks">${gd.hits.map((m, i) => `<button type="button" class="match gpick" data-gd="pick" data-i="${i}">${coverHTML(m, "s")}<span><b>${esc(m.title)}</b>${[m.author, m.pages ? m.pages + " pages" : ""].filter(Boolean).map(esc).join(", ")}</span></button>`).join("")}</div>` : ""}
     ${gd.hits ? `<button class="btn ${found ? "ghost" : "primary"}" type="button" data-gd="hand">${found ? "It's not here, I'll type it in" : "Type it in myself"}</button>` : ""}
-    ${found ? "" : `<div class="gmore"><button class="btn ghost" type="button" data-h="hello">Look around first</button><button class="btn ghost" type="button" data-h="restore">I have a backup</button><button class="btn ghost" type="button" data-c="open">I use this on another device</button></div>`}</section>`;
+    ${found ? "" : `<div class="gmore"><button class="btn ghost" type="button" data-h="hello">Look around first</button><button class="btn ghost" type="button" data-gr="open">Bring my books from Goodreads</button><button class="btn ghost" type="button" data-h="restore">I have a backup</button><button class="btn ghost" type="button" data-c="open">I use this on another device</button></div>`}</section>`;
 }
 
 // Step 2: how it's being read, and how far along. The hero shown follows the genre.
@@ -75,6 +75,24 @@ async function guideLook(q) {
   gd = { step: "find", q, hits, note };
   hostUI();
   if (hits.length) scrollTo(0, 0);
+}
+
+// The same with a scanned barcode, which leads straight to step 2.
+async function guideScan(isbn) {
+  gdRun?.abort();
+  gdRun = null;
+  gd = { step: "find", q: "", busy: true };
+  hostUI();
+  let note = "That book isn't in the library's records. Type its title instead.";
+  try {
+    const m = await lookupISBN(isbn);
+    if (m) gd = { step: "set", q: m.title, book: m };
+  } catch (e) {
+    note = SRC_ERR[e.code] || SRC_ERR.down;
+  }
+  if (gd.step === "find") gd = { step: "find", q: "", note };
+  hostUI();
+  scrollTo(0, 0);
 }
 
 // Step 2's button: check the numbers, then save through the ordinary Add form, so there is one way to make a book.

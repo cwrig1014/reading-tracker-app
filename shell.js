@@ -6,7 +6,7 @@
 const BAR = {
   home: ["home", "stats"],
   books: ["want", "finished"],
-  words: ["words"],
+  words: ["words", "quotes"],
   hero: ["hero", "gear"],
   friends: ["friends"],
   settings: ["settings"],
@@ -28,9 +28,10 @@ const pageY = {}; // how far down each page was when it was left
 
 // Shows which part is open, and what goes at the top of the page. Called by render() in main.js.
 function drawNav() {
-  const part = barOf(tab),
-    books = document.querySelector('.tabs [data-bar="books"]');
-  if (part === "books") books.dataset.tab = tab; // Books comes back to the list you left
+  const part = barOf(tab);
+  // Books and Words come back to the list you left
+  if (part === "books" || part === "words")
+    document.querySelector(`.tabs [data-bar="${part}"]`).dataset.tab = tab;
   document
     .querySelectorAll(".tabs button")
     .forEach((b) => b.setAttribute("aria-selected", b.dataset.bar === part));
@@ -40,9 +41,9 @@ function drawNav() {
     document.getElementById("backBtn").dataset.tab = s[0];
     document.getElementById("subTitle").textContent = s[1];
   }
-  document.getElementById("booksSwitch").hidden = part !== "books";
+  document.querySelectorAll("[data-switch]").forEach((x) => (x.hidden = x.dataset.switch !== part));
   document
-    .querySelectorAll("#booksSwitch button")
+    .querySelectorAll("[data-switch] button")
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab));
   // the banner is for pages without a big picture of their own
   document.querySelector(".wrap>header").hidden = !!s || ["home", "hero"].includes(tab);

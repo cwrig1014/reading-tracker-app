@@ -22,7 +22,9 @@ const LS = "reading-log-v1",
 //   current    where the reader is now, in that unit.  base is where they were when tracking began
 //   reads      pages read each day, such as {"2026-12-31": 25}.  Ebooks and audiobooks are converted to pages
 //   added, started, finished, stopped   days
-//   sits       readings timed with the timer (timer.js)
+//   sits       readings timed with the timer (timer.js)     quotes   lines saved from it (quotes.js)
+//   old        true for a book finished before the reader came here, so it earns nothing in the game (import.js)
+//   guess      true for an imported book whose genre and page count the cover look-up may fill in
 //   score      1 to 10     note   the reader's own words
 //   cover      "ol:<number>" from Open Library, or "my:<id>" for the reader's own photo
 //   noAutoCover  true after removing a cover, so the app doesn't add it back     coverTried  the day a search found none
@@ -694,6 +696,7 @@ function detailPanel(id, b) {
     ${b.note ? `<div class="note">“${esc(b.note)}”</div>` : ""}
     ${foeStrip(id)}
     ${done ? nextInSeries(id, b) : ""}
+    ${quoteStrip(id, b)}
     ${recapSection(id, b)}
     <div class="row" style="justify-content:flex-end">${done && socialOn() ? `<button class="btn" data-f="recThis" data-id="${id}">${b.rec ? "Change recommendation" : "Recommend to friends"}</button>` : ""}<button class="btn" data-act="editOpen" data-id="${id}">Edit details</button></div>
   </div>`;
@@ -1284,6 +1287,7 @@ function render() {
   document.getElementById("headline").textContent = {
     want: "Up next",
     words: "New words",
+    quotes: "Quotes",
     home: "Home",
     finished: "Library",
     friends: "Friends",
@@ -1296,6 +1300,7 @@ function render() {
     home: renderHome,
     want: renderWant,
     words: renderWords,
+    quotes: renderQuotes,
     finished: renderLibrary,
     stats: renderStats,
     hero: renderHero,
@@ -1730,6 +1735,7 @@ document.addEventListener("click", (e) => {
   } else if (a === "reopen") {
     // Back to reading. base starts from here, so the pace isn't skewed by the break.
     b.status = "reading";
+    delete b.old;
     delete b.finished;
     delete b.stopped;
     b.started = b.started || todayK();
@@ -1986,26 +1992,26 @@ function buildCSV() {
 // How files are saved; filled in by host.js.
 let downloads = null;
 
-// Save a spreadsheet of books or words. data-csv on the button says which.
+// Save a spreadsheet of books, words or quotes. data-csv on the button says which.
 document.getElementById("exportRow").addEventListener("click", async (e) => {
   const which = e.target.closest("[data-csv]")?.dataset.csv;
   if (!which) return;
   const msg = document.getElementById("msg"),
-    forWords = which === "words";
-  if (forWords && !Object.keys(words).length) {
-    msg.textContent = "Add a word first, then you can save your list.";
-    return;
-  }
-  if (!forWords && !Object.keys(books).length) {
-    msg.textContent = "Add a book first, then you can save your list.";
+    [one, file, build, any] = {
+      books: ["book", "reading-log", buildCSV, Object.keys(books).length],
+      words: ["word", "new-words", buildWordsCSV, Object.keys(words).length],
+      quotes: ["quote", "quotes", buildQuotesCSV, allQuotes().length],
+    }[which];
+  if (!any) {
+    msg.textContent = `Add a ${one} first, then you can save your list.`;
     return;
   }
   try {
     await downloads.save({
-      filename: `${forWords ? "new-words" : "reading-log"}-${todayK()}.csv`,
-      data: forWords ? buildWordsCSV() : buildCSV(),
+      filename: `${file}-${todayK()}.csv`,
+      data: build(),
     });
-    msg.textContent = `Saved. One row per ${forWords ? "word" : "book"}.`;
+    msg.textContent = `Saved. One row per ${one}.`;
   } catch (e) {
     const c = e && e.code;
     if (c === "declined") msg.textContent = "";

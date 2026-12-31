@@ -149,7 +149,7 @@ function assignFoes(lvl) {
   // books finished before the bestiary existed get monsters from around the level you were then
   let x = 0;
   for (const [id, b] of Object.entries(books)
-    .filter((e) => ["done", "dnf"].includes(e[1].status))
+    .filter((e) => ["done", "dnf"].includes(e[1].status) && !e[1].old)
     .sort((a, b) => ((a[1].finished || "") < (b[1].finished || "") ? -1 : 1))) {
     fill(id, b, BEAST[foes[id]] ? lvl : Math.min(lvl, levelOf(x)));
     x += (b.pages || 0) + XP.book;
@@ -256,12 +256,13 @@ const Q_EXPLORE = [
 // Works out the whole game from the log: XP, level, class, this week's quests and every achievement.
 // Nothing here is stored, so correcting a page also corrects the game.
 function rpgState() {
-  const all = Object.values(books),
+  const all = Object.values(books).filter((b) => !b.old), // books finished before coming here don't count
     ws = Object.values(words),
     done = all.filter((b) => b.status === "done"),
     day = {},
     gx = {};
   for (const [id, b] of Object.entries(books)) {
+    if (b.old) continue;
     const g = genreOf(b);
     for (const [k, n] of Object.entries(b.reads || {}))
       if (n > 0) {
@@ -448,8 +449,8 @@ function renderHome() {
     below = `<div class="bk"><div class="bktop">${coverHTML(b, "m", id, true)}<div class="foemid"><h3>${esc(b.title)}</h3>${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
       <div class="facts"><b>${progText(b)}</b>${t ? `<span>${b.unit === "percent" ? "" : Math.min(100, Math.round((c / t) * 100)) + "%, "}${leftText(b)}${timeLeft(b)}</span>` : ""}<span>${p ? `${r1(p.rate)}${b.unit === "percent" ? "%" : " " + unitWord(b.unit)} a day${p.days > 365 ? "" : `, done by ${fmtDate(p.date, false)}`}` : `Started ${fmtDate(b.started, false)}`}</span></div></div></div>
       ${n ? `<div class="trail" role="img" aria-label="Fight ${k + 1} of ${n + 1}">${Array.from({ length: n + 1 }, (_, i) => `<i class="${i < k ? "won" : i === k ? "now" : ""} ${i === n ? "end" : ""}"></i>`).join("")}</div>` : ""}
-      <div class="acts3"><button class="btn" type="button" data-act="finishOpen" data-id="${id}" aria-expanded="${mode === "finish"}">Finished</button><button class="btn" type="button" data-w="panel" data-id="${id}" aria-expanded="${mode === "word"}">+ Word</button><button class="btn" type="button" data-act="editOpen" data-id="${id}" aria-expanded="${mode === "edit"}">Edit</button></div>
-      <div id="bp-${id}">${mode === "finish" ? finishPanel(id, b) : mode === "edit" ? editPanel(id, b) : mode === "dnf" ? dnfPanel(id, b) : ""}</div>${mode === "word" || wCount(id) ? wordStrip(id) : ""}</div>`;
+      <div class="acts3"><button class="btn" type="button" data-act="finishOpen" data-id="${id}" aria-expanded="${mode === "finish"}">Finished</button><button class="btn" type="button" data-w="panel" data-id="${id}" aria-expanded="${mode === "word"}">+ Word</button><button class="btn" type="button" data-q="panel" data-id="${id}" aria-expanded="${mode === "quote"}">+ Quote</button><button class="btn" type="button" data-act="editOpen" data-id="${id}" aria-expanded="${mode === "edit"}">Edit</button></div>
+      <div id="bp-${id}">${mode === "finish" ? finishPanel(id, b) : mode === "edit" ? editPanel(id, b) : mode === "dnf" ? dnfPanel(id, b) : mode === "quote" ? quotePanel(id) : ""}</div>${mode === "word" || wCount(id) ? wordStrip(id) : ""}</div>`;
   } else if (!Object.keys(books).length) {
     say = "No foe in sight. Add a book to begin your first battle.";
     ask2 = `<button class="btn primary" type="button" data-gd="start">Add my first book</button>`;

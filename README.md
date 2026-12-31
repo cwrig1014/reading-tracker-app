@@ -42,6 +42,9 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `main.js` | The log itself, saving, Up next, Stats, and what most buttons do. **Start here.** |
 | `rpg.js` | The game: XP, levels, monsters, quests, achievements, the bestiary, and the Home screen |
 | `timer.js` | The reading timer, reading speed, and the time left in a book |
+| `quotes.js` | Saved quotes, and their page beside Words |
+| `import.js` | Bringing books from a Goodreads export |
+| `scan.js` | The barcode scanner. `barcode.js` is the reader it loads, built from ZXing with `src/barcode-entry.js` |
 | `words.js` | The Words tab and practice cards |
 | `library.js` | The bookcase |
 | `shell.js` | The banner and tab icons, and test mode |
@@ -95,4 +98,4 @@ Short names used throughout: `b` is a book, `id` its key, `w` a word, `k` a day 
 
 ## Credits
 
-Book details and covers: Open Library. Definitions: Wiktionary (CC BY-SA). Summaries: Wikipedia (CC BY-SA). Fonts: Figtree and VT323, under the SIL Open Font License (see `fonts/LICENSES.txt`). Firebase JS SDK: Apache License 2.0 (https://github.com/firebase/firebase-js-sdk).
+Book details and covers: Open Library. Definitions: Wiktionary (CC BY-SA). Summaries: Wikipedia (CC BY-SA). Fonts: Figtree and VT323, under the SIL Open Font License (see `fonts/LICENSES.txt`). Firebase JS SDK: Apache License 2.0 (https://github.com/firebase/firebase-js-sdk). Barcode reader: ZXing for JavaScript, Apache License 2.0 (https://github.com/zxing-js/library, `src/ZXING-LICENSE.txt`).

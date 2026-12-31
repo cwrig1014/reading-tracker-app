@@ -1,0 +1,166 @@
+/* Bringing books from Goodreads, the barcode scanner, and quotes */
+
+/* ---- Goodreads ---- */
+#goodreads ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+}
+#goodreads a {
+  color: var(--ink);
+}
+#grBox .card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#grBox p {
+  margin: 0;
+}
+#grMsg:empty {
+  display: none;
+}
+.gropts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gropts button {
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  color: var(--fg);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.gropts button[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.gropts span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---- the scanner ---- */
+#scan {
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 14px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#scan[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#scan::backdrop {
+  background: rgba(5, 7, 20, 0.8);
+}
+.scanview {
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #000;
+  border-radius: 6px;
+}
+.scanview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* where to hold the barcode */
+.scanview i {
+  position: absolute;
+  inset: 27% 11%;
+  border: 3px solid #f2c14e;
+  border-radius: 4px;
+}
+.scansay {
+  margin: 0;
+  text-align: center;
+}
+.scanform {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.scanform input {
+  width: 100%;
+}
+.scanform .btn {
+  flex: none;
+  min-height: 44px;
+}
+
+/* ---- quotes ---- */
+.quote {
+  margin: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.quote blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--stamp);
+  font-size: 17px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.quote figcaption {
+  font-size: 14px;
+  color: var(--muted);
+}
+.quote.plain {
+  padding: 0;
+  gap: 6px;
+  background: none;
+  border: none;
+}
+.quote.plain blockquote {
+  font-size: 15px;
+}
+.quote.plain figcaption {
+  padding-left: 15px;
+}
+.qhead {
+  margin: 0;
+  font: 400 18px/1.1 var(--px);
+}
+.qpage input {
+  max-width: 130px;
+}
+.wfind .qwide {
+  grid-column: 1/-1;
+}
+/* four buttons under the book: one row, or two by two on narrow phones */
+.bk .acts3 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.bk .acts3 .btn {
+  font-size: 14px;
+  padding-inline: 2px;
+}
+@media (max-width: 374px) {
+  .bk .acts3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

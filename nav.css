@@ -75,6 +75,18 @@ body {
   left: auto;
   right: 9px;
 }
+
+/* ---- the top of a page ---- */
+#subhead h2 {
+  margin: 0;
+}
+.seg.wide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.seg.wide button {
+  min-height: 44px;
+}
 [hidden].bhead,
 [hidden].seg {
   display: none;

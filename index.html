@@ -72,6 +72,7 @@
     <link rel="stylesheet" href="nav.css" />
     <link rel="stylesheet" href="timer.css" />
     <link rel="stylesheet" href="guide.css" />
+    <link rel="stylesheet" href="extras.css" />
     <link rel="stylesheet" href="light.css" />
     <link rel="stylesheet" href="host.css" />
   </head>
@@ -101,16 +102,21 @@
         <button type="button" class="btn" id="backBtn" data-tab="home">Back</button>
         <h2 id="subTitle"></h2>
       </div>
-      <!-- Books holds two lists -->
-      <div class="seg wide" id="booksSwitch" role="group" aria-label="Books" hidden>
+      <!-- Books and Words each hold two lists -->
+      <div class="seg wide" data-switch="books" role="group" aria-label="Books" hidden>
         <button type="button" data-tab="want">Up next</button>
         <button type="button" data-tab="finished">Library</button>
+      </div>
+      <div class="seg wide" data-switch="words" role="group" aria-label="Words" hidden>
+        <button type="button" data-tab="words">Words</button>
+        <button type="button" data-tab="quotes">Quotes</button>
       </div>
 
       <!-- One box per screen; only the open one is shown -->
       <section class="view" id="v-home"></section>
       <section class="view" id="v-want" hidden></section>
       <section class="view" id="v-words" hidden></section>
+      <section class="view" id="v-quotes" hidden></section>
       <section class="view" id="v-finished" hidden></section>
       <section class="view" id="v-stats" hidden></section>
       <section class="view" id="v-hero" hidden></section>
@@ -125,6 +131,7 @@
           <label class="f">Author<input id="fAuthor" maxlength="80" autocomplete="off" /></label>
           <div class="lookup" id="lookup" hidden>
             <button class="btn" type="button" id="lookupBtn">Look it up</button>
+            <button class="btn" type="button" id="scanBtn" data-scan="add">Scan barcode</button>
             <span class="author" id="lookupHint"
               >Type a title, then fill in the author and page count automatically.</span
             >
@@ -258,8 +265,32 @@
           <span class="inline-note">Save a list as a spreadsheet, for reading in Excel or Numbers:</span>
           <div class="row" id="exportRow" hidden>
             <button class="btn" data-csv="books" type="button">My books</button
-            ><button class="btn" data-csv="words" type="button">My words</button>
+            ><button class="btn" data-csv="words" type="button">My words</button
+            ><button class="btn" data-csv="quotes" type="button">My quotes</button>
           </div>
+        </section>
+        <section class="win" id="goodreads">
+          <h2>Bring books from Goodreads</h2>
+          <ol>
+            <li>
+              On a computer, sign in at
+              <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener"
+                >goodreads.com</a
+              >
+              and open <b>My Books</b>, then <b>Import and export</b>.
+            </li>
+            <li>Choose <b>Export Library</b>, wait a moment, and download the file.</li>
+            <li>Open the file here. If it's on your computer, send it to your phone first.</li>
+          </ol>
+          <button class="btn" type="button" data-gr="pick">Choose the file</button>
+          <span class="inline-note" id="grMsg" role="status"></span>
+          <div id="grBox"></div>
+          <input
+            type="file"
+            id="grFile"
+            accept=".csv,text/csv,text/comma-separated-values,text/plain"
+            hidden
+          />
         </section>
         <section class="win" id="about">
           <h2>About</h2>
@@ -275,9 +306,10 @@
             and shortened here.
           </p>
           <p class="about">
-            Looking up a book or word sends that title or word to those sites. Your log, notes and scores
-            never leave your phone unless you turn on sync or save a backup. With sync on, a copy is kept in
-            this app's Firebase project (Google), and you can delete it any time under Sync above. If you join
+            Looking up a book or word sends that title, barcode number or word to those sites. The barcode
+            scanner looks at the camera on your phone and keeps no pictures. Your log, notes and scores never
+            leave your phone unless you turn on sync or save a backup. With sync on, a copy is kept in this
+            app's Firebase project (Google), and you can delete it any time under Sync above. If you join
             Friends, only people you accept see your name, hero, reading totals and recommendations.
           </p>
         </section>
@@ -303,6 +335,9 @@
     <script src="shell.js"></script>
     <script src="library.js"></script>
     <script src="backup.js"></script>
+    <script src="import.js"></script>
+    <script src="quotes.js"></script>
+    <script src="scan.js"></script>
     <script src="settings.js"></script>
     <script src="social.js"></script>
     <script src="main.js"></script>

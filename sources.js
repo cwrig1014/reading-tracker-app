@@ -88,31 +88,49 @@ function genreFrom(subjects) {
 // The parts of each result to ask for.
 const OL_FIELDS = "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,subject";
 
-// Searches Open Library and turns each result into the app's own shape.
+// One search of Open Library, by title, author, isbn or q (anything).
+const olRows = (p, signal) =>
+  getJSON(
+    `${SRC.ol}/search.json?${new URLSearchParams({ ...p, limit: "8", fields: OL_FIELDS })}`,
+    signal,
+  ).then((j) => (Array.isArray(j?.docs) ? j.docs : []).filter((d) => d && typeof d.title === "string"));
+
+const olPages = (p) => (+p >= 20 && +p < 20000 ? Math.round(+p) : null);
+const olCover = (c) => (Number.isInteger(c) && c > 0 ? "ol:" + c : "");
+
+// A result in the app's own shape.
+function olBook(d) {
+  const ser = (Array.isArray(d.subject) ? d.subject : []).find((x) => /^series:/i.test(x));
+  return {
+    title: str(d.title, 120),
+    author: str(Array.isArray(d.author_name) ? d.author_name[0] : "", 80),
+    pages: olPages(d.number_of_pages_median),
+    year: +d.first_publish_year || null,
+    series: ser ? str(ser.slice(7).replace(/_/g, " "), 60) : "",
+    genre: genreFrom(d.subject),
+    cover: olCover(d.cover_i),
+    key: /^\/works\/OL\d+W$/.test(d.key) ? d.key : "",
+  };
+}
+
 async function olSearch(title, author, signal) {
-  const q = (p) =>
-    getJSON(
-      `${SRC.ol}/search.json?${new URLSearchParams({ ...p, limit: "8", fields: OL_FIELDS })}`,
-      signal,
-    ).then((j) => (Array.isArray(j?.docs) ? j.docs : []));
-  let docs = await q(author ? { title, author } : { q: title });
-  if (!docs.length) docs = await q({ q: [title, author].filter(Boolean).join(" ") });
-  return docs
-    .filter((d) => d && typeof d.title === "string")
-    .map((d) => {
-      const p = +d.number_of_pages_median,
-        ser = (Array.isArray(d.subject) ? d.subject : []).find((x) => /^series:/i.test(x));
-      return {
-        title: str(d.title, 120),
-        author: str(Array.isArray(d.author_name) ? d.author_name[0] : "", 80),
-        pages: p >= 20 && p < 20000 ? Math.round(p) : null,
-        year: +d.first_publish_year || null,
-        series: ser ? str(ser.slice(7).replace(/_/g, " "), 60) : "",
-        genre: genreFrom(d.subject),
-        cover: Number.isInteger(d.cover_i) && d.cover_i > 0 ? "ol:" + d.cover_i : "",
-        key: /^\/works\/OL\d+W$/.test(d.key) ? d.key : "",
-      };
-    });
+  let docs = await olRows(author ? { title, author } : { q: title }, signal);
+  if (!docs.length) docs = await olRows({ q: [title, author].filter(Boolean).join(" ") }, signal);
+  return docs.map(olBook);
+}
+
+// The book with this ISBN, or null. The page count and cover come from that very edition when it has them.
+async function lookupISBN(isbn, signal) {
+  const [docs, ed] = await Promise.all([
+      olRows({ isbn }, signal),
+      getOnce(`${SRC.ol}/isbn/${isbn}.json`, signal).catch(() => null),
+    ]),
+    m = docs[0] ? olBook(docs[0]) : null;
+  if (!m && typeof ed?.title !== "string") return null;
+  const b = m || { title: str(ed.title, 120), author: "", pages: null, genre: "", cover: "" };
+  b.pages = olPages(ed?.number_of_pages) || b.pages;
+  b.cover = olCover(ed?.covers?.[0]) || b.cover;
+  return b;
 }
 
 // The best three matches for a title. An exact title wins, then results with a page count and a cover.
@@ -153,8 +171,8 @@ const coverSrc = (c) =>
       ? `https://covers.openlibrary.org/b/id/${c.slice(3)}-L.jpg`
       : myPhotos[c.slice(3)] || "";
 
-// A cover for a book already in the log. Title and author must both match, so a wrong cover never appears.
-async function findCover(b) {
+// The library's record, with a cover, for a book already in the log. Title and author must both match, so a wrong cover never appears.
+async function findMatch(b) {
   const want = mainTitle(b.title),
     last = plain(String(b.author || "").split(/,| and | & /)[0])
       .split(" ")
@@ -165,7 +183,7 @@ async function findCover(b) {
       (mainTitle(m.title) === want || plain(m.title).includes(want)) &&
       (!last || plain(m.author).includes(last)),
   );
-  return m ? m.cover : "";
+  return m || null;
 }
 
 // ---------- words: Wiktionary ----------

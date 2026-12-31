@@ -188,19 +188,28 @@ async function findMissing() {
       (b.coverTried && daysBetween(b.coverTried, todayK()) < 14)
     )
       continue;
-    let c = "";
+    let m = null;
     try {
-      c = await findCover(b);
+      m = await findMatch(b);
     } catch (e) {
       if (e.code !== "down") break;
       continue;
     }
     const now = books[id];
     if (!now || lab || now.cover || now.title !== b.title) continue;
-    if (c) now.cover = c;
+    if (m) now.cover = m.cover;
     else now.coverTried = todayK();
+    // an imported book may lack these
+    if (now.guess && m) {
+      if (!now.genre && m.genre) now.genre = m.genre;
+      if (!now.pages && m.pages) {
+        now.pages = m.pages;
+        if (now.status === "done") now.current = totalOf(now) || 0;
+      }
+    }
+    delete now.guess;
     persist(id);
-    if (c && !openId && !goalEdit && !dayEdit) render();
+    if (m && !openId && !goalEdit && !dayEdit) render();
     await new Promise((r) => setTimeout(r, 1100));
   }
 } // one at a time, gently
