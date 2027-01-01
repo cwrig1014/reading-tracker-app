@@ -75,7 +75,7 @@ Object.assign(WEAPONS, {
         );
       }
       const [x, y] = onWay(h, f, s, 22, 9, -11);
-      drawArt(K, Math.floor(t / 90) % 2 ? g.art : g.art2, x, y, 2);
+      drawArt(K, Math.floor(t / 90) % 2 ? g.art : g.art2, x, y);
     },
     snd(K, t, at) {
       K.noise({ t: t + at * 0.2, d: at * 0.8, v: 0.36, f: 500, to: 2200 });
@@ -361,7 +361,7 @@ SETS.push(
               2.6 * fxHash(i + 2) + 0.6,
               FIRE[(i + 1) % 4],
             );
-          drawArt(K, Math.floor(t / 150) % 2 ? g.art : g.art2, f.x, y, 5, true);
+          drawArt(K, Math.floor(t / 150) % 2 ? g.art : g.art2, f.x, y, 3, true);
         }
         return;
       }
@@ -374,7 +374,7 @@ SETS.push(
             3.5 * fxHash(i + 5) + 1,
             FIRE[i % 4],
           );
-        drawArt(K, g.art2, f.x, y, 5, true);
+        drawArt(K, g.art2, f.x, y, 3, true);
       }
       for (let i = 0; i < 24; i++) K.r(fxHash(i) * W, H - ((t / 18 + i * 17) % H), 1, 2, FIRE[i % 3]);
     },

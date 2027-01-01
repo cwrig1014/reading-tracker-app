@@ -249,7 +249,6 @@ const WEAPONS = {
 
 // ---------- companions ----------
 // How each one joins in. leap: bounds over and back. fly: swoops. spit: stays put and breathes fire.
-// Some are drawn looking left, and are turned around to face the fight: see FACES_LEFT in gear.js.
 // The newer ones say so themselves, as move in classgear.js.
 const PET_MOVE = {
   slimelet: "leap",
@@ -264,27 +263,29 @@ const PET_MOVE = {
 // The companion at moment q: 0 is at home, 0.5 is the bite, 1 is back again. home is its center beside the hero.
 function drawPet(K, id, q, home, f, t) {
   const g = GEAR_BY[id],
-    left = FACES_LEFT.includes(id),
     move = PET_MOVE[id] || g.move,
     rare = g.tier > 2, // Gold and Mythic ones leave a trail
     col = PART_COLOR[PARTICLES[id]] || ["#ffffff", "#ffc34f"],
     hit = g.hit || FIRE,
-    rows = g.art2 && Math.floor(t / (q > 0 && q < 1 ? 110 : 550)) % 2 ? g.art2 : g.art;
-  if (!(q > 0 && q < 1)) return drawArt(K, rows, home.x, home.y, 1, left);
+    // the same steps as on the page, faster while it attacks
+    rows = g.frames[Math.floor(t / (q > 0 && q < 1 ? 75 : g.ms / 8)) % 8],
+    half = rows[0].length / 2,
+    mouth = { x: home.x + half - 1, y: home.y - rows.length * 0.22 };
+  if (!(q > 0 && q < 1)) return drawArt(K, rows, home.x, home.y);
   if (move === "spit") {
     const s = fxCl(q, 0.1, 0.55);
     for (let k = 5; k >= 0; k--) {
       const z = s - k * 0.06;
       if (z > 0 && s < 1)
         K.ball(
-          fxMix(home.x + 5, f.x, z),
-          fxMix(home.y - 2, f.y, z) - Math.sin(z * 3.14) * 9,
+          fxMix(mouth.x, f.x, z),
+          fxMix(mouth.y, f.y, z) - Math.sin(z * 3.14) * 9,
           2.6 + (g.tier - 1) * 0.5 - k * 0.35,
           hit[Math.min(3, k >> 1)],
         );
     }
     if (q > 0.5 && q < 0.8) bite(K, f, (q - 0.5) / 0.3, g.tier, [hit[0], hit[1]]);
-    return drawArt(K, rows, home.x + (q < 0.25 ? 1 : 0), home.y, 1, left);
+    return drawArt(K, rows, home.x + (q < 0.25 ? 1 : 0), home.y);
   }
   const back = q > 0.5,
     s = back ? 1 - (q - 0.5) * 2 : q * 2,
@@ -293,14 +294,14 @@ function drawPet(K, id, q, home, f, t) {
     for (let i = 1; i < 6 + g.tier * 2; i++) {
       const z = fxCl(s - i * 0.035 * (back ? -1 : 1), 0, 1);
       K.r(
-        fxMix(home.x, f.x - 7, z) + fxHash(i) * 4 - 2,
+        fxMix(home.x, f.x - 3 - half, z) + fxHash(i) * 4 - 2,
         fxMix(home.y, f.y, z) - Math.sin(z * 3.14) * (move === "leap" ? 15 : 9) + fxHash(i + 9) * 7 - 3,
         i < 5 ? 2 : 1,
         i < 5 ? 2 : 1,
         col[i % col.length],
       );
     }
-  drawArt(K, rows, fxMix(home.x, f.x - 7, s), fxMix(home.y, f.y, s) - lift, 1, back !== left);
+  drawArt(K, rows, fxMix(home.x, f.x - 3 - half, s), fxMix(home.y, f.y, s) - lift, 1, back);
   if (q > 0.46 && q < 0.72) bite(K, f, (q - 0.46) / 0.26, g.tier, col);
 }
 // Where it lands. Rarer companions hit with more.
@@ -411,7 +412,7 @@ const SETS = [
         K.ball(h.x + 8, h.y - 6, 16 + Math.sin(t / 90), "rgba(255,195,79,.16)");
         return;
       }
-      const g = GEAR_BY.bat;
+      const g = GEAR_BY.bat.small;
       for (let i = 0; i < 22; i++) {
         const s = fxCl(p, 0.1 + fxHash(i) * 0.45, 0.5 + fxHash(i) * 0.5);
         if (s <= 0 || s >= 1) continue;
@@ -420,7 +421,7 @@ const SETS = [
           r = (1 - s) * 40 + 9;
         drawArt(
           K,
-          Math.floor(t / 80 + i) % 2 && g.art2 ? g.art2 : g.art,
+          g[Math.floor(t / 80 + i) % 2],
           fxMix(-12, f.x + Math.cos(a) * r * 0.7, Math.min(1, s * 1.7)),
           fxMix(4 + fxHash(i + 3) * 30, f.y + Math.sin(a) * r * 0.5, Math.min(1, s * 1.7)),
         );
@@ -558,7 +559,7 @@ const SETS = [
         for (let i = 0; i < 9; i++) {
           const z = (p * 1.5 + fxHash(i)) % 1;
           K.c.globalAlpha = 0.75 * (1 - z);
-          drawArt(K, GEAR_BY.wisp.art, fxHash(i + 4) * W, H + 4 - z * 52, 1, i % 2 === 0);
+          drawArt(K, GEAR_BY.wisp.small[0], fxHash(i + 4) * W, H + 4 - z * 52, 1, i % 2 === 0);
           K.c.globalAlpha = 1;
         }
         return;
@@ -598,7 +599,7 @@ const SETS = [
       // a giant mimic drops in and snaps shut on the monster
       const s = fxIn(fxCl(p, 0.74, 1)),
         m = GEAR_BY.mimic;
-      if (p > 0.72) drawArt(K, s > 0.75 ? m.art : m.art2 || m.art, f.x, fxMix(-20, f.y - 2, s), 4);
+      if (p > 0.72) drawArt(K, s > 0.75 ? m.art : m.art2, f.x, fxMix(-20, f.y - 2, s), 3);
     },
   },
   {
@@ -617,11 +618,11 @@ const SETS = [
       if (back) {
         dark(K, W, H, 0.42 * q);
         // a grown dragon comes down behind the hero
-        drawArt(K, Math.floor(t / 170) % 2 && g.art2 ? g.art2 : g.art, x, y, 4, true);
+        drawArt(K, Math.floor(t / 170) % 2 ? g.art2 : g.art, x, y + 2, 2);
         return;
       }
       const s = fxCl(p, 0.42, 0.62);
-      if (s > 0) fireStream(K, x + 15, y - 1, f.x + 8, f.y + 2, s, t, 120, 20);
+      if (s > 0) fireStream(K, x + 18, y - 9, f.x + 8, f.y + 2, s, t, 120, 20);
       const b = fxCl(p, 0.6, 1);
       for (let i = 0; i < 26 && b > 0; i++)
         K.ball(

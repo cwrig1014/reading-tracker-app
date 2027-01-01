@@ -44,6 +44,8 @@ const GP = {
   n: "#1d2236",
   N: "#2e3650",
   u: "#485377",
+  U: "#6f7fb5",
+  f: "#f3a0a4",
 };
 
 // How each piece is earned: ["ach", id] an achievement, ["lvl", n] a level, ["boss", n] bosses beaten, or ["cls", n] a level
@@ -443,226 +445,60 @@ const GEAR = [
     slot: "pet",
     name: "Slimelet",
     how: ["lvl", 5],
-    art: [
-      ".........",
-      "...MMm...",
-      "..MwMmm..",
-      ".MMMMmmL.",
-      ".MkMMkmL.",
-      ".MMMMmmL.",
-      "MMmmmmLLL",
-      ".LLLLLLL.",
-    ],
-    art2: [
-      "...MMm...",
-      "..MMMmm..",
-      "..MwMmmL.",
-      ".MMMMmmL.",
-      ".MkMMkmL.",
-      ".MMMMmmL.",
-      ".MmmmmLL.",
-      "..LLLLL..",
-    ],
   },
   {
     id: "cat",
     slot: "pet",
     name: "Library Cat",
     how: ["ach", "w10"],
-    art: [
-      "u..u.....",
-      "uuuu.....",
-      "uyuy...u.",
-      "uuuu....u",
-      ".NuuN...u",
-      ".uuuuN.uN",
-      ".uuuuuuN.",
-      ".uNuuuN..",
-      ".uNuuNN..",
-    ],
-    art2: [
-      "u..u.....",
-      "uuuu.....",
-      "uyuy.....",
-      "uuuu...uu",
-      ".NuuN.u..",
-      ".uuuuNu..",
-      ".uuuuuuN.",
-      ".uNuuuN..",
-      ".uNuuNN..",
-    ],
   },
   {
     id: "bat",
     slot: "pet",
     name: "Tame Bat",
     how: ["ach", "tri"],
-    art: [
-      "v.......v",
-      "vv.....vv",
-      "vPv.v.vPv",
-      "vPPvvvPPv",
-      ".PPyvyPP.",
-      "..PvvvP..",
-      "...voP...",
-      ".........",
-      ".........",
-    ],
-    art2: [
-      ".........",
-      ".........",
-      "...v.v...",
-      "..vvvvv..",
-      "vvPyvyPvv",
-      "vPPvvvPPv",
-      "vP.voP.Pv",
-      "v.......v",
-      ".........",
-    ],
   },
   {
     id: "raven",
     slot: "pet",
     name: "Scribe Raven",
     how: ["ach", "m25"],
-    art: [
-      "...uuu...",
-      "..uyuuN..",
-      "GGuuuuN..",
-      ".GuuuuuN.",
-      "..uuNNuN.",
-      "..uuuNNNN",
-      "...uuuNNN",
-      "....G.G..",
-      "...GG.GG.",
-    ],
-    art2: [
-      ".........",
-      "..uuuu...",
-      ".uyuuuN..",
-      ".uuuuuuN.",
-      "GGuuNNuN.",
-      ".GuuuNNNN",
-      "...uuuNNN",
-      "....G.G..",
-      "...GG.GG.",
-    ],
   },
   {
     id: "mimic",
     slot: "pet",
     name: "Book Mimic",
     how: ["ach", "five"],
-    art: [
-      ".........",
-      ".aaaaaaaR",
-      "aaGaaaGaR",
-      "aayaaayaR",
-      "ooooooooR",
-      "wBwBwBwBR",
-      "BoBoBoBoR",
-      "RRRRRRRRR",
-      ".d....d..",
-    ],
-    art2: [
-      ".aaaaaaa.",
-      "aaGaaaGaR",
-      "aayaaayaR",
-      "wowowowoR",
-      "kkkAAkkk.",
-      "kkAAAAkk.",
-      "owowowowR",
-      "RRRRRRRRR",
-      "d......d.",
-    ],
   },
   {
     id: "wisp",
     slot: "pet",
     name: "Quiet Ghost",
     how: ["ach", "wind"],
-    art: [
-      "...www...",
-      "..wwwwT..",
-      ".wwwwwwT.",
-      ".wkwwkwT.",
-      ".wkwwkwT.",
-      ".wwwwwwT.",
-      "wwwkwwTT.",
-      ".wwwwwTT.",
-      "..w.wT.t.",
-    ],
-    art2: [
-      "...www...",
-      "..wwwwT..",
-      ".wwwwwwT.",
-      ".wkwwkwT.",
-      ".wkwwkwT.",
-      ".wwwwwwTT",
-      ".wwkwwTT.",
-      ".wwwwwTT.",
-      ".w.ww.T..",
-    ],
   },
   {
     id: "drake",
     slot: "pet",
     name: "Young Drake",
     how: ["ach", "p10k"],
-    art: [
-      "..o...R..",
-      ".AA..RR..",
-      "AyAo.RRr.",
-      "AAAA.RRRr",
-      "..oAaRRr.",
-      "..oAAaa..",
-      "..oAAAaaA",
-      "..oAAaa.A",
-      "..A..a...",
-    ],
-    art2: [
-      "..o......",
-      ".AA......",
-      "AyAo.....",
-      "AAAA.....",
-      "..oAaaa..",
-      "..oAARRR.",
-      "..oARRRRr",
-      "..oAARr.A",
-      "..A..a..A",
-    ],
   },
   {
     id: "owl",
     slot: "pet",
     name: "Night Owl",
     how: ["ach", "t100"],
-    art: [
-      ".E.....e.",
-      ".EEEEeee.",
-      ".oooEooo.",
-      ".oyokoyo.",
-      ".oooyooo.",
-      ".EoBoBee.",
-      ".EeoBoeD.",
-      ".EeeoeeD.",
-      "...G.G...",
-    ],
-    art2: [
-      ".E.....e.",
-      ".EEEEeee.",
-      ".oooEooo.",
-      ".oBokoBo.",
-      ".oooyooo.",
-      "EEoBoBeeD",
-      "E.eoBoe.D",
-      "..eeoee..",
-      "...G.G...",
-    ],
   },
 ];
 GEAR.push(...CLASS_GEAR, ...MORE_PETS);
 const GEAR_BY = Object.fromEntries(GEAR.map((g) => [g.id, g]));
+
+// The companions' pictures come from pets.js. frames are the eight steps of its animation, and art and art2 two still ones.
+for (const id in PET_ART) {
+  const a = PET_ART[id],
+    all = [a.rows, ...a.frames.map((d) => a.rows.map((r, y) => d[y] || r))];
+  Object.assign(GEAR_BY[id], { ms: a.ms, up: a.up, small: a.small });
+  Object.assign(GEAR_BY[id], { art: all[0], art2: all[a.strike], frames: a.seq.map((n) => all[n]) });
+}
 const SLOTS = { hat: "Hats", armor: "Armor", robe: "Robes", held: "Weapons", pet: "Companions" };
 const SLOT_ONE = { hat: "Hat", armor: "Armor", robe: "Robe", held: "Weapon", pet: "Companion" };
 
@@ -726,16 +562,21 @@ const PART_AT = {
   armor: [3, 6, 18, 10],
   robe: [4, 10, 16, 13],
   held: [19, -1, 6, 11],
-  pet: [-9, 15, 8, 8],
 };
 
+// The companion's depends on its size.
+function partAt(slot, g) {
+  if (slot !== "pet") return PART_AT[slot];
+  const h = g.art.length;
+  return [-petWide(g.id), 24 - g.up - h, petWide(g.id), h];
+}
 function auraHTML(kit, px) {
   let h = "";
-  for (const slot in PART_AT) {
+  for (const slot in SLOTS) {
     const g = GEAR_BY[kit[slot]],
       kind = PARTICLES[g?.id];
     if (!kind) continue;
-    const [x, y, w, t] = PART_AT[slot],
+    const [x, y, w, t] = partAt(slot, g),
       n = g.tier === 4 ? 9 : 5,
       col = PART_COLOR[kind];
     for (let i = 0; i < n; i++) {
@@ -924,16 +765,41 @@ async function dressHero(src, cls, fit, kit) {
   return cv.toDataURL();
 }
 
-// Companions drawn looking left. They are turned around, so they face the same way as the hero.
-const FACES_LEFT = ["cat", "raven", "drake"];
-
-// A companion: two drawings taking turns.
-const petHTML = (id, px) => {
-  const g = GEAR_BY[id];
-  return g
-    ? `<span class="pet ${FACES_LEFT.includes(id) ? "turn" : ""}" aria-hidden="true">${pix(g.art, GP, px)}${pix(g.art2, GP, px)}</span>`
-    : "";
+// A companion's eight steps side by side in one picture, made the first time it's needed.
+const petStrips = {};
+function petStrip(id) {
+  if (petStrips[id]) return petStrips[id];
+  const { frames } = GEAR_BY[id],
+    w = frames[0][0].length,
+    cv = document.createElement("canvas"),
+    c = cv.getContext("2d");
+  cv.width = w * 8;
+  cv.height = frames[0].length;
+  frames.forEach((rows, n) =>
+    rows.forEach((r, y) =>
+      [...r].forEach((p, x) => {
+        if (!GP[p]) return;
+        c.fillStyle = GP[p];
+        c.fillRect(n * w + x, y, 1, 1);
+      }),
+    ),
+  );
+  return (petStrips[id] = cv.toDataURL());
+}
+// A companion, moving. It can be any size, so pictures and effects ask for its width, its height and how high it floats.
+const petPic = (id, px) => {
+  const { frames, ms } = GEAR_BY[id],
+    w = frames[0][0].length * px,
+    h = frames[0].length * px;
+  return `<span class="petpic pix" style="width:${w}px;height:${h}px" aria-hidden="true"><img src="${petStrip(id)}" width="${w * 8}" height="${h}" alt="" style="animation-duration:${ms}ms"></span>`;
 };
+// The same beside a hero, with its edge a little behind them.
+const PET_LAP = 3; // how many pixels of it are behind the hero
+const petWide = (id) => (GEAR_BY[id] ? GEAR_BY[id].art[0].length - PET_LAP : 0);
+const petHTML = (id, px) =>
+  GEAR_BY[id]
+    ? `<span class="pet" style="bottom:${GEAR_BY[id].up * px}px;margin-right:${-PET_LAP * px}px">${petPic(id, px)}</span>`
+    : "";
 
 // ---------- what you own ----------
 // Every piece with whether you own it and how far along you are.
@@ -1037,6 +903,9 @@ function gearArt(
   if (g.slot === "robe")
     return pix(ROBE_ART, { 1: g.dye[0], 2: g.dye[1], 3: g.dye[2], k: GP.k, g: GP.y }, px);
   if (g.slot === "held") return pix(gearRows({ ...g, long: 19 }), pal, px);
+  // companions come in many sizes, so here px only says how much room there is
+  if (g.slot === "pet")
+    return petPic(g.id, Math.max(1, Math.floor((px * 10) / Math.max(g.art[0].length, g.art.length))));
   return pix(g.art, pal, px);
 }
 
@@ -1060,10 +929,9 @@ function classRow(cls, fresh) {
 // How big to draw a hero so that it fits in space with its companion, which stands on its left: the size, and how far to the
 // right the hero moves so that the two are in the middle together (--lean in social.css).
 function heroFit(kit, space, most) {
-  const g = GEAR_BY[kit?.pet],
-    wide = g ? Math.max(...g.art.map((row) => row.length)) : 0,
-    px = Math.max(2, Math.min(most, Math.floor((space + (g ? 4 : 0)) / (24 + wide))));
-  return [px, `style="--lean:${g ? Math.round((wide * px - 4) / 2) : 0}px"`];
+  const wide = petWide(kit?.pet),
+    px = Math.max(2, Math.min(most, Math.floor(space / (24 + wide))));
+  return [px, `style="--lean:${Math.round((wide * px) / 2)}px"`];
 }
 
 // The hero with a slot on each side for what's worn.
@@ -1150,7 +1018,7 @@ function gearFlair(ids) {
   b.innerHTML = ids
     .map((id) => {
       const { slot, tier } = GEAR_BY[id],
-        [x, y, w, h] = PART_AT[slot],
+        [x, y, w, h] = partAt(slot, GEAR_BY[id]),
         n = 6 + tier * 2;
       return Array.from({ length: n }, (_, i) => {
         const a = (i / n) * Math.PI * 2,

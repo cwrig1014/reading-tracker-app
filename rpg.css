@@ -361,7 +361,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero,
-  .spr img,
+  .fr img,
   .fire .pix,
   .mon .pix,
   .dmg,
@@ -406,18 +406,18 @@
   position: absolute;
   overflow: hidden;
 }
-.spr img {
+.fr img {
   display: block;
   max-width: none;
   height: 100%;
   image-rendering: pixelated;
   animation: spr 1.25s steps(8) infinite;
 }
-.spr.n16 img {
+.spr.n16 .fr img {
   animation-duration: 3s;
   animation-timing-function: steps(16);
 }
-.spr.once img {
+.spr.once .fr img {
   animation: spr 0.85s steps(8) 1 both;
 }
 @keyframes spr {

@@ -1,6 +1,6 @@
 // Keeps the app working without a connection. Change the version (V) whenever any file changes, or phones keep the old copy.
 // A phone picks up a new version when the app is opened online, and host.js then shows it.
-const V = "f544b86a6f",
+const V = "3337495574",
   FILES = [
     "./",
     "fonts/figtree-400.woff2",
@@ -43,6 +43,7 @@ const V = "f544b86a6f",
     "moves.js",
     "mythicmoves.js",
     "nav.css",
+    "pets.js",
     "quotes.js",
     "rpg.css",
     "rpg.js",

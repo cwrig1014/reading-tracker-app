@@ -1525,10 +1525,11 @@ const dimmed = (c) => dim(c, [44, 51, 88], [150, 161, 202]),
 
 // A piece of gear cut to the 14 by 14 of a medal's picture, in the middle.
 function prizeRows(g) {
-  const w = g.art[0].length,
-    top = Math.max(0, Math.floor((14 - g.art.length) / 2));
+  const art = g.small?.[0] || g.art,
+    w = art[0].length,
+    top = Math.max(0, Math.floor((14 - art.length) / 2));
   return Array.from({ length: 14 }, (_, y) =>
-    Array.from({ length: 14 }, (_, x) => g.art[y - top]?.[x + Math.round((w - 14) / 2)] || ".").join(""),
+    Array.from({ length: 14 }, (_, x) => art[y - top]?.[x + Math.round((w - 14) / 2)] || ".").join(""),
   );
 }
 

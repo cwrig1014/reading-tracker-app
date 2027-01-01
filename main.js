@@ -45,7 +45,6 @@ let col = null,
   tab = "home",
   openId = null,
   confirmDel = null,
-  sortBy = "recent",
   statYear = new Date().getFullYear(),
   addScore = null,
   finishScore = {},
@@ -923,58 +922,6 @@ function renderWant() {
   paint(el, h);
 }
 
-// ---------- Finished ----------
-function renderFinished() {
-  const el = document.getElementById("v-finished");
-  const dnfMode = sortBy === "dnf";
-  let items = dnfMode ? list("dnf") : list("done");
-  if (sortBy === "score")
-    items.sort(
-      (a, b) =>
-        (b[1].score || 0) - (a[1].score || 0) || (b[1].finished || "").localeCompare(a[1].finished || ""),
-    );
-  else if (dnfMode) items.sort((a, b) => (b[1].stopped || "").localeCompare(a[1].stopped || ""));
-  else items.sort((a, b) => (b[1].finished || "").localeCompare(a[1].finished || ""));
-  let h =
-    libSwitch() +
-    `<div class="addbar"><button class="btn primary" data-act="openAdd" data-status="done">+ Add a book I've read</button></div>
-  ${coverBar()}
-  <div class="sortbar"><span class="eyebrow">${items.length} ${dnfMode ? "not finished" : "book" + (items.length === 1 ? "" : "s") + " finished"}</span>
-    <div class="seg"><button data-sort="recent" aria-pressed="${sortBy === "recent"}">Recent</button><button data-sort="score" aria-pressed="${sortBy === "score"}">Top rated</button><button data-sort="dnf" aria-pressed="${dnfMode}">Didn't finish</button></div></div>`;
-  if (!items.length) {
-    h += dnfMode
-      ? `<div class="empty"><h2>No abandoned books</h2><p>If you stop reading a book, open Edit on it and tap “Didn't finish.” It lands here without counting against your stats.</p></div>`
-      : `<div class="empty"><h2>Your finished shelf is empty</h2><p>Books land here with your score when you tap “I finished it.” To add books you read before you started tracking, tap “Add a book I've read” above.</p></div>`;
-    paint(el, h);
-    return;
-  }
-  for (const [genre, inGenre] of [...byGenre(items)].sort((a, b) => genreRank(a[0]) - genreRank(b[0]))) {
-    // a section holding the open book always shows, so a book you just finished is never hidden
-    const shut =
-      closedGenres.has("done:" + genre) && !inGenre.some(([id]) => openId && openId.startsWith(id + ":"));
-    h += `<button class="ghead" type="button" data-act="genreToggle" data-genre="done:${esc(genre)}" aria-expanded="${!shut}"><span class="gn">${esc(genre)}</span><span class="gc">${inGenre.length} book${inGenre.length === 1 ? "" : "s"}</span><span class="chev" aria-hidden="true">›</span></button>`;
-    if (shut) continue;
-    h += `<div class="ledger">`;
-    for (const [id, b] of inGenre) {
-      const t = totalOf(b),
-        pct = t ? Math.round(((b.current || 0) / t) * 100) : null;
-      const sub = dnfMode
-        ? [b.author && esc(b.author), pct != null && `stopped at ${pct}%`, fmtDate(b.stopped)]
-        : [b.author && esc(b.author), b.pages && b.pages + " pp", fmtDate(b.finished)];
-      const isOpen = openId === id + ":edit" || openId === id + ":view";
-      h += `<div><button class="entry" data-act="toggleEntry" data-id="${id}" aria-expanded="${isOpen}">
-      ${coverHTML(b, "s", id)}
-      <span class="meta"><span class="t">${esc(b.title)}${fmtChip(b)}</span><br><span class="s">${sub.filter(Boolean).join(" · ")}</span></span>
-      ${dnfMode ? `<span class="badge dnf">DNF</span>` : `<span class="badge ${b.score ? "" : "none"}">${b.score || "–"}</span>`}
-    </button>
-    ${openId === id + ":view" ? detailPanel(id, b) : ""}
-    ${openId === id + ":edit" ? `<div class="editbox">${editPanel(id, b)}</div>` : ""}</div>`;
-    }
-    h += `</div>`;
-  }
-  paint(el, h);
-}
-
 // ---------- Stats ----------
 // How the yearly goal is going. frac is how much of the year has passed, and diff is books ahead of (or behind) that pace.
 function goalInfo(y) {
@@ -1514,7 +1461,6 @@ document.getElementById("addForm").addEventListener("submit", (e) => {
   document.getElementById("addCard").hidden = true;
   tab = status === "done" ? "finished" : status === "want" ? "want" : "home";
   if (status === "done") {
-    if (sortBy === "dnf") sortBy = "recent";
     if (lib.show === "dnf") lib.show = "all";
   }
   if (status === "done") openId = id + ":view";
@@ -1564,12 +1510,6 @@ document.addEventListener("click", (e) => {
     try {
       localStorage.setItem("reading-tab", tab);
     } catch (_) {}
-    return;
-  }
-  if (t.dataset.sort) {
-    sortBy = t.dataset.sort;
-    openId = null;
-    render();
     return;
   }
   if (t.dataset.year) {
@@ -1692,7 +1632,6 @@ document.addEventListener("click", (e) => {
     delete finishScore[id];
     openId = id + ":view";
     tab = "finished";
-    sortBy = sortBy === "dnf" ? "recent" : sortBy;
     if (lib.show === "dnf") lib.show = "all";
     render();
     persist(id);
@@ -1705,8 +1644,7 @@ document.addEventListener("click", (e) => {
     b.touched = Date.now();
     openId = id + ":view";
     tab = "finished";
-    if (lib.view === "list") sortBy = "dnf";
-    else lib.show = "dnf";
+    lib.show = "dnf";
     render();
     persist(id);
     document.querySelector(".libopen")?.scrollIntoView({ block: "center" });

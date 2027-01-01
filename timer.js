@@ -142,7 +142,7 @@ function timerTick() {
     t = `${h ? h + ":" + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)}:${two(s % 60)}`;
   document.querySelectorAll(".tmclock").forEach((c) => (c.textContent = t));
 }
-setInterval(() => tm?.at && !document.hidden && timerTick(), 1000);
+setInterval(() => tm?.at && !document.hidden && timerTick(), 250); // often enough that no second shows late
 document.addEventListener("visibilitychange", () => !document.hidden && timerTick());
 
 // data-tm says what to do.

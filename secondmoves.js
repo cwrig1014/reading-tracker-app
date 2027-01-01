@@ -802,7 +802,7 @@ classMove(
       for (let i = 0; i < 26; i++)
         K.r(x - 8 - fxHash(i) * 26, y + 4 + fxHash(i + 3) * 20, 2, 2, i % 3 ? "#9fe3ee" : "#ffffff");
       const a = Math.cos(s * 3.14) * -0.9;
-      drawArt(K, Math.floor(t / 120) % 2 ? g.art : g.art2, x, y, 4, false, a);
+      drawArt(K, Math.floor(t / 120) % 2 ? g.art : g.art2, x, y, 3, false, a);
     }
     sea(K, n, t);
     if (s > 0 && s < 0.35) spray(K, h.x - 14, H - n - 3, s * 2.8, 20, ["#ffffff", "#9fe3ee"], 14, 2);

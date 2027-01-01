@@ -49,7 +49,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `import.js` | Bringing books from a Goodreads export |
 | `scan.js` | The barcode scanner. `barcode.js` is the reader it loads, built from ZXing with `src/barcode-entry.js` |
 | `words.js` | The Words page in Journal, and practice cards |
-| `library.js` | The bookcase |
+| `library.js` | The Library: shelf, covers and list, with search, filters and sorting |
 | `shell.js` | The banner and tab icons, and test mode |
 | `ease.js` | Undo messages, pinned books, and the next book in a series |
 | `backup.js` | Backup and restore |
@@ -63,6 +63,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `closeup.js` | The close-up view of a look, a piece of gear, a monster or an achievement |
 | `gearmenu.js` | The pop-up with every piece of one kind, opened from a slot beside the hero |
 | `classgear.js` | Each class's seven sets of gear, the colors they can have, and the newer companions |
+| `pets.js` | The companions’ pictures and animation, made by a drawing script |
 | `gear.js` | The gear on the Hero tab: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
 | `fx.js` | Battle and level-up scenes |
 | `sound.js` | Sound effects and music, made on the spot by a tiny synthesizer |

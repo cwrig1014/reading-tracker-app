@@ -33,9 +33,6 @@
 .plate {
   position: absolute;
   bottom: 1px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 80%;
   padding: 0 8px;
   font: 400 12px/15px var(--px);
   letter-spacing: -0.04em;
@@ -45,6 +42,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.plate.mid {
+  left: 50%;
+  transform: translateX(-50%);
 }
 .spine {
   position: relative;
@@ -66,13 +67,12 @@
 }
 .ribbon {
   position: absolute;
-  top: -3px;
-  right: 9px;
-  width: 9px;
-  height: 27px;
+  top: 0;
+  right: 1px;
+  width: 5px;
   background: #d2452f;
-  box-shadow: inset -3px 0 0 #9b2c22;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  box-shadow: inset -2px 0 0 #9b2c22;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%);
 }
 .spine {
   background:
@@ -104,11 +104,49 @@
   color: #f8f1e2;
   text-align: center;
 }
-.spine .ribbon {
-  top: 0;
-  right: 5px;
-  height: 18px;
-  width: 6px;
+/* the patterns of bands: a second pair, one thick one, or none in the middle */
+.spine::before {
+  content: "";
+  position: absolute;
+  inset: 12px 0;
+  pointer-events: none;
+}
+.spine.b1::before {
+  border-block: 1px solid #e0a93a;
+}
+.spine.b2::before {
+  inset: 9px 0;
+  border: solid rgba(0, 0, 0, 0.22);
+  border-width: 5px 0;
+}
+.spine.b3::before {
+  inset: 6px 6px 6px 8px;
+  border: 1px solid rgba(240, 200, 110, 0.55);
+}
+.spine > em {
+  position: absolute;
+  bottom: 11px;
+  left: 3px;
+  right: 0;
+  font: 400 15px/1 var(--px);
+  color: #ffd98a;
+  text-align: center;
+}
+.spine.foot > span {
+  max-height: calc(100% - 38px);
+  margin-bottom: 15px;
+}
+.spine.quit {
+  filter: saturate(0.35) brightness(0.8);
+}
+.won {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 .odds {
   margin-left: auto;
@@ -130,31 +168,178 @@
     transition: none;
   }
 }
-.libpick label.f {
+
+/* ---- search, filters and order ---- */
+.lfind {
+  display: flex;
+  gap: 8px;
+}
+.lfind input {
+  flex: 1;
   min-width: 0;
 }
-.libpick select {
-  width: 100%;
-}
-@media (max-width: 380px) {
-  .libpick {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.spinekey {
+.lchips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: 13px;
-  color: var(--muted);
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.spinekey span {
+.lchips::-webkit-scrollbar {
+  display: none;
+}
+.lchips button {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  font: 600 14px/1 var(--body);
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
 }
-.spinekey i {
-  width: 12px;
-  height: 12px;
+.lchips button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.lchips small {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.lchips i {
+  width: 11px;
+  height: 11px;
   border-radius: 2px;
+}
+.lbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lbar label {
+  flex: 1;
+  min-width: 0;
+  max-width: 190px;
+}
+.lbar select {
+  width: 100%;
+  min-height: 44px;
+}
+.lbar .seg {
+  flex: none;
+  display: flex;
+}
+.lbar .seg button {
+  min-height: 44px;
+}
+.lsaid {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lgroup {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.lgroup h3 {
+  margin: 0;
+  font: 400 21px/1 var(--px);
+}
+.lgroup span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---- covers ---- */
+.lcovers {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 12px;
+}
+.lcover {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.lcover .cover {
+  display: grid;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+.lcover.on .cover {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.lcover.quit .cover {
+  filter: saturate(0.3) brightness(0.75);
+}
+.lcover > b {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 28px;
+  padding: 4px 5px;
+  font: 400 19px/1 var(--px);
+  text-align: center;
+  color: #2b1813;
+  background: #f0b63c;
+  border-radius: 3px;
+}
+.lcover > i {
+  position: absolute;
+  inset: auto 6px 6px;
+  height: 8px;
+  padding: 1px;
+  background: rgba(8, 10, 26, 0.85);
+  border-radius: 2px;
+}
+.lcover u {
+  display: block;
+  height: 100%;
+  background: #f0b63c;
+}
+.lopen {
+  grid-column: 1 / -1;
+}
+.lopen .libopen,
+.ledger .libopen {
+  border-radius: 6px;
+}
+.lopen .libopen {
+  border: 1px solid var(--line);
+}
+.ledger .libopen {
+  border: none;
+}
+.badge.now {
+  font-size: 13px;
+  border-color: var(--line);
+  color: var(--ink);
+}
+@media (max-width: 359px) {
+  .lcover .cover {
+    font-size: 13px;
+  }
+  .lbar select {
+    font-size: 15px;
+    padding-inline: 8px 4px;
+  }
+  .lbar .seg button {
+    padding-inline: 8px;
+  }
 }

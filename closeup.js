@@ -18,8 +18,9 @@ const cuFit = (w, h) =>
   );
 
 function cuPiece(id) {
-  const g = GEAR_BY[id],
-    rows = g.slot === "robe" ? ROBE_ART : g.slot === "held" ? gearRows({ ...g, long: 19 }) : g.art;
+  const g = GEAR_BY[id];
+  if (g.slot === "pet") return petPic(id, cuFit(g.art[0].length, g.art.length));
+  const rows = g.slot === "robe" ? ROBE_ART : g.slot === "held" ? gearRows({ ...g, long: 19 }) : g.art;
   return gearArt(g, cuFit(rows[0].length, rows.length));
 }
 

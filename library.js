@@ -1,5 +1,5 @@
-// The Library tab: a pixel bookcase of what you are reading and what you have finished, spines out, in any order you pick.
-// "List" is the older Finished screen (renderFinished in the main script). Loaded after shell.js.
+// The Library: what you are reading and what you have finished, as a pixel bookcase, a wall of covers or a list. All three share
+// one search, one filter and one order, and open a tapped book in place. Loaded after shell.js.
 // Things that stand on empty shelf space: [width, height, picture].
 const DECOR = {
   candle: [
@@ -33,11 +33,13 @@ const DECOR = {
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAYAAACJxx+AAAAAjklEQVR42nWOvQ3CMBBG31lMkDUipaJEqa9zn0EoMoALD5IZUqMUFClQpHQMQOUJkJyGGAPmVafvTwcv+rGLpfuwC+sSkrEuIQVNP3bR6SB7Y10CdVNhvUangxing+STeQjAAOQLAHVT/WgAWK/Rev1YE4DL6Rgp0E6zGP5wfTzfP7TTLN/m+X6TFCg1dzY8TDsTvzNI9wAAAABJRU5ErkJggg==",
   ],
 };
-// view: shelf or list. by: how the shelf is arranged. show: "all", "reading", "done" or "dnf" or "g:<genre>"
-let lib = { view: "shelf", by: "recent", show: "all" };
+// view: shelf, covers or list. by: the order. show: "all", "reading", "done" or "dnf" or "g:<genre>"
+const LIB_VIEWS = { shelf: "Shelf", covers: "Covers", list: "List" };
+let lib = { view: "shelf", by: "recent", show: "all" },
+  libFind = ""; // what's typed in the search box. It isn't remembered
 try {
   const v = JSON.parse(localStorage.getItem("reading-library") || "{}");
-  lib = { view: v.view === "list" ? "list" : "shelf", by: v.by || "recent", show: v.show || "all" };
+  lib = { view: LIB_VIEWS[v.view] ? v.view : "shelf", by: v.by || "recent", show: v.show || "all" };
 } catch (_) {}
 
 // Compares text for sorting, ignoring capitals and reading numbers as numbers.
@@ -87,39 +89,60 @@ try {
 const when = (b) =>
   b.status === "reading" ? "9999" + String(b.touched || 0).padStart(15, "0") : b.finished || b.stopped || "";
 
-// The choices in the Arrange by menu: [label, how to compare two books].
+// The orders to choose from: [label, how to compare two books, what group a book is in]. Groups get a brass plate on the shelf
+// and a heading in the other views.
+const yearOf = (d) => (d ? d.slice(0, 4) : "No date");
 const ARRANGE = {
-  recent: ["Most recent", (a, b) => cmp(when(b), when(a))],
+  recent: [
+    "Most recent",
+    (a, b) => cmp(when(b), when(a)),
+    (b) => (b.status === "reading" ? "Reading now" : yearOf(b.finished || b.stopped)),
+  ],
   title: ["Title", (a, b) => cmp(bare(a.title), bare(b.title))],
-  author: ["Author", (a, b) => cmp(lastName(a), lastName(b)) || bySeries(a, b)],
-  series: ["Series", (a, b) => (a.series ? 0 : 1) - (b.series ? 0 : 1) || bySeries(a, b)],
-  genre: ["Genre", (a, b) => genreRank(genreOf(a)) - genreRank(genreOf(b)) || bySeries(a, b)],
-  score: ["My score", (a, b) => (b.score || 0) - (a.score || 0) || cmp(when(b), when(a))],
+  author: [
+    "Author",
+    (a, b) => cmp(lastName(a), lastName(b)) || bySeries(a, b),
+    (b) => String(b.author || "No author").split(/,| and | & /)[0],
+  ],
+  series: [
+    "Series",
+    (a, b) => (a.series ? 0 : 1) - (b.series ? 0 : 1) || bySeries(a, b),
+    (b) => b.series || "Not in a series",
+  ],
+  genre: [
+    "Genre",
+    (a, b) => genreRank(genreOf(a)) - genreRank(genreOf(b)) || bySeries(a, b),
+    (b) => genreOf(b),
+  ],
+  score: [
+    "My score",
+    (a, b) => (b.score || 0) - (a.score || 0) || cmp(when(b), when(a)),
+    (b) => (b.score ? `Score ${b.score}` : "No score"),
+  ],
   long: ["Longest first", (a, b) => (b.pages || 0) - (a.pages || 0)],
   short: ["Shortest first", (a, b) => (a.pages || 1e9) - (b.pages || 1e9)],
 };
 
-// The line above the shelves, with the Bookcase and List buttons.
-function libSwitch() {
-  const n = list("done").length,
-    r = list("reading").length;
-  return `<div class="sortbar"><span class="eyebrow">${n} finished, ${r} reading</span><div class="seg" role="group" aria-label="Library view">${[
-    ["shelf", "Bookcase"],
-    ["list", "List"],
-  ]
-    .map(([v, l]) => `<button type="button" data-lib="${v}" aria-pressed="${lib.view === v}">${l}</button>`)
-    .join("")}</div></div>`;
+// Does a book match the search? Every word has to be somewhere in its title, author, series or genre.
+const searchText = (t) =>
+  String(t || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f’']/g, "")
+    .toLowerCase();
+function libHas(b, words) {
+  const t = searchText([b.title, b.author, b.series, genreOf(b)].join(" "));
+  return words.every((w) => t.includes(w));
 }
 
 // The title without its subtitle.
 const shortTitle = (b) => String(b.title).split(": ")[0];
-const spineW = (b) =>
-  Math.round(
-    Math.max(
-      shortTitle(b).length > 20 ? 46 : shortTitle(b).length > 11 ? 35 : 27,
-      Math.min(58, 19 + (b.pages || 300) / 27),
-    ),
-  ); // thicker for more pages, and wide enough for its title
+// What's printed at the foot of a spine: a star for a score of 9 or 10, or its number in the series.
+const spineFoot = (b) => (b.score >= 9 ? "★" : b.seriesNo && b.seriesNo < 100 ? b.seriesNo : "");
+// thicker for more pages, and wide enough for its title
+const spineW = (b) => {
+  const n = shortTitle(b).length + (spineFoot(b) ? 5 : 0);
+  return Math.round(Math.max(n > 20 ? 46 : n > 11 ? 35 : 27, Math.min(58, 19 + (b.pages || 300) / 27)));
+};
 const spineH = (b) => 98 + (hashStr((b.series || b.title) + "h") % 5) * 4; // books of one series are the same height
 
 // How far through a book you are, in percent.
@@ -128,15 +151,23 @@ const pctOf = (b) => {
   return t ? Math.min(100, Math.round(((b.current || 0) / t) * 100)) : 0;
 };
 
-// One book on the shelf, as a spine.
+// What's said about a book where its picture can't.
+const bookSay = (b) =>
+  `${b.title}, ${b.status === "reading" ? `reading, ${pctOf(b)}%` : b.status === "dnf" ? "didn't finish" : `finished${b.score ? `, scored ${b.score}` : ""}`}`;
+const isOpen = (id) => !!openId && openId.startsWith(id + ":");
+
+// One book on the shelf, as a spine. Books of one series share a pattern of bands and show their number. A ribbon hangs further
+// down the more you've read, and a score of 9 or 10 earns a gold star.
 function shelfBook(id, b) {
   const now = b.status === "reading",
-    on = !!openId && openId.startsWith(id + ":"),
-    say = `${esc(b.title)}, ${now ? `reading, ${pctOf(b)}%` : b.status === "dnf" ? "didn't finish" : `finished${b.score ? `, scored ${b.score}` : ""}`}`;
-  return `<button type="button" class="spine ${on ? "on" : ""}" style="--cloth:${cloth(b)};width:${spineW(b)}px;height:${spineH(b)}px" data-act="toggleEntry" data-id="${id}" aria-expanded="${on}" aria-label="${say}"><span>${esc(shortTitle(b))}</span>${now ? `<i class="ribbon" aria-hidden="true"></i>` : ""}</button>`;
+    on = isOpen(id),
+    h = spineH(b),
+    look = hashStr((b.series || b.title) + "b") % 4,
+    foot = spineFoot(b);
+  return `<button type="button" class="spine b${look} ${foot ? "foot" : ""} ${b.status === "dnf" ? "quit" : ""} ${on ? "on" : ""}" style="--cloth:${cloth(b)};width:${spineW(b)}px;height:${h}px" data-act="toggleEntry" data-id="${id}" aria-expanded="${on}" aria-label="${esc(bookSay(b))}"><span>${esc(shortTitle(b))}</span>${foot ? `<em aria-hidden="true">${foot}</em>` : ""}${now ? `<i class="ribbon" aria-hidden="true" style="height:${Math.round(16 + (pctOf(b) / 100) * (h - 30))}px"></i>` : ""}</button>`;
 }
 
-// what opens under the shelf when you tap a book
+// What opens when you tap a book
 function shelfOpen(id, b) {
   if (openId === id + ":edit")
     return `<div class="libopen"><div class="editbox">${editPanel(id, b)}</div></div>`;
@@ -146,85 +177,44 @@ function shelfOpen(id, b) {
     <button class="btn primary" type="button" data-tab="home">Log pages on Home</button></div></div>`;
 }
 
-// Draws the bookcase: fits books onto shelves by width, adds beaten monsters at the end, and opens the tapped book
-// just below its shelf.
-function renderLibrary() {
-  if (lib.view === "list") return renderFinished();
-  const el = document.getElementById("v-finished"),
-    room = Math.min(540, document.querySelector(".wrap").clientWidth) - 40,
-    decor = Object.values(DECOR);
-  const all = [...list("reading"), ...list("done")],
-    quit = list("dnf"),
-    genres = [...byGenre(all).keys()].sort((a, b) => genreRank(a) - genreRank(b)),
-    shows = [
-      ["all", "All books"],
-      ["reading", "Reading now"],
-      ["done", "Finished"],
-      ...(quit.length ? [["dnf", "Didn't finish"]] : []),
-      ...genres.map((g) => ["g:" + g, g]),
-    ];
-  const show = shows.some((x) => x[0] === lib.show) ? lib.show : "all",
-    by = ARRANGE[lib.by] ? lib.by : "recent";
-  // a book you have just opened always shows, whatever the filter
-  const items = [...all, ...quit]
-    .filter(
-      ([id, b]) =>
-        (b.status !== "dnf" && show === "all") ||
-        b.status === show ||
-        (b.status !== "dnf" && show === "g:" + genreOf(b)) ||
-        (openId && openId.startsWith(id + ":")),
-    )
-    .sort((a, b) => ARRANGE[by][1](a[1], b[1]) || cmp(a[1].title, b[1].title));
-  const pick = (id, label, opts, sel) =>
-    `<label class="f">${label}<select id="lib-${id}" data-libsel="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
-  let h =
-      libSwitch() +
-      `<div class="grid2 libpick">${pick(
-        "by",
-        "Arrange by",
-        Object.entries(ARRANGE).map(([k, v]) => [k, v[0]]),
-        by,
-      )}${pick("show", "Show", shows, show)}</div>` +
-      coverBar(),
-    dn = 0;
-  const key = [...byGenre(items).keys()].sort((a, b) => genreRank(a) - genreRank(b));
-  if (key.length > 1)
-    h += `<div class="spinekey">${key.map((g) => `<span><i style="background:${genreColor(g)}"></i>${esc(g)}</span>`).join("")}</div>`;
-  // beaten monsters and odds and ends stand in the space the last shelf has left
-  const extras = (free, foes) => {
-    let x = "",
-      n = 0;
-    for (const m of foes) {
-      const w = m[5][0] * 2 + 8;
-      if (n < 3 && free >= w) {
-        x += img(m[5], 2, "trophy");
-        free -= w;
-        n++;
-      }
-    }
-    while (n < 3 && free >= 52) {
-      const d = decor[dn++ % decor.length];
-      x += img(d, 3);
-      free -= d[0] * 3 + 14;
-      n++;
-    }
-    return x ? `<span class="odds" aria-hidden="true">${x}</span>` : "";
-  };
+// ---------- the three views ----------
+// Each takes the books in order as [id, book], name, which gives a book's group ("" for none), and the width there is.
+// The bookcase: as many books on a shelf as fit, with a plate under each group, and a last shelf for beaten monsters.
+function shelfView(items, name, room) {
   const lines = [];
-  let cur = [],
-    used = 0;
+  let used = room;
   for (const it of items) {
     const w = spineW(it[1]);
-    if (cur.length && used + w > room) {
-      lines.push([cur, used]);
-      cur = [];
+    if (used + w > room) {
+      lines.push([]);
       used = 0;
     }
     used += w;
-    cur.push(it);
+    lines.at(-1).push(it);
   }
-  if (cur.length) lines.push([cur, used]);
-  const foes = [
+  let h = "";
+  for (const line of lines) {
+    let plates = "",
+      x = 8; // the shelf's own padding
+    for (let i = 0; i < line.length;) {
+      const g = name(line[i][1]),
+        from = x;
+      while (i < line.length && name(line[i][1]) === g) x += spineW(line[i++][1]);
+      // the last group on a shelf can run on into the empty space, and a plate that wouldn't fit is left off
+      const wide = (i === line.length ? room + 8 : x) - from - 4;
+      if (g && g.length * 6.6 + 14 <= wide)
+        plates += `<span class="plate" style="left:${from + 2}px" aria-hidden="true">${esc(g)}</span>`;
+    }
+    h += `<div class="shelf">${line.map(([id, b]) => shelfBook(id, b)).join("")}${plates}</div>`;
+    const o = line.find(([id]) => isOpen(id));
+    if (o) h += shelfOpen(...o);
+  }
+  return `<div class="case">${h}${trophyShelf(items, room)}</div>`;
+}
+
+// The monsters those books ended in, bosses first, as far as there's room. Tapping them opens the bestiary.
+function trophyShelf(items, room) {
+  const won = [
     ...new Set(
       items
         .filter(([, b]) => b.status === "done")
@@ -232,16 +222,131 @@ function renderLibrary() {
         .filter(Boolean),
     ),
   ].sort((a, b) => b[3] - a[3] || b[2] - a[2]);
-  h += `<div class="case">`;
-  lines.forEach(([line, w], i) => {
-    h += `<div class="shelf">${line.map(([id, b]) => shelfBook(id, b)).join("")}${i === lines.length - 1 ? extras(room - w - 12, foes) : ""}</div>`;
-    const o = line.find(([id]) => openId && openId.startsWith(id + ":"));
-    if (o) h += shelfOpen(...o);
+  let x = "",
+    free = room;
+  for (const m of won) {
+    const w = m[5][0] * 2 + 10;
+    if (free < w) continue;
+    x += img(m[5], 2, "trophy");
+    free -= w;
+  }
+  const odds = Object.values(DECOR).filter((d) => {
+    const w = d[0] * 3 + 24;
+    if (free < w || (won.length && free < room / 3)) return false;
+    free -= w;
+    return true;
   });
-  for (let r = lines.length; r < 3; r++)
-    h += `<div class="shelf">${extras(r % 2 ? 60 : 150, [])}${!lines.length && !r ? `<span class="plate">${all.length ? "Nothing here yet" : "Empty for now"}</span>` : ""}</div>`;
-  h += `</div><div class="addbar"><button class="btn" data-act="openAdd" data-status="done">+ Add a book I've read</button><button class="btn ghost" type="button" data-tab="goodreads">Bring books from Goodreads</button></div>`;
+  return `<div class="shelf prizes">${won.length ? `<button type="button" class="won" data-tab="beasts" aria-label="Beaten monsters. Open the bestiary">${x}</button>` : ""}<span class="odds" aria-hidden="true">${odds.map((d) => img(d, 3)).join("")}</span><span class="plate mid" aria-hidden="true">${won.length ? `${won.length} ${won.length === 1 ? "trophy" : "trophies"}` : "Beaten monsters go here"}</span></div>`;
+}
+
+// Books under a heading for each group. draw turns one group's books into HTML.
+function grouped(items, name, draw) {
+  let h = "";
+  for (let i = 0; i < items.length;) {
+    const g = name(items[i][1]),
+      part = [];
+    while (i < items.length && name(items[i][1]) === g) part.push(items[i++]);
+    h += `${g ? `<div class="lgroup"><h3>${esc(g)}</h3><span>${part.length}</span></div>` : ""}${draw(part)}`;
+  }
+  return h;
+}
+
+// Covers in rows, one after another without headings, so no row is left half empty. A tapped book opens under its row.
+function coverView(items, name, room) {
+  const n = Math.max(3, Math.floor((room + 52) / 120));
+  let h = "";
+  for (let i = 0; i < items.length; i += n) {
+    const row = items.slice(i, i + n),
+      o = row.find(([id]) => isOpen(id));
+    h += row
+      .map(
+        ([id, b]) =>
+          `<button type="button" class="lcover ${isOpen(id) ? "on" : ""} ${b.status === "dnf" ? "quit" : ""}" data-act="toggleEntry" data-id="${id}" aria-expanded="${isOpen(id)}" aria-label="${esc(bookSay(b))}">${coverHTML(b, "l", id)}${b.score ? `<b>${b.score}</b>` : ""}${b.status === "reading" ? `<i><u style="width:${pctOf(b)}%"></u></i>` : ""}</button>`,
+      )
+      .join("");
+    if (o) h += `<div class="lopen">${shelfOpen(...o)}</div>`;
+  }
+  return `<div class="lcovers" style="--n:${n}">${h}</div>`;
+}
+
+// One line a book.
+function listView(items, name) {
+  // the year is in the heading when they are sorted by date
+  const day = (d) => (ARRANGE.recent[2] === name ? fmtDate(d).replace(/, \d{4}$/, "") : fmtDate(d));
+  const line = ([id, b]) => {
+    const t = totalOf(b),
+      bits =
+        b.status === "reading"
+          ? [b.author, t ? `${pctOf(b)}% read` : "Reading"]
+          : b.status === "dnf"
+            ? [b.author, t ? `stopped at ${pctOf(b)}%` : "", day(b.stopped)]
+            : [b.author, b.pages && b.pages + " pp", day(b.finished)],
+      end =
+        b.status === "reading"
+          ? `<span class="badge now">${pctOf(b)}%</span>`
+          : b.status === "dnf"
+            ? `<span class="badge dnf">DNF</span>`
+            : `<span class="badge ${b.score ? "" : "none"}">${b.score || "–"}</span>`;
+    return `<div><button type="button" class="entry" data-act="toggleEntry" data-id="${id}" aria-expanded="${isOpen(id)}">${coverHTML(b, "s", id)}<span class="meta"><span class="t">${esc(b.title)}${fmtChip(b)}</span><br><span class="s">${bits
+      .filter(Boolean)
+      .map(esc)
+      .join(" · ")}</span></span>${end}</button>${isOpen(id) ? shelfOpen(id, b) : ""}</div>`;
+  };
+  return grouped(items, name, (part) => `<div class="ledger">${part.map(line).join("")}</div>`);
+}
+
+// ---------- the page ----------
+function renderLibrary() {
+  const el = document.getElementById("v-finished"),
+    room = Math.min(540, document.querySelector(".wrap").clientWidth) - 40,
+    all = [...list("reading"), ...list("done")],
+    quit = list("dnf"),
+    words = searchText(libFind).split(/\s+/).filter(Boolean),
+    genres = [...byGenre(all)].sort((a, b) => genreRank(a[0]) - genreRank(b[0])),
+    // [what to show, label, how many]. Genres carry the color of their spines
+    chips = [
+      ["all", "All", all.length],
+      ["reading", "Reading", list("reading").length],
+      ["done", "Finished", list("done").length],
+      ...(quit.length ? [["dnf", "Didn't finish", quit.length]] : []),
+      ...(genres.length > 1 ? genres.map(([g, l]) => ["g:" + g, g, l.length]) : []),
+    ].filter((c) => c[2] || c[0] === "all"),
+    show = chips.some((c) => c[0] === lib.show) ? lib.show : "all",
+    by = ARRANGE[lib.by] ? lib.by : "recent",
+    name = ARRANGE[by][2] || (() => "");
+  // a search looks through everything, and a book you have just opened always shows
+  const items = [...all, ...quit]
+    .filter(([id, b]) =>
+      words.length
+        ? libHas(b, words)
+        : isOpen(id) ||
+          b.status === show ||
+          (b.status !== "dnf" && (show === "all" || show === "g:" + genreOf(b))),
+    )
+    .sort((a, b) => ARRANGE[by][1](a[1], b[1]) || cmp(a[1].title, b[1].title));
+  let h = "";
+  if (all.length + quit.length > 7 || libFind)
+    h += `<div class="lfind"><input type="search" id="lib-find" data-keep placeholder="Search title, author or series" aria-label="Search your library" autocomplete="off" enterkeyhint="search" value="${esc(libFind)}">${libFind ? `<button type="button" class="btn" data-libfind="">Clear</button>` : ""}</div>`;
+  if (all.length + quit.length && !words.length)
+    h += `<div class="lchips" role="group" aria-label="Which books">${chips.map(([v, l, n]) => `<button type="button" data-libshow="${esc(v)}" aria-pressed="${v === show}">${v.startsWith("g:") ? `<i style="background:${genreColor(l)}"></i>` : ""}${esc(l)} <small>${n}</small></button>`).join("")}</div>`;
+  h += `<div class="lbar"><label><select id="lib-by" aria-label="Sort by">${Object.entries(ARRANGE)
+    .map(([k, v]) => `<option value="${k}" ${k === by ? "selected" : ""}>${v[0]}</option>`)
+    .join("")}</select></label><div class="seg" role="group" aria-label="Library view">${Object.entries(
+    LIB_VIEWS,
+  )
+    .map(([v, l]) => `<button type="button" data-lib="${v}" aria-pressed="${lib.view === v}">${l}</button>`)
+    .join("")}</div></div>`;
+  if (words.length)
+    h += `<p class="lsaid" role="status">${items.length ? `${items.length} ${items.length === 1 ? "book" : "books"} found` : "No books match. Try fewer words."}</p>`;
+  if (items.length || lib.view === "shelf")
+    h += { shelf: shelfView, covers: coverView, list: listView }[lib.view](items, name, room);
+  else if (!words.length)
+    h += `<div class="empty"><h2>Your library is empty</h2><p>Books land here when you start reading them, and stay with your score when you finish.</p></div>`;
+  h += `<div class="addbar"><button class="btn" data-act="openAdd" data-status="done">+ Add a book I've read</button><button class="btn ghost" type="button" data-tab="goodreads">Bring books from Goodreads</button></div>`;
+  const at = el.querySelector(".lchips")?.scrollLeft;
   paint(el, h);
+  const row = el.querySelector(".lchips");
+  if (row && at) row.scrollLeft = at;
 }
 
 // Remember the chosen view and order.
@@ -251,27 +356,30 @@ const libSave = () => {
   } catch (_) {}
 };
 
-// The Bookcase and List buttons.
+// Change the view, the filter or the order, and remember it.
+function libSet(o) {
+  Object.assign(lib, o);
+  openId = null;
+  confirmDel = null;
+  render();
+  libSave();
+}
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-lib]");
+  const t = e.target.closest("[data-lib], [data-libshow], [data-libfind]")?.dataset;
   if (!t) return;
-  lib.view = t.dataset.lib;
-  if (lib.view !== "list" && sortBy === "dnf") sortBy = "recent";
-  openId = null;
-  confirmDel = null;
-  render();
-  libSave();
+  if (t.lib) libSet({ view: t.lib });
+  else if (t.libshow) libSet({ show: t.libshow === lib.show ? "all" : t.libshow });
+  else {
+    document.getElementById("lib-find").value = libFind = "";
+    libSet({});
+  }
 });
-
-// The Arrange by and Show menus.
-document.addEventListener("change", (e) => {
-  const k = e.target.dataset.libsel;
-  if (!k) return;
-  lib[k] = e.target.value;
+document.addEventListener("change", (e) => e.target.id === "lib-by" && libSet({ by: e.target.value }));
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "lib-find") return;
+  libFind = e.target.value;
   openId = null;
-  confirmDel = null;
   render();
-  libSave();
 });
 
 // Refit the shelves when the screen changes width, such as when a phone is turned.
@@ -279,5 +387,5 @@ let libW = innerWidth;
 addEventListener("resize", () => {
   if (innerWidth === libW) return;
   libW = innerWidth;
-  if (tab === "finished" && lib.view !== "list" && !openId) render();
+  if (tab === "finished" && !openId) render();
 });

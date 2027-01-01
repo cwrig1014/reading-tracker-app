@@ -758,8 +758,8 @@ async function nextFx() {
     drawHero(t, Math.round(hx + ox), Math.round(hy + oy));
     // the companion waits beside the hero, and joins in just before the blow
     if (kit.pet) {
-      const g = GEAR_BY[kit.pet].art,
-        home = { x: hx - 3 - (1 - a) * 50, y: floor - g.length / 2 };
+      const { art, up } = GEAR_BY[kit.pet],
+        home = { x: hx + PET_LAP - art[0].length / 2 - (1 - a) * 50, y: floor - up - art.length / 2 };
       drawPet(K, kit.pet, set ? 0 : fxCl(u, 950, 2050), home, f, t);
     }
     if (p > 0 && u < 1560) {
