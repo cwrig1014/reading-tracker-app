@@ -7,7 +7,7 @@ const fxMix = (a, b, s) => a + (b - a) * s;
 
 // Draws a piece of gear from its letters, centered on x, y. size is how big each letter is, turn is in radians.
 function drawArt(K, rows, x, y, size = 1, flip = false, turn = 0) {
-  const pal = K.pal || GP; // K.pal has the colors chosen for a class weapon
+  const pal = rows.pal || K.pal || GP; // a companion's own colors, or K.pal: those chosen for a class weapon
   const w = rows[0].length,
     h = rows.length,
     cos = Math.cos(turn),
@@ -622,7 +622,7 @@ const SETS = [
         return;
       }
       const s = fxCl(p, 0.42, 0.62);
-      if (s > 0) fireStream(K, x + 18, y - 9, f.x + 8, f.y + 2, s, t, 120, 20);
+      if (s > 0) fireStream(K, x + 17, y - 4, f.x + 8, f.y + 2, s, t, 120, 20);
       const b = fxCl(p, 0.6, 1);
       for (let i = 0; i < 26 && b > 0; i++)
         K.ball(

@@ -496,6 +496,11 @@ const GEAR_BY = Object.fromEntries(GEAR.map((g) => [g.id, g]));
 for (const id in PET_ART) {
   const a = PET_ART[id],
     all = [a.rows, ...a.frames.map((d) => a.rows.map((r, y) => d[y] || r))];
+  // a picture with colors of its own carries them along: see drawArt in moves.js
+  if (a.pal) {
+    const pal = Object.fromEntries(a.pal.split(" ").map((c, i) => [LETTERS[i], c]));
+    all.forEach((rows) => (rows.pal = pal));
+  }
   Object.assign(GEAR_BY[id], { ms: a.ms, up: a.up, small: a.small });
   Object.assign(GEAR_BY[id], { art: all[0], art2: all[a.strike], frames: a.seq.map((n) => all[n]) });
 }
@@ -775,11 +780,12 @@ function petStrip(id) {
     c = cv.getContext("2d");
   cv.width = w * 8;
   cv.height = frames[0].length;
+  const pal = frames[0].pal || GP;
   frames.forEach((rows, n) =>
     rows.forEach((r, y) =>
       [...r].forEach((p, x) => {
-        if (!GP[p]) return;
-        c.fillStyle = GP[p];
+        if (!pal[p]) return;
+        c.fillStyle = pal[p];
         c.fillRect(n * w + x, y, 1, 1);
       }),
     ),

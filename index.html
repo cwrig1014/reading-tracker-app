@@ -52,6 +52,9 @@
       }
       html {
         scroll-padding-top: env(safe-area-inset-top, 0px);
+        /* An iPhone leaves a gap under the menu bar in a Home Screen app when the page is shorter than the screen, as tall as the
+           status bar. So no page is shorter than that (bugs.webkit.org/show_bug.cgi?id=237961). */
+        min-height: calc(100% + env(safe-area-inset-top, 0px));
       }
       body {
         margin: 0;
