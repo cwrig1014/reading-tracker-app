@@ -1,4 +1,4 @@
-// The pop-up that opens from a slot beside the hero on the Gear page: every piece of one kind, with the hero on top trying on
+// The pop-up that opens from a slot beside the hero on the Hero tab: every piece of one kind, with the hero on top trying on
 // whatever is tapped. Tapping something you own puts it on. Loaded after gear.js and moves.js.
 // gearSlot is the kind being shown, or null while it's closed, and gearPick the piece that was tapped ("" is nothing at all).
 
@@ -91,7 +91,7 @@ function closeGearMenu() {
   gearLooked((id) => GEAR_BY[id]?.slot === slot && fitsClass(GEAR_BY[id], dressing()));
   gearSlot = gearPick = null;
   render();
-  document.querySelector(`#v-gear [data-gs="${slot}"]`)?.focus({ preventScroll: true });
+  document.querySelector(`#heroGear [data-gs="${slot}"]`)?.focus({ preventScroll: true });
 }
 
 document.addEventListener("click", (e) => {

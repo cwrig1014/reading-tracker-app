@@ -1334,7 +1334,6 @@ function render() {
     finished: renderLibrary,
     stats: renderStats,
     hero: renderHero,
-    gear: renderGear,
     friends: renderFriends,
     settings: renderSettings,
   })[tab]();
@@ -1342,7 +1341,7 @@ function render() {
   if (booksReady && settings.rpg?.lvl != null) gearCheck(rpgState());
   document
     .querySelector('.tabs [data-bar="hero"]')
-    .classList.toggle("alert", !!settings.rpg?.kit?.fresh && tab !== "gear");
+    .classList.toggle("alert", !!settings.rpg?.kit?.fresh && tab !== "hero");
   shareSoon();
 }
 

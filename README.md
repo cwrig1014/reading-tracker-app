@@ -63,7 +63,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `closeup.js` | The close-up view of a look, a piece of gear, a monster or an achievement |
 | `gearmenu.js` | The pop-up with every piece of one kind, opened from a slot beside the hero |
 | `classgear.js` | Each class's seven sets of gear, the colors they can have, and the newer companions |
-| `gear.js` | The Gear page: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
+| `gear.js` | The gear on the Hero tab: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
 | `fx.js` | Battle and level-up scenes |
 | `sound.js` | Sound effects and music, made on the spot by a tiny synthesizer |
 | `art.js`, `anim.js`, `field.js`, `gearfit.js` | Pictures, written as long strings of text |

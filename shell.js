@@ -7,7 +7,7 @@ const BAR = {
   home: ["home", "stats"],
   books: ["want", "finished"],
   words: ["words", "quotes"],
-  hero: ["hero", "gear"],
+  hero: ["hero"],
   friends: ["friends"],
   settings: ["settings"],
 };
@@ -22,7 +22,7 @@ const BAR_ICON = {
 };
 
 // Pages inside another one: where Back goes, and their title.
-const SUB = { stats: ["home", "Year in books"], gear: ["hero", "Gear"] };
+const SUB = { stats: ["home", "Year in books"] };
 
 const pageY = {}; // how far down each page was when it was left
 

@@ -504,18 +504,14 @@ function renderHome() {
 }
 
 // ---------- Hero ----------
-// You: your hero with its level and gear, then achievements, the bestiary and skills.
+// You: your hero and all the gear (gear.js), then achievements, the bestiary and skills.
 function renderHero() {
-  const el = document.getElementById("v-hero"),
+  const el = document.getElementById("heroRest"),
     s = rpgState();
+  document.getElementById("heroGear").hidden = rBeast;
   if (rBeast) return paint(el, beastPage(s));
-  const kit = myKit(s.cls),
-    own = gearState(s).filter((g) => g.own).length;
-  let h = `<section class="win"><button type="button" class="mirror z${regionOf(s.lvl)}" data-cu="hero" aria-label="Close-up of your hero">${heroSprite(s.cls, 5, kit, true)}${ZOOM}</button>
-    <div class="wh"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b class="lv">Lv ${s.lvl}</b></div>
-    <div class="herolvl">${seg(s.xp - s.lo, s.hi - s.lo)}<small>${(s.hi - s.xp).toLocaleString()} XP to level ${s.lvl + 1}</small></div>
-    <button class="btn ${settings.rpg?.kit?.fresh ? "alert" : ""}" type="button" data-tab="gear">Change gear <small>${own} of ${GEAR.length}</small></button></section>`;
-  h += achSection(s);
+  renderGear();
+  let h = achSection(s);
   const met = beastLog(),
     seen = [...met.keys()].slice(-4).reverse();
   h += `<section class="win"><div class="wh"><h2>Bestiary</h2><span>${met.size} of ${BEASTS.length} met</span></div>${seen.length ? `<div class="beasts recent">${seen.map((k) => beastTile(BEAST[k], met)).join("")}</div>` : ""}<p class="region">You are in <b>${REGIONS[regionOf(s.lvl)][0]}</b>.${REGIONS[regionOf(s.lvl) + 1] ? ` New monsters at level ${REGIONS[regionOf(s.lvl) + 1][1]}.` : ""}</p><button class="btn ghost" type="button" data-g="beasts">Open the bestiary</button></section>`;

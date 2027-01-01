@@ -1,4 +1,4 @@
-// The Gear page, inside Hero: hats, robes, things to hold and companions, all earned by reading.
+// The gear at the top of the Hero tab: hats, robes, things to hold and companions, all earned by reading.
 // Gear never changes XP or levels. In battle it changes the show: see moves.js. What you own is worked out from the log each time, like the rest of the game.
 // Most pieces fit every class. Each class also has headgear, armor and a weapon of its own: see classgear.js.
 // settings.rpg.kit remembers {by: {Mage: {hat, armor, robe, held, pet}, ...}, on: {...}, col: {piece: color},
@@ -988,12 +988,12 @@ function gearCheck(s) {
     on: kit?.on || {},
     seen: [...(kit?.seen || []), ...fresh],
     new: [...(kit?.new || []), ...fresh],
-    fresh: tab !== "gear",
+    fresh: tab !== "hero",
   });
 }
 const gearPop = (g) => pop({ snd: "achievement", head: g.name, text: "New gear", art: gearArt(g, 2) });
 
-// ---------- the page ----------
+// ---------- on the Hero tab ----------
 // A folded robe, for showing its colors: 1 to 3 are the shades.
 const ROBE_ART = [
   "...2222...",
@@ -1089,7 +1089,7 @@ function fitsHTML(cls, kit) {
 }
 
 function renderGear() {
-  const el = document.getElementById("v-gear"),
+  const el = document.getElementById("heroGear"),
     s = rpgState(),
     news = settings.rpg?.kit?.new || [],
     cls = dressing(),
@@ -1104,11 +1104,12 @@ function renderGear() {
   paint(
     el,
     `<section class="win wardrobe">${classRow(cls, news)}${gearStage(s, cls, kit, fresh)}
-    <div class="wh"><div><h2>${titleOf(s.lvl)} ${esc(cls)}</h2><small>${all.filter((g) => g.own).length} of ${all.length} pieces</small></div><button class="btn" type="button" data-cu="look">Zoom in</button></div>
+    <div class="wh"><div><h2>${titleOf(s.lvl)} ${esc(cls)}</h2><small>Level ${s.lvl}</small></div><button class="btn" type="button" data-cu="look">Zoom in</button></div>
+    <div class="herolvl">${seg(s.xp - s.lo, s.hi - s.lo)}<small>${(s.hi - s.xp).toLocaleString()} XP to level ${s.lvl + 1}</small></div>
     <p class="gsay">${cls === myClass() ? "Tap a slot beside your hero to change it." : `You’re the ${myClass()} now. You become the ${cls} while reading ${reads}.`}</p>
-    ${next ? `<p class="gsay next">Closest: <b>${next.name}</b>. ${esc(next.desc)}${next.n > 1 ? ` (${gearCount(next)})` : ""}</p>` : ""}</section>
-    ${setsHTML(all, kit, cls, reads)}
-    ${fitsHTML(cls, kit)}`,
+    <p class="gsay next">${all.filter((g) => g.own).length} of ${all.length} pieces earned.${next ? ` Closest: <b>${next.name}</b>. ${esc(next.desc)}${next.n > 1 ? ` (${gearCount(next)})` : ""}` : ""}</p></section>
+    ${fitsHTML(cls, kit)}
+    ${setsHTML(all, kit, cls, reads)}`,
   );
   // keep the row of classes where it was, with the chosen one in view
   const now = el.querySelector(".classes"),
@@ -1127,7 +1128,7 @@ function renderGear() {
 // The hero hops, and pixels in the piece's color fly off where it went on.
 function gearFlair(ids) {
   const spr = document.querySelector(
-    document.getElementById("gearmenu") ? "#gearmenu .spr" : "#v-gear .stage .spr",
+    document.getElementById("gearmenu") ? "#gearmenu .spr" : "#heroGear .stage .spr",
   );
   if (!spr) return;
   spr.querySelector(".burst")?.remove();
@@ -1188,7 +1189,7 @@ function gearLooked(test) {
   if (left.length < n.length) kitSave({ new: left });
 }
 
-// Opening the page starts with the class you are now, and with the pop-up closed.
+// Opening a tab starts with the class you are now.
 document.addEventListener("click", (e) => e.target.closest("[data-tab]") && (gearCls = null), true);
 
 // data-gs is a slot beside the hero, data-gl a class and data-gf an outfit. In the pop-up, data-k is a piece ("" takes it off),

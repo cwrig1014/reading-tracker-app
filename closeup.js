@@ -1,5 +1,5 @@
 // The close-up: one look, piece of gear, monster or achievement, as big as the screen allows, on a plain background so dark and pale parts both show.
-// Opened from the Gear page (data-cu: "look", "set" or "piece"), your hero on Hero ("hero"), the bestiary ("beast") and the
+// Opened from the gear on Hero (data-cu: "look", "set" or "piece"), the bestiary ("beast") and the
 // achievements ("ach"). It shows only what was tapped, and nothing here changes what you wear.
 // Loaded after gear.js and moves.js.
 
@@ -72,7 +72,6 @@ function closeCloseup() {
 
 // What to show for each kind of button
 const CLOSEUPS = {
-  hero: () => ({ name: myClass(), cls: myClass(), kit: myKit() }),
   look: () => ({ name: dressing(), cls: dressing(), kit: myKit(dressing()) }),
   set(id) {
     const s = SETS.find((x) => x.id === id),

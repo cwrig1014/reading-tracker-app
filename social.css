@@ -1,4 +1,4 @@
-/* The Gear and Friends tabs */
+/* Gear on the Hero tab, and the Friends tab */
 
 /* ---- gear ---- */
 /* the hero standing in the region you're in */
@@ -356,6 +356,9 @@ button.gsee {
     align-items: flex-start;
     gap: 7px;
   }
+}
+.wh.sub {
+  margin-top: 8px;
 }
 .gsay.next {
   color: var(--muted);
@@ -984,14 +987,6 @@ button.mirror {
 }
 .zoom {
   opacity: 0.75;
-}
-.mirror > .zoom {
-  position: absolute;
-  right: 5px;
-  bottom: 5px;
-  width: 14px;
-  height: 14px;
-  color: #fff;
 }
 .wardrobe .wh small {
   font-size: 14px;

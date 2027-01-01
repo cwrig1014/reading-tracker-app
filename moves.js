@@ -735,7 +735,7 @@ function strikeFx(id, kit, first) {
   if (pet) setTimeout(() => sfx("pet", kit.pet), from + 330);
 }
 
-// ---------- on the Gear page ----------
+// ---------- on the Hero tab ----------
 // Shows a weapon, a companion or a whole set in action, against a monster you've already met.
 function watchMove(kit, head, text) {
   if (fxCalm()) return toast("Your phone is set to reduce motion, so moves aren't shown.");
@@ -769,7 +769,8 @@ function setRow({ s, ps, own, hide }, worn) {
   }</div>`;
 }
 
-// The sets on the Gear page: the class's own, then the ones any class can wear. reads is the genre that earns the class's.
+// The sets on the Hero tab: the class's own, then the ones any class can wear. Of those, only the finished ones show until the
+// list is opened. reads is the genre that earns the class's.
 function setsHTML(all, kit, cls, reads) {
   const by = Object.fromEntries(all.map((g) => [g.id, g])),
     worn = wornSet(kit),
@@ -784,10 +785,11 @@ function setsHTML(all, kit, cls, reads) {
     ),
     done = (l) => `${l.filter((r) => r.own === r.ps.length).length} of ${l.length}`,
     draw = (l) => l.map((r) => setRow(r, worn)).join("");
+  const shown = setsAll ? any : any.filter((r) => r.own === r.ps.length);
   return `<section class="win"><div class="wh"><h2>${cls} sets</h2><span>${done(mine)}</span></div>
-    <p class="gsay">Wear a whole set, and every monster you beat falls to its finishing move. Reading ${reads} earns these.</p>${draw(mine)}</section>
-    <section class="win"><div class="wh"><h2>Sets for every class</h2><span>${done(any)}</span></div>${draw(setsAll ? any : any.slice(0, 3))}
-    <button class="btn ghost" type="button" data-gm="all">${setsAll ? "Show fewer" : `Show all ${any.length} sets`}</button></section>`;
+    <p class="gsay">Wear a whole set, and every monster you beat falls to its finishing move. Reading ${reads} earns these.</p>${draw(mine)}
+    <div class="wh sub"><h3>Sets for every class</h3><span>${done(any)}</span></div>${draw(shown)}
+    ${shown.length < any.length || setsAll ? `<button class="btn ghost" type="button" data-gm="all">${setsAll ? "Show fewer" : `Show all ${any.length}`}</button>` : ""}</section>`;
 }
 
 // data-gm says what to do.

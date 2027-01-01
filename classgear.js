@@ -1,7 +1,7 @@
 // Gear that belongs to a class. Each class has seven sets of headgear, armor and a weapon: two Bronze, two Silver, two Gold and
 // one Mythic. Bronze and Silver come from levels in the class, and Gold and Mythic from achievements. The companions at the end can go with any class.
 // The pictures work like the ones in gear.js, with one addition: 1 to 4 are the piece's own color, dark to light, which can
-// be changed on the Gear page. Armor is drawn over the robe. mid is its middle column, and drop is how far below the brow it starts.
+// be changed on the Hero tab. Armor is drawn over the robe. mid is its middle column, and drop is how far below the brow it starts.
 // sink is how far a hat reaches below the brow, and dust is the kind of particles it sheds.
 // Loaded before gear.js, which adds these to the rest.
 

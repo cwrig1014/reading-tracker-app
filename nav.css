@@ -97,13 +97,6 @@ body {
   display: grid;
   gap: 6px;
 }
-#v-hero .lv {
-  font: 400 19px/1 var(--px);
-}
-#v-hero .btn small {
-  margin-left: 6px;
-  font-weight: 400;
-}
 
 /* ---- light mode ---- */
 [data-theme="light"] .tabs {
