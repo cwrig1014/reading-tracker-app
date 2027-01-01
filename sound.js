@@ -259,7 +259,7 @@ const SFX = {
   },
   // a companion joins in: a little of a monster's voice
   pet(K, t, id) {
-    const [kind, p] = PET_VOICE[id] || ["squeak", 1];
+    const [kind, p] = PET_VOICE[id] || GEAR_BY[id]?.voice || ["squeak", 1];
     VOICE[kind](
       { tone: (o) => K.tone({ ...o, v: o.v * 0.7 }), noise: (o) => K.noise({ ...o, v: o.v * 0.7 }) },
       t,

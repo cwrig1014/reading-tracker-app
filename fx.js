@@ -123,6 +123,48 @@ function fxKit(c, W, H) {
   return K;
 }
 
+// The moment of impact, at q from 0 to 1. tier is the gear's rarity (0 for none): a small ring for Bronze, up to a flash, three
+// rings, sparks and flying rubble for Mythic. size shrinks it for Home.
+function grandHit(K, x, y, q, C, tier, size = 1) {
+  const rings = tier < 3 ? 1 : tier - 1,
+    rays = [8, 5, 8, 12, 16][tier],
+    far = [22, 15, 22, 32, 44][tier] * size;
+  if (tier === 4 && q < 0.12) {
+    K.c.fillStyle = `rgba(255,255,255,${0.85 * (1 - q / 0.12)})`;
+    K.c.fillRect(-8, 0, K.W + 16, K.H); // wider than the picture, because it shakes
+  }
+  for (let i = 0; i < rings; i++) {
+    const s = fxCl(q * 1.25 - i * 0.16, 0, 1);
+    if (s > 0 && s < 1)
+      K.ring(
+        x,
+        y,
+        4 + s * far,
+        i % 2 ? C[0] : C[1],
+        1 + Math.floor(s * 3),
+        tier > 2 ? 2 : tier === 1 ? 1 : Math.ceil(2 * size),
+      );
+  }
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * 6.283 + 0.001,
+      r0 = (6 + q * far * 0.55) * (i % 2 && tier > 2 ? 1.3 : 1),
+      r1 = r0 + (3 + q * 6) * (1 + tier * 0.12) * size;
+    K.line(x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1, C[i % 2]);
+  }
+  // sparks for Gold, and rubble too for Mythic, thrown up and falling back
+  for (let i = 0; i < (tier > 2 ? tier * 7 : 0); i++) {
+    const a = -0.3 - fxHash(i) * 2.5,
+      v = (18 + fxHash(i + 7) * 26) * size;
+    K.r(
+      x + Math.cos(a) * v * q * 1.3,
+      y + Math.sin(a) * v * q * 1.5 + 34 * q * q * size,
+      i % 3 ? 1 : 2,
+      i % 3 ? 1 : 2,
+      tier === 4 && i % 4 === 0 ? "#4d596d" : i % 2 ? C[0] : C[1],
+    );
+  }
+}
+
 // attacks: p runs 0..1 from wind-up to impact. h/f are the hero's and monster's centers
 const FXA = {
   Mage(K, p, h, f, t, C) {
@@ -590,12 +632,15 @@ async function nextFx() {
   const K = fxKit(c, W, H),
     C = [...(FXC[x.cls] || FXC.Wanderer)],
     cls = FXC[x.cls] ? x.cls : "Wanderer",
-    // gear can change the fight (see moves.js): a weapon's own attack, or a whole set's finishing move, which takes longer
+    // gear can change the fight (see moves.js): a weapon's own attack, or a whole set's finishing move. Rarer gear takes longer and hits harder
     kit = x.kit || myKit(cls),
     set = x.kind === "fight" ? wornSet(kit) : null,
     arm = set || WEAPONS[kit.held],
-    late = set ? 1300 : 0;
+    tier = set ? set.tier : arm ? GEAR_BY[kit.held].tier : 0,
+    late = (set ? [0, 600, 1300, 1900, 2500] : [0, 0, 0, 300, 600])[tier],
+    boom = 260 + Math.max(0, tier - 1) * 150; // how long the impact shows
   K.pal = gearPal(GEAR_BY[kit.held], kit);
+  K.held = kit.held;
   if (arm) C.splice(0, 2, ...arm.c);
   const [bg, hero, foe, strip, hs] = await Promise.all([
     fxImg(ART.bg[x.region]),
@@ -664,13 +709,18 @@ async function nextFx() {
       oy = -Math.sin(s * 3.14) * 24 - (u > 1700 && u < 2050 ? Math.sin(fxCl(u, 1700, 2050) * 3.14) * 9 : 0);
     } else if (p > 0 && p < 1) ox += p < 0.45 ? -2 : 3;
     if (win > 0 && win < 1) oy -= Math.abs(Math.sin(win * 9.4)) * 4;
-    const shake = u > 1500 && u < 1700 ? (Math.floor(t / 40) % 2 ? 2 : -2) : 0;
+    const shake =
+      u > 1500 && u < 1700 + tier * 70
+        ? (Math.floor(t / 40) % 2 ? 1 : -1) *
+          Math.round((tier > 2 ? tier : 2) * (1 - fxCl(u, 1600, 1750 + tier * 70)) + 0.4)
+        : 0;
     c.save();
     c.translate(shake, 0);
     if (shake) sky();
     const h = { x: hx + 12, y: hy + 12 },
       f = { x: fx + foe.width / 2, y: fy + foe.height / 2 };
     if (set && p > 0 && u < 1560) set.draw(K, p, h, f, t, true, W, H);
+    else if (arm?.sky && p > 0 && u < 1560) veil(K, arm.sky[0], arm.sky[1] * 1.3 * fxCl(p, 0, 0.25));
     if (!arm && cls === "Starfarer" && d > 0 && d < 0.95) {
       const r = Math.sin(d * 3.14) * 9;
       K.ball(f.x, f.y, r + 1.5, C[0]);
@@ -717,20 +767,7 @@ async function nextFx() {
       else if (arm) arm.draw(K, p, h, f, t);
       else FXA[cls](K, p, h, f, t, C);
     }
-    if (u > 1490 && u < 1760) {
-      const q = fxCl(u, 1490, 1760);
-      K.ring(f.x, f.y, 4 + q * 22, C[1], 1 + Math.floor(q * 3), 2);
-      for (let i = 0; i < 8; i++) {
-        const g = i * 0.785;
-        K.line(
-          f.x + Math.cos(g) * (6 + q * 12),
-          f.y + Math.sin(g) * (6 + q * 12),
-          f.x + Math.cos(g) * (9 + q * 18),
-          f.y + Math.sin(g) * (9 + q * 18),
-          C[0],
-        );
-      }
-    }
+    if (u > 1490 && u < 1490 + boom) grandHit(K, f.x, f.y, fxCl(u, 1490, 1490 + boom), C, tier);
     c.restore();
     // sounds: the attack, the blow, then the victory as the text appears
     if (set) cue(500, "finisher", set.id, late / 1000 + 1);

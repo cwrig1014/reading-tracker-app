@@ -1520,9 +1520,44 @@ const dim = (hex, lo, hi) => {
     k = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
   return `rgb(${lo.map((v, i) => Math.round(v + (hi[i] - v) * k)).join()})`;
 };
-const GP_DIM = Object.fromEntries(
-  Object.entries(GP).map(([k, c]) => [k, dim(c, [44, 51, 88], [150, 161, 202])]),
-);
+const dimmed = (c) => dim(c, [44, 51, 88], [150, 161, 202]),
+  GP_DIM = Object.fromEntries(Object.entries(GP).map(([k, c]) => [k, dimmed(c)]));
+
+// A piece of gear cut to the 14 by 14 of a medal's picture, in the middle.
+function prizeRows(g) {
+  const w = g.art[0].length,
+    top = Math.max(0, Math.floor((14 - g.art.length) / 2));
+  return Array.from({ length: 14 }, (_, y) =>
+    Array.from({ length: 14 }, (_, x) => g.art[y - top]?.[x + Math.round((w - 14) / 2)] || ".").join(""),
+  );
+}
+
+// Each class has five of its own, which earn its Gold and Mythic gear: 3 books, 1,000 pages, a boss, 10 books and 5,000 pages.
+// The letter is how that class's gear ids start, in classgear.js.
+const CLASS_ACH = {
+  Mage: ["m", "Hedge Wizard", "Spellbound", "Wyrmslayer", "Archmagus", "Weaver of Worlds"],
+  Starfarer: [
+    "f",
+    "Escape Velocity",
+    "Light Years",
+    "First Contact",
+    "Fleet Admiral",
+    "Edge of the Universe",
+  ],
+  Sage: [
+    "s",
+    "Beginner’s Mind",
+    "The Long Question",
+    "Fear Conquered",
+    "Philosopher King",
+    "Out of the Cave",
+  ],
+  Scholar: ["c", "Hypothesis", "Peer Reviewed", "Controlled Explosion", "Laureate", "Theory of Everything"],
+  Chronicler: ["h", "Footnote", "Through the Ages", "Grave Matters", "Keeper of Ages", "Written in Stone"],
+  Bard: ["b", "Open Mic", "Standing Ovation", "Showstopper", "Virtuoso", "Legend Without End"],
+  Tactician: ["t", "Field Manual", "Long Campaign", "Decisive Victory", "Grand Strategist", "Total Command"],
+  Wanderer: ["w", "Off the Map", "The Scenic Route", "Big Game", "Pathfinder", "No Road Back"],
+};
 
 // A medal: the frame for its grade with its picture inside. A secret shows a question mark until it's earned.
 function medal(a, px, on = a.on) {
@@ -1540,12 +1575,15 @@ function medal(a, px, on = a.on) {
           G: "#3b4369",
           s: "#141831",
         },
-    pic = MEDAL_PICS[a.pic].trim().split("\n"),
+    prize = a.pic.startsWith("gear:") && GEAR_BY[a.pic.slice(5)], // a class achievement shows the gear it earns
+    pic = prize ? prizeRows(prize) : MEDAL_PICS[a.pic].trim().split("\n"),
+    full = prize ? gearPal(prize) : GP,
+    dull = prize ? Object.fromEntries(Object.entries(full).map(([k, c]) => [k, dimmed(c)])) : GP_DIM,
     rect = (rows, pal, ox, oy) =>
       pix(rows, pal, 1)
         .replace(/^<svg[^>]*>|<\/svg>$/g, "")
         .replace(/x="(\d+)" y="(\d+)"/g, (_, x, y) => `x="${+x + ox}" y="${+y + oy}"`);
-  return `<svg class="pix medal" width="${22 * px}" height="${22 * px}" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true">${rect(FRAMES[a.grade], f, 0, 0)}${show ? rect(pic, on ? GP : GP_DIM, 4, 4) : rect(QMARK, { a: "#8d98c4" }, 7, 6)}${on && a.grade === 4 ? `<g class="twinkle"><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="16" y="15" width="1" height="1" fill="#fff"/></g><g class="twinkle late"><rect x="16" y="6" width="1" height="1" fill="#fff"/><rect x="5" y="16" width="1" height="1" fill="#fff"/></g>` : ""}</svg>`;
+  return `<svg class="pix medal" width="${22 * px}" height="${22 * px}" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true">${rect(FRAMES[a.grade], f, 0, 0)}${show ? rect(pic, on ? full : dull, 4, 4) : rect(QMARK, { a: "#8d98c4" }, 7, 6)}${on && a.grade === 4 ? `<g class="twinkle"><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="16" y="15" width="1" height="1" fill="#fff"/></g><g class="twinkle late"><rect x="16" y="6" width="1" height="1" fill="#fff"/><rect x="5" y="16" width="1" height="1" fill="#fff"/></g>` : ""}</svg>`;
 }
 const QMARK = [
   ".aaaaaa.",
@@ -1997,9 +2035,42 @@ function achievements(x) {
     "Not this year. Maybe not next year.",
   );
 
+  // five for each class
+  const classAt = out.findIndex((a) => a.group === "Friends");
+  group = "Classes";
+  hidden = false;
+  for (const [cls, [k, ...names]] of Object.entries(CLASS_ACH)) {
+    const genre = genreFor(cls),
+      other = genre === "Other",
+      g = genre.toLowerCase(),
+      mine = done.filter((b) => classFor(b) === cls).length,
+      read = keys.reduce(
+        (sum, d) => sum + Object.entries(day[d].g).reduce((a, [x, p]) => a + (classOf(x) === cls ? p : 0), 0),
+        0,
+      ),
+      won = [...log].some(([m, l]) => BEAST[m][3] && l.some((x) => x.st === "won" && classFor(x.b) === cls)),
+      pet = MORE_PETS.find((p) => p.how[1] === "cb" + cls).id,
+      finish = (n) => (other ? `Finish ${n} books in other genres` : `Finish ${n} ${g} books`),
+      readIt = (n) => (other ? `Read ${n} pages in other genres` : `Read ${n} pages of ${g}`);
+    add("c3" + cls, names[0], finish(3), `gear:${k}3_hat`, 2, mine, 3);
+    add("cp" + cls, names[1], readIt("1,000"), `gear:${k}3_wep`, 3, read, 1000);
+    add(
+      "cb" + cls,
+      names[2],
+      other ? "Beat a boss in another genre" : `Beat a boss in a ${g} book`,
+      "gear:" + pet,
+      3,
+      won,
+    );
+    add("c10" + cls, names[3], finish(10), `gear:${k}4_wep`, 4, mine, 10);
+    add("c5k" + cls, names[4], readIt("5,000"), `gear:${k}4_arm`, 4, read, 5000);
+  }
+  out.splice(classAt, 0, ...out.splice(-40)); // listed before Friends
+
   // gear is earned from the ones above, so it's counted last
   const mine = gearState({ lvl, skills, ach: out }).filter((g) => g.own),
-    shared = GEAR.filter((g) => !g.cls).length; // the ones every class can wear
+    anyone = (g) => !g.cls && g.slot !== "pet",
+    shared = GEAR.filter(anyone).length;
   group = "Monsters and gear";
   hidden = false;
   add("g8", "Well Equipped", "Earn 8 pieces of gear", "armor", 1, mine.length, 8);
@@ -2007,10 +2078,10 @@ function achievements(x) {
   add(
     "g32",
     "Royal Armory",
-    `Earn all ${shared} pieces of gear that every class can wear`,
+    `Earn all ${shared} hats, robes and weapons that every class can use`,
     "king",
     4,
-    mine.filter((g) => !g.cls).length,
+    mine.filter(anyone).length,
     shared,
   );
   out.splice(gearAt, 0, ...out.splice(-3));
@@ -2126,7 +2197,7 @@ function achSection(s) {
 }
 
 // The list's number. Raise it when adding several at once, so people get one message and not a pile of them.
-const ACH_SET = 2;
+const ACH_SET = 3;
 const achPop = (a) =>
   pop({
     big: a.grade > 2,

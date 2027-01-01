@@ -189,6 +189,41 @@
   display: grid;
   gap: 10px;
 }
+/* one of a class's sets */
+.cset {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.csethead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.csethead > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.csethead b {
+  font: 400 21px/1 var(--px);
+}
+.csethead small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.csethead .btn {
+  flex: none;
+  padding-inline: 14px;
+}
+.csethead em,
+.gset small em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--gr);
+}
 .gears.three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -479,6 +514,10 @@ span.fit {
   opacity: 0;
   animation: p-ember 2s steps(9) infinite;
 }
+.aura .run {
+  animation-name: p-run;
+  animation-timing-function: steps(1);
+}
 .aura .glint {
   animation-name: p-glint;
   animation-timing-function: steps(1);
@@ -544,6 +583,17 @@ span.fit {
   100% {
     opacity: 0;
     transform: translate(calc(var(--p) * 1), calc(var(--p) * 3));
+  }
+}
+@keyframes p-run {
+  0% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0.45;
+  }
+  28% {
+    opacity: 0;
   }
 }
 /* a glint shows for a moment, then rests */

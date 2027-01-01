@@ -2,6 +2,8 @@
 // They work like the ones in moves.js. snd plays the move's sound: t is now, at is when the blow lands, in seconds.
 // Loaded after moves.js and gear.js.
 
+// A weapon can also have sky: [color, strength], which darkens the scene behind the fighters.
+
 // How far between two times p is, going up and down again: 0, then 1 halfway, then 0.
 const fxBump = (p, a, b) => Math.sin(fxCl(p, a, b) * Math.PI);
 
@@ -387,6 +389,7 @@ SETS.push(
   {
     id: "mage",
     cls: "Mage",
+    tier: 2,
     name: "Archmage",
     move: "Falling Stars",
     kit: { hat: "m_hat", armor: "m_arm", held: "m_wep" },
@@ -436,6 +439,7 @@ SETS.push(
   {
     id: "starfarer",
     cls: "Starfarer",
+    tier: 2,
     name: "Void Captain",
     move: "Orbital Strike",
     kit: { hat: "f_hat", armor: "f_arm", held: "f_wep" },
@@ -499,6 +503,7 @@ SETS.push(
   {
     id: "sage",
     cls: "Sage",
+    tier: 2,
     name: "Mountain Hermit",
     move: "Hand of the Mountain",
     kit: { hat: "s_hat", armor: "s_arm", held: "s_wep" },
@@ -543,6 +548,7 @@ SETS.push(
   {
     id: "scholar",
     cls: "Scholar",
+    tier: 2,
     name: "Mad Alchemist",
     move: "Chain Reaction",
     kit: { hat: "c_hat", armor: "c_arm", held: "c_wep" },
@@ -611,6 +617,7 @@ SETS.push(
   {
     id: "chronicler",
     cls: "Chronicler",
+    tier: 2,
     name: "Lost Legion",
     move: "Spears of the Fallen",
     kit: { hat: "h_hat", armor: "h_arm", held: "h_wep" },
@@ -663,6 +670,7 @@ SETS.push(
   {
     id: "bard",
     cls: "Bard",
+    tier: 2,
     name: "Star of the Stage",
     move: "Grand Finale",
     kit: { hat: "b_hat", armor: "b_arm", held: "b_wep" },
@@ -725,6 +733,7 @@ SETS.push(
   {
     id: "tactician",
     cls: "Tactician",
+    tier: 2,
     name: "Warlord",
     move: "Checkmate",
     kit: { hat: "t_hat", armor: "t_arm", held: "t_wep" },
@@ -774,6 +783,7 @@ SETS.push(
   {
     id: "wanderer",
     cls: "Wanderer",
+    tier: 2,
     name: "Wild Hunt",
     move: "Night of the Hunt",
     kit: { hat: "w_hat", armor: "w_arm", held: "w_wep" },

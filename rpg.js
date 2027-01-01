@@ -627,7 +627,8 @@ function nextPop() {
 let rWins = null;
 
 // The class for a book's genre.
-const classFor = (b) => (CLASSES[genreOf(b)] || CLASSES.Other)[0];
+const classOf = (genre) => (CLASSES[genre] || CLASSES.Other)[0];
+const classFor = (b) => classOf(genreOf(b));
 
 // Plays a victory, or shows it as a message when motion is reduced. end is true for the last monster in a book.
 function winScene(m, b, head, text, zone = m[2], end = false) {
@@ -867,7 +868,7 @@ function strike(id, d) {
     calm = fxCalm(),
     arm = !calm && WEAPONS[kit.held],
     spell = cls === "Mage" && !calm && !arm?.leap, // the Mage raises the staff, unless the weapon is for jumping in
-    first = arm || spell ? 800 : 300; // when the blow lands
+    first = arm || spell ? 800 + [0, 0, 0, 250, 500][GEAR_BY[kit.held]?.tier || 0] : 300; // when the blow lands. Rarer weapons take longer
   if (arm) sfx("weapon", kit.held, first / 1000);
   else sfx("attack", cls, first / 1000);
   setTimeout(() => sfx("hit"), first);
@@ -879,13 +880,13 @@ function strike(id, d) {
     setTimeout(() => {
       if (you.isConnected) you.innerHTML = heroSprite("Mage", 4, kit, true);
       document.querySelector(".bolt")?.remove();
-    }, 1000);
+    }, first + 200);
   } else if (you) {
     const jump = () => {
       you.classList.add("atk");
       setTimeout(() => you.classList.remove("atk"), 600);
     };
-    if (arm?.leap) setTimeout(jump, 350);
+    if (arm?.leap) setTimeout(jump, first - 450);
     else jump();
   }
   const land = () => {

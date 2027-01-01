@@ -250,6 +250,7 @@ const WEAPONS = {
 // ---------- companions ----------
 // How each one joins in. leap: bounds over and back. fly: swoops. spit: stays put and breathes fire.
 // Some are drawn looking left, and are turned around to face the fight: see FACES_LEFT in gear.js.
+// The newer ones say so themselves, as move in classgear.js.
 const PET_MOVE = {
   slimelet: "leap",
   cat: "leap",
@@ -264,7 +265,10 @@ const PET_MOVE = {
 function drawPet(K, id, q, home, f, t) {
   const g = GEAR_BY[id],
     left = FACES_LEFT.includes(id),
-    move = PET_MOVE[id],
+    move = PET_MOVE[id] || g.move,
+    rare = g.tier > 2, // Gold and Mythic ones leave a trail
+    col = PART_COLOR[PARTICLES[id]] || ["#ffffff", "#ffc34f"],
+    hit = g.hit || FIRE,
     rows = g.art2 && Math.floor(t / (q > 0 && q < 1 ? 110 : 550)) % 2 ? g.art2 : g.art;
   if (!(q > 0 && q < 1)) return drawArt(K, rows, home.x, home.y, 1, left);
   if (move === "spit") {
@@ -275,32 +279,43 @@ function drawPet(K, id, q, home, f, t) {
         K.ball(
           fxMix(home.x + 5, f.x, z),
           fxMix(home.y - 2, f.y, z) - Math.sin(z * 3.14) * 9,
-          2.6 - k * 0.35,
-          FIRE[Math.min(3, k >> 1)],
+          2.6 + (g.tier - 1) * 0.5 - k * 0.35,
+          hit[Math.min(3, k >> 1)],
         );
     }
+    if (q > 0.5 && q < 0.8) bite(K, f, (q - 0.5) / 0.3, g.tier, [hit[0], hit[1]]);
     return drawArt(K, rows, home.x + (q < 0.25 ? 1 : 0), home.y, 1, left);
   }
   const back = q > 0.5,
     s = back ? 1 - (q - 0.5) * 2 : q * 2,
     lift = move === "leap" ? Math.sin(s * 3.14) * 15 : Math.sin(s * 3.14) * 9 + Math.sin(s * 12) * 2;
+  if (rare)
+    for (let i = 1; i < 6 + g.tier * 2; i++) {
+      const z = fxCl(s - i * 0.035 * (back ? -1 : 1), 0, 1);
+      K.r(
+        fxMix(home.x, f.x - 7, z) + fxHash(i) * 4 - 2,
+        fxMix(home.y, f.y, z) - Math.sin(z * 3.14) * (move === "leap" ? 15 : 9) + fxHash(i + 9) * 7 - 3,
+        i < 5 ? 2 : 1,
+        i < 5 ? 2 : 1,
+        col[i % col.length],
+      );
+    }
   drawArt(K, rows, fxMix(home.x, f.x - 7, s), fxMix(home.y, f.y, s) - lift, 1, back !== left);
-  if (q > 0.46 && q < 0.66) bite(K, f, (q - 0.46) / 0.2);
+  if (q > 0.46 && q < 0.72) bite(K, f, (q - 0.46) / 0.26, g.tier, col);
 }
-function bite(K, f, s) {
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.047 + 0.4;
-    K.r(
-      f.x - 4 + Math.cos(a) * (3 + s * 8),
-      f.y + Math.sin(a) * (3 + s * 8),
-      2,
-      2,
-      i % 2 ? "#ffffff" : "#ffc34f",
-    );
+// Where it lands. Rarer companions hit with more.
+function bite(K, f, s, tier = 1, col = ["#ffc34f"]) {
+  const n = 4 + tier * 3;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.28 + 0.4,
+      r = 3 + s * (6 + tier * 3);
+    K.r(f.x - 4 + Math.cos(a) * r, f.y + Math.sin(a) * r, 2, 2, i % 2 ? "#ffffff" : col[i % col.length]);
   }
+  if (tier > 2) K.ring(f.x - 2, f.y, 2 + s * (8 + tier * 2), col[1] || "#ffffff", tier > 3 ? 1 : 2, 1);
 }
 
 // ---------- matching sets ----------
+// tier   how rare it is, 1 to 4, which also sets how long and how big the move is
 // kit    the pieces; each piece belongs to one set at most, and the other slots can hold anything
 // move   the finishing move's name      draw   like a weapon's, and called twice: back is true behind the monster
 // W and H are the size of the picture.
@@ -311,6 +326,7 @@ const dark = (K, W, H, a) => {
 const SETS = [
   {
     id: "wild",
+    tier: 1,
     name: "Wildwood",
     move: "Old Forest’s Grasp",
     kit: { hat: "cap", robe: "moss", held: "oak" },
@@ -350,6 +366,7 @@ const SETS = [
   },
   {
     id: "knight",
+    tier: 1,
     name: "Knight’s Oath",
     move: "Triple Slash",
     kit: { hat: "helm", robe: "crimson", held: "sword" },
@@ -382,6 +399,7 @@ const SETS = [
   },
   {
     id: "delver",
+    tier: 1,
     name: "Cave Delver",
     move: "Bat Swarm",
     kit: { hat: "candle", held: "torch", pet: "bat" },
@@ -411,6 +429,7 @@ const SETS = [
   },
   {
     id: "storm",
+    tier: 2,
     name: "Northern Storm",
     move: "Thunderfall",
     kit: { hat: "horns", held: "axe", pet: "raven" },
@@ -457,6 +476,7 @@ const SETS = [
   },
   {
     id: "tide",
+    tier: 3,
     name: "Deep Tide",
     move: "Frozen Wave",
     kit: { robe: "tide", held: "frost", pet: "slimelet" },
@@ -489,6 +509,7 @@ const SETS = [
   },
   {
     id: "night",
+    tier: 2,
     name: "Night Scribe",
     move: "Moonlit Verse",
     kit: { hat: "owlhood", held: "quill", pet: "owl" },
@@ -525,6 +546,7 @@ const SETS = [
   },
   {
     id: "grave",
+    tier: 2,
     name: "The Reaper",
     move: "Soul Harvest",
     kit: { hat: "bone", held: "scythe", pet: "wisp" },
@@ -555,6 +577,7 @@ const SETS = [
   },
   {
     id: "royal",
+    tier: 3,
     name: "Royal Treasury",
     move: "Coin Storm",
     kit: { hat: "crown", robe: "gilded", pet: "mimic" },
@@ -580,6 +603,7 @@ const SETS = [
   },
   {
     id: "dragon",
+    tier: 4,
     name: "Dragonfire",
     move: "Dragon’s Breath",
     kit: { hat: "dragonhelm", held: "dragonblade", pet: "drake" },
@@ -680,10 +704,11 @@ function strikeFx(id, kit, first) {
   cv.style.cssText = `width:${W * S}px;height:${H * S}px`;
   field.append(cv);
   const c = cv.getContext("2d"),
-    K = Object.assign(fxKit(c, W, H), { pal: gearPal(GEAR_BY[kit.held], kit) }),
+    K = Object.assign(fxKit(c, W, H), { pal: gearPal(GEAR_BY[kit.held], kit), held: kit.held }),
     w = WEAPONS[kit.held],
     from = first - 60, // the companion sets off as the blow lands
-    T = pet ? from + 900 : first + 200;
+    tier = GEAR_BY[kit.held]?.tier || 0,
+    T = Math.max(pet ? from + 900 : 0, first + 200 + tier * 60);
   // The one standing by the hero goes while the drawn one is away. It's looked up each time, because the Mage's
   // casting pose replaces it halfway through.
   const hide = (on) => document.querySelector("#you .pet")?.classList.toggle("away", on);
@@ -697,8 +722,9 @@ function strikeFx(id, kit, first) {
       return;
     }
     c.clearRect(0, 0, W, H);
+    if (w?.sky && t < first) veil(K, w.sky[0], w.sky[1] * 0.6 * fxCl(t / first, 0, 0.25));
     if (w && t < first) w.draw(K, t / first, h, f, t);
-    if (w && t >= first) K.ring(f.x, f.y, 3 + fxCl(t, first, first + 200) * 14, w.c[1], 2, 1);
+    if (w && t >= first) grandHit(K, f.x, f.y, fxCl(t, first, first + 200 + tier * 60), w.c, tier, 0.62);
     if (pet && t > from) {
       hide(true);
       drawPet(K, kit.pet, fxCl(t, from, from + 850), home, f, t);
@@ -730,27 +756,22 @@ function watchMove(kit, head, text) {
 
 let setsAll = false; // whether the whole list of sets is open
 
-function setsHTML(all, kit, cls) {
+function setsHTML(all, kit) {
   const by = Object.fromEntries(all.map((g) => [g.id, g])),
     worn = wornSet(kit),
-    rows = SETS.filter((s) => !s.cls || s.cls === cls)
+    rows = SETS.filter((s) => !s.cls) // a class's own sets are shown with its gear
       .map((s) => {
         const ps = Object.values(s.kit).map((id) => by[id]);
         return { s, ps, own: ps.filter((g) => g.own).length, hide: ps.some((g) => g.secret) };
       })
-      .sort(
-        (a, b) =>
-          (b.s === worn) - (a.s === worn) ||
-          !!b.s.cls - !!a.s.cls ||
-          b.own / b.ps.length - a.own / a.ps.length,
-      ),
+      .sort((a, b) => (b.s === worn) - (a.s === worn) || b.own / b.ps.length - a.own / a.ps.length),
     show = setsAll ? rows : rows.slice(0, 3);
-  return `<section class="win"><div class="wh"><h2>Matching sets</h2><span>${rows.filter((r) => r.own === r.ps.length).length} of ${rows.length}</span></div>
+  return `<section class="win"><div class="wh"><h2>Sets for every class</h2><span>${rows.filter((r) => r.own === r.ps.length).length} of ${rows.length}</span></div>
     <p class="gsay">Wear a whole set, and every monster you beat falls to its finishing move.</p>
     ${show
       .map(
         ({ s, ps, own, hide }) =>
-          `<div class="gset ${s === worn ? "worn" : ""}"><span class="minis" aria-hidden="true">${ps.map((g) => `<span class="mini gearbox gr${g.tier} ${g.own ? "own" : ""}">${g.secret ? `<b class="qm">?</b>` : gearArt(g, { hat: 2, armor: 2, robe: 3, held: 2, pet: 3 }[g.slot])}</span>`).join("")}</span><div><b>${hide ? "???" : s.name}</b><small>${hide ? "Hides a piece you haven't found" : s.move}</small><small>${s === worn ? "Wearing it" : `${own} of ${ps.length} pieces`}</small></div>${
+          `<div class="gset ${s === worn ? "worn" : ""}"><span class="minis" aria-hidden="true">${ps.map((g) => `<span class="mini gearbox gr${g.tier} ${g.own ? "own" : ""}">${g.secret ? `<b class="qm">?</b>` : gearArt(g, { hat: 2, armor: 2, robe: 3, held: 2, pet: 3 }[g.slot])}</span>`).join("")}</span><div><b>${hide ? "???" : s.name}</b><small>${hide ? "Hides a piece you haven't found" : `<em class="gr${s.tier}">${GRADES[s.tier].name}</em> ${s.move}`}</small><small>${s === worn ? "Wearing it" : `${own} of ${ps.length} pieces`}</small></div>${
             hide
               ? ""
               : own === ps.length && s !== worn

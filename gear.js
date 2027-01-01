@@ -661,7 +661,7 @@ const GEAR = [
     ],
   },
 ];
-GEAR.push(...CLASS_GEAR);
+GEAR.push(...CLASS_GEAR, ...MORE_PETS);
 const GEAR_BY = Object.fromEntries(GEAR.map((g) => [g.id, g]));
 const SLOTS = { hat: "Hats", armor: "Armor", robe: "Robes", held: "Weapons", pet: "Companions" };
 const SLOT_ONE = { hat: "Hat", armor: "Armor", robe: "Robe", held: "Weapon", pet: "Companion" };
@@ -687,7 +687,7 @@ const RARITY = [
   ["crown", "ember", "gilded", "frost", "scythe", "owl"],
   ["dragonhelm", "night", "dragonblade", "drake"],
 ];
-// Class pieces carry their own.
+// Class pieces and the newer companions carry their own.
 RARITY.forEach((ids, n) => ids.forEach((id) => (GEAR_BY[id].tier = n)));
 
 // ---------- particles ----------
@@ -704,7 +704,7 @@ const PARTICLES = {
   scythe: "wisp",
   owl: "feather",
 };
-CLASS_GEAR.forEach((g) => g.dust && (PARTICLES[g.id] = g.dust));
+GEAR.forEach((g) => g.dust && (PARTICLES[g.id] = g.dust));
 const PART_COLOR = {
   ember: ["#ffe9a0", "#ffc34f", "#e8703f", "#ad4332"],
   glint: ["#ffffff", "#ffe9a0", "#ffc34f"],
@@ -712,7 +712,14 @@ const PART_COLOR = {
   snow: ["#ffffff", "#9fe3ee", "#3f9ec0"],
   wisp: ["#d9b8ff", "#a47fc4", "#744a94"],
   feather: ["#ded2b4", "#a57a50"],
+  leaf: ["#93b56a", "#66895a", "#ffc34f"],
+  petal: ["#ffffff", "#f3a0a4", "#d34f6a"],
+  spark: ["#ffffff", "#9fe3ee", "#7bd0ff"],
+  sand: ["#ffe9a0", "#ded2b4", "#bd8c43"],
+  void: ["#d29bff", "#7a3fc0", "#3d1f66"],
 };
+// These move like one of the kinds in social.css.
+const PART_MOVE = { leaf: "feather", petal: "feather", spark: "glint", sand: "snow", void: "wisp" };
 // Where a piece's particles start, in the hero's own pixels: left, top, width, height.
 const PART_AT = {
   hat: [6, -3, 12, 6],
@@ -729,15 +736,26 @@ function auraHTML(kit, px) {
       kind = PARTICLES[g?.id];
     if (!kind) continue;
     const [x, y, w, t] = PART_AT[slot],
-      n = g.tier === 4 ? 8 : 5,
+      n = g.tier === 4 ? 9 : 5,
       col = PART_COLOR[kind];
     for (let i = 0; i < n; i++) {
       const X = x + ((i * 7 + 3) % w),
         Y = y + ((i * 5 + 2) % t),
         d = 1.5 + ((i * 3) % 5) * 0.35; // seconds, all a little different so they never move together
-      h += `<i class="${kind}" style="left:${X * px}px;top:${Y * px}px;background:${col[i % col.length]};animation-duration:${d.toFixed(2)}s;animation-delay:-${((i * d) / n).toFixed(2)}s"></i>`;
+      h += `<i class="${PART_MOVE[kind] || kind}" style="left:${X * px}px;top:${Y * px}px;background:${col[i % col.length]};animation-duration:${d.toFixed(2)}s;animation-delay:-${((i * d) / n).toFixed(2)}s"></i>`;
     }
   }
+  // a whole Gold or Mythic set: lights run in a circle around the hero's feet, two circles for Mythic
+  const set = wornSet(kit);
+  if (set?.tier > 2)
+    for (let k = 0; k < set.tier - 2; k++) {
+      const n = 14 + k * 6;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2,
+          lap = 1.6 + k * 0.8;
+        h += `<i class="run" style="left:${Math.round(12 + Math.cos(a) * (12 + k * 3)) * px}px;top:${Math.round(22.5 + Math.sin(a) * (2.6 + k)) * px}px;background:${set.c[i % 2]};animation-duration:${lap}s;animation-delay:-${(((k ? i : n - i) / n) * lap).toFixed(2)}s"></i>`;
+      }
+    }
   return h ? `<span class="aura" style="--p:${px}px" aria-hidden="true">${h}</span>` : "";
 }
 
@@ -900,7 +918,7 @@ async function dressHero(src, cls, fit, kit) {
     }
     if (hat) {
       const rows = gearRows(hat, alt);
-      put(hat, rows, hx - hat.mid, hy - rows.length + 1, f);
+      put(hat, rows, hx - hat.mid, hy - rows.length + 1 + (hat.sink || 0), f);
     }
   }
   return cv.toDataURL();
@@ -926,8 +944,11 @@ function gearState(s) {
     let own, have, n, desc, secret, unit;
     if (kind === "cls") {
       // experience from that class's genre, whatever it takes to reach the level
-      have = (s.skills || []).filter((k) => k.name === g.cls).reduce((a, k) => a + k.x, 0);
-      [n, desc, unit] = [need(v), `Reach level ${v} as a ${g.cls}`, "XP"];
+      const who = g.cls || g.from;
+      have = (s.skills || []).filter((k) => k.name === who).reduce((a, k) => a + k.x, 0);
+      [n, desc, unit] = [need(v), `Reach level ${v} as a ${who}`, "XP"];
+      // once earned it stays, even if the level it takes changes later
+      if (settings.rpg?.kit?.seen?.includes(g.id)) have = Math.max(have, n);
     } else if (kind === "lvl") [have, n, desc] = [s.lvl, v, `Reach level ${v}`];
     else if (kind === "boss") [have, n, desc] = [bosses, v, v === 1 ? "Beat a boss" : `Beat ${v} bosses`];
     else {
@@ -1089,6 +1110,19 @@ function gearTile(x, kit, fresh) {
   return `<button type="button" class="gearbox gr${x.tier} ${x.own ? "own" : ""} ${on ? "worn" : ""} ${gearPick === x.id ? "chosen" : ""}" data-k="${x.id}" aria-pressed="${on}" aria-label="${x.secret ? "Secret gear" : `${x.name}, ${GRADES[x.tier].name}${x.own ? "" : ", not earned yet"}`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x)}${on ? `<em aria-hidden="true">✓</em>` : fresh.includes(x.id) ? `<em class="new">New</em>` : ""}${!x.own && !x.secret && x.have > 0 ? `<span class="mbar"><i style="width:${Math.round((x.have / x.n) * 100)}%"></i></span>` : ""}</button>`;
 }
 
+// One of a class's four sets: its name and finishing move, a button to wear or watch it, and its pieces.
+function classSet(x, own, kit, fresh) {
+  const ps = ["hat", "armor", "held"].map((k) => own.find((g) => g.id === x.kit[k])),
+    got = ps.filter((g) => g.own).length,
+    on = wornSet(kit) === x;
+  return `<div class="cset gr${x.tier}"><div class="csethead"><div><b>${x.name}</b><small><em>${GRADES[x.tier].name}</em> ${on ? "Wearing it" : `${got} of 3`}</small></div>${
+    got === 3 && !on
+      ? `<button class="btn primary" type="button" data-gm="wear" data-id="${x.id}">Wear</button>`
+      : ""
+  }<button class="btn" type="button" data-gm="set" data-id="${x.id}" aria-label="Watch ${x.move}">Watch</button></div>
+    <div class="gears three">${ps.map((g) => gearTile(g, kit, fresh)).join("")}</div></div>`;
+}
+
 function renderGear() {
   const el = document.getElementById("v-gear"),
     s = rpgState(),
@@ -1108,7 +1142,7 @@ function renderGear() {
   if (GEAR_BY[gearPick]?.slot !== gearSlot || !fitsClass(GEAR_BY[gearPick], cls))
     gearPick = kit[gearSlot] || (gearSlot === "armor" ? all.find((g) => g.slot === "armor").id : null);
   const own = all.filter((g) => g.cls),
-    mine = all.filter((g) => !g.cls && g.slot === gearSlot),
+    mine = all.filter((g) => !g.cls && g.slot === gearSlot).sort((a, b) => a.tier - b.tier),
     have = (l) => l.filter((x) => x.own).length,
     lvl = Math.max(1, ...s.skills.filter((k) => k.name === cls).map((k) => k.l)),
     row = el.querySelector(".classes"),
@@ -1124,8 +1158,11 @@ function renderGear() {
       all,
     )}</div></section>
     <section class="win"><div class="wh"><h2>${cls} gear</h2><span>Class level ${lvl}</span></div>
-    <p class="gsay">Only the ${cls} can wear these. Earn them by reading ${reads}.</p>
-    <div class="gears three">${own.map((x) => gearTile(x, kit, fresh)).join("")}</div></section>
+    <p class="gsay">Only the ${cls} can wear these. Levels from reading ${reads} earn Bronze and Silver. Achievements earn Gold and Mythic.</p>
+    ${SETS.filter((x) => x.cls === cls)
+      .sort((a, b) => a.tier - b.tier)
+      .map((x) => classSet(x, own, kit, fresh))
+      .join("")}</section>
     ${mine.length ? `<section class="win"><div class="wh"><h2>${SLOTS[gearSlot]} for every class</h2><span>${have(mine)} of ${mine.length}</span></div><div class="gears">${mine.map((x) => gearTile(x, kit, fresh)).join("")}</div></section>` : ""}
     ${setsHTML(all, kit, cls)}
     ${fitsHTML(cls, kit)}`,
