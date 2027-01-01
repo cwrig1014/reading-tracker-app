@@ -7,6 +7,7 @@ const fxMix = (a, b, s) => a + (b - a) * s;
 
 // Draws a piece of gear from its letters, centered on x, y. size is how big each letter is, turn is in radians.
 function drawArt(K, rows, x, y, size = 1, flip = false, turn = 0) {
+  const pal = K.pal || GP; // K.pal has the colors chosen for a class weapon
   const w = rows[0].length,
     h = rows.length,
     cos = Math.cos(turn),
@@ -14,10 +15,10 @@ function drawArt(K, rows, x, y, size = 1, flip = false, turn = 0) {
     dot = turn % (Math.PI / 2) ? Math.ceil(size * 1.3) : size; // turned letters overlap a little, so no gaps show
   rows.forEach((r, j) => {
     for (let i = 0; i < w; i++) {
-      if (!GP[r[i]]) continue;
+      if (!pal[r[i]]) continue;
       const u = ((flip ? w - 1 - i : i) - (w - 1) / 2) * size,
         v = (j - (h - 1) / 2) * size;
-      K.r(x + u * cos - v * sin - size / 2, y + u * sin + v * cos - size / 2, dot, dot, GP[r[i]]);
+      K.r(x + u * cos - v * sin - size / 2, y + u * sin + v * cos - size / 2, dot, dot, pal[r[i]]);
     }
   });
 }
@@ -679,7 +680,7 @@ function strikeFx(id, kit, first) {
   cv.style.cssText = `width:${W * S}px;height:${H * S}px`;
   field.append(cv);
   const c = cv.getContext("2d"),
-    K = fxKit(c, W, H),
+    K = Object.assign(fxKit(c, W, H), { pal: gearPal(GEAR_BY[kit.held], kit) }),
     w = WEAPONS[kit.held],
     from = first - 60, // the companion sets off as the blow lands
     T = pet ? from + 900 : first + 200;
@@ -713,35 +714,43 @@ function strikeFx(id, kit, first) {
 function watchMove(kit, head, text) {
   if (fxCalm()) return toast("Your phone is set to reduce motion, so moves aren't shown.");
   const s = rpgState(),
+    cls = dressing(),
     m = BEAST[[...beastLog().keys()].pop()] || BEASTS[0];
   playFx({
     kind: "fight",
-    cls: s.cls,
+    cls,
     region: regionOf(s.lvl),
     foe: m[5],
     anim: animSrc(m[0]),
     head,
     text,
-    kit: { ...myKit(), ...kit },
+    kit: inMyColors({ ...myKit(cls), ...kit }, cls),
   });
 }
 
 let setsAll = false; // whether the whole list of sets is open
 
-function setsHTML(all, kit) {
+function setsHTML(all, kit, cls) {
   const by = Object.fromEntries(all.map((g) => [g.id, g])),
     worn = wornSet(kit),
-    rows = SETS.map((s) => {
-      const ps = Object.values(s.kit).map((id) => by[id]);
-      return { s, ps, own: ps.filter((g) => g.own).length, hide: ps.some((g) => g.secret) };
-    }).sort((a, b) => (b.s === worn) - (a.s === worn) || b.own / b.ps.length - a.own / a.ps.length),
+    rows = SETS.filter((s) => !s.cls || s.cls === cls)
+      .map((s) => {
+        const ps = Object.values(s.kit).map((id) => by[id]);
+        return { s, ps, own: ps.filter((g) => g.own).length, hide: ps.some((g) => g.secret) };
+      })
+      .sort(
+        (a, b) =>
+          (b.s === worn) - (a.s === worn) ||
+          !!b.s.cls - !!a.s.cls ||
+          b.own / b.ps.length - a.own / a.ps.length,
+      ),
     show = setsAll ? rows : rows.slice(0, 3);
-  return `<section class="win"><div class="wh"><h2>Matching sets</h2><span>${rows.filter((r) => r.own === r.ps.length).length} of ${SETS.length}</span></div>
+  return `<section class="win"><div class="wh"><h2>Matching sets</h2><span>${rows.filter((r) => r.own === r.ps.length).length} of ${rows.length}</span></div>
     <p class="gsay">Wear a whole set, and every monster you beat falls to its finishing move.</p>
     ${show
       .map(
         ({ s, ps, own, hide }) =>
-          `<div class="gset ${s === worn ? "worn" : ""}"><span class="minis" aria-hidden="true">${ps.map((g) => `<span class="mini gearbox gr${g.tier} ${g.own ? "own" : ""}">${g.secret ? `<b class="qm">?</b>` : gearArt(g, { hat: 2, robe: 3, held: 2, pet: 3 }[g.slot])}</span>`).join("")}</span><div><b>${hide ? "???" : s.name}</b><small>${hide ? "Hides a piece you haven't found" : s.move}</small><small>${s === worn ? "Wearing it" : `${own} of ${ps.length} pieces`}</small></div>${
+          `<div class="gset ${s === worn ? "worn" : ""}"><span class="minis" aria-hidden="true">${ps.map((g) => `<span class="mini gearbox gr${g.tier} ${g.own ? "own" : ""}">${g.secret ? `<b class="qm">?</b>` : gearArt(g, { hat: 2, armor: 2, robe: 3, held: 2, pet: 3 }[g.slot])}</span>`).join("")}</span><div><b>${hide ? "???" : s.name}</b><small>${hide ? "Hides a piece you haven't found" : s.move}</small><small>${s === worn ? "Wearing it" : `${own} of ${ps.length} pieces`}</small></div>${
             hide
               ? ""
               : own === ps.length && s !== worn
@@ -750,7 +759,7 @@ function setsHTML(all, kit) {
           }</div>`,
       )
       .join("")}
-    <button class="btn ghost" type="button" data-gm="all">${setsAll ? "Show fewer" : `Show all ${SETS.length} sets`}</button></section>`;
+    <button class="btn ghost" type="button" data-gm="all">${setsAll ? "Show fewer" : `Show all ${rows.length} sets`}</button></section>`;
 }
 
 // data-gm says what to do.
@@ -764,12 +773,12 @@ document.addEventListener("click", (e) => {
   if (d.gm === "piece") {
     const g = GEAR_BY[d.id];
     return watchMove(
-      { hat: null, robe: null, [g.slot]: g.id, ...(g.slot === "pet" ? { held: null } : {}) },
+      { hat: null, armor: null, robe: null, [g.slot]: g.id, ...(g.slot === "pet" ? { held: null } : {}) },
       g.name,
       g.slot === "pet" ? "Joins every attack" : "Its own attack",
     );
   }
   const s = SETS.find((x) => x.id === d.id);
   if (d.gm === "set") watchMove(s.kit, s.move, `${s.name} set`);
-  else gearWear({ ...myKit(), ...s.kit });
+  else gearWear({ ...myKit(dressing()), ...s.kit });
 });

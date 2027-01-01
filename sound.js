@@ -221,6 +221,8 @@ const SFX = {
   },
   // each weapon's attack. at is when it lands, in seconds
   weapon(K, t, id, at) {
+    const own = WEAPONS[id]?.snd; // class weapons bring their own sound: see classmoves.js
+    if (own) return own(K, t, at);
     const end = t + at;
     if (id === "torch" || id === "dragonblade") {
       const big = id === "dragonblade";
@@ -273,6 +275,8 @@ const SFX = {
       d: 0.22,
     });
     K.tone({ t, f: 55, to: 110, d: at, v: 0.24, wave: "triangle", fall: false });
+    const own = SETS.find((s) => s.id === id)?.snd;
+    if (own) return own(K, t, at);
     const v = (k, kind, p) => VOICE[kind](K, t + at * k, p);
     if (id === "dragon") v(0.3, "dragon", 1);
     else if (id === "delver") [0.2, 0.4, 0.6].forEach((k, i) => v(k, "flutter", 1.1 + i * 0.15));

@@ -134,6 +134,17 @@ function cleanSettings(x) {
         ? {
             kit: {
               on: cleanKit(r.kit.on),
+              // what each class wears, and the colors picked for class pieces
+              by: Object.fromEntries(
+                Object.values(CLASSES).flatMap(([c]) =>
+                  r.kit.by?.[c] ? [[c, cleanKit(r.kit.by[c], c)]] : [],
+                ),
+              ),
+              col: Object.fromEntries(
+                Object.entries(bkObj(r.kit.col)).filter(
+                  ([g, c]) => Object.hasOwn(GEAR_BY, g) && typeof c === "string" && Object.hasOwn(TINTS, c),
+                ),
+              ),
               ...Object.fromEntries(
                 ["seen", "new"].map((k) => [
                   k,
@@ -141,8 +152,8 @@ function cleanSettings(x) {
                 ]),
               ),
               fits: (Array.isArray(r.kit.fits) ? r.kit.fits : [])
-                .map(cleanKit)
-                .filter((f) => Object.keys(f).length)
+                .map((f) => cleanKit(f))
+                .filter((f) => kitIds(f).length)
                 .slice(0, FITS),
             },
           }

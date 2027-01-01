@@ -591,10 +591,11 @@ async function nextFx() {
     C = [...(FXC[x.cls] || FXC.Wanderer)],
     cls = FXC[x.cls] ? x.cls : "Wanderer",
     // gear can change the fight (see moves.js): a weapon's own attack, or a whole set's finishing move, which takes longer
-    kit = x.kit || myKit(),
+    kit = x.kit || myKit(cls),
     set = x.kind === "fight" ? wornSet(kit) : null,
     arm = set || WEAPONS[kit.held],
     late = set ? 1300 : 0;
+  K.pal = gearPal(GEAR_BY[kit.held], kit);
   if (arm) C.splice(0, 2, ...arm.c);
   const [bg, hero, foe, strip, hs] = await Promise.all([
     fxImg(ART.bg[x.region]),

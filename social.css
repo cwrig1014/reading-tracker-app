@@ -31,8 +31,8 @@
 .stage > div {
   align-self: stretch;
   display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 8px;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
   padding: 8px 0 8px 8px;
   z-index: 1;
 }
@@ -110,6 +110,87 @@
 .eqslot.gr4,
 .gearbox.gr4 {
   --gr: #a56bf5;
+}
+
+/* the classes to dress, in a row that scrolls sideways */
+.classes {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 calc(var(--pad, 15px) * -1);
+  padding: 0 var(--pad, 15px) 4px;
+  scrollbar-width: none;
+}
+.classes::-webkit-scrollbar {
+  display: none;
+}
+.classes button {
+  position: relative;
+  flex: none;
+  width: 76px;
+  padding: 2px 0 6px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font: inherit;
+  color: #b9c2e6;
+  background: #1a2148;
+  border: 2px solid #35407a;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.classes small {
+  font-size: 13px;
+  color: inherit;
+}
+.classes [aria-pressed="true"] {
+  color: #fff;
+  background: #35407a;
+  border-color: #f0b63c;
+}
+.classes .alert::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e8503f;
+}
+
+/* a class piece's colors */
+.tints {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+}
+.tints button {
+  height: 40px;
+  padding: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  overflow: hidden;
+  border: 2px solid #0f1330;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tints [aria-pressed="true"] {
+  outline: 2px solid #f0b63c;
+  outline-offset: 1px;
+}
+.tintname {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.wardrobe [role="status"] {
+  display: grid;
+  gap: 10px;
+}
+.gears.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* the picked piece */
@@ -258,8 +339,22 @@
   flex-direction: column;
   gap: 6px;
 }
+.gbtns .btn {
+  padding-inline: 14px;
+  min-width: 0;
+}
 .gbtns:empty {
   display: none;
+}
+
+.gearinfo > .gbtns {
+  flex: none;
+}
+@media (max-width: 359px) {
+  .gearinfo > .gbtns {
+    flex: 1 1 100%;
+    flex-direction: row;
+  }
 }
 
 /* matching sets */

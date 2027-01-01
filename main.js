@@ -397,6 +397,8 @@ function mergeSettings(other, mine) {
             kit: {
               ...x.kit,
               ...y.kit,
+              by: { ...x.kit?.by, ...y.kit?.by },
+              col: { ...x.kit?.col, ...y.kit?.col },
               seen: [...new Set([...(x.kit?.seen || []), ...(y.kit?.seen || [])])],
             },
           }

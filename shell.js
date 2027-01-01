@@ -109,11 +109,12 @@ function dress() {
   } else if (!lab && bar) bar.remove();
   if (hd.hidden) return;
   const s = rpgState(),
-    k = s.lvl + s.cls + Object.values(myKit());
+    kit = myKit(s.cls),
+    k = s.lvl + s.cls + JSON.stringify(kit);
   if (hd.dataset.k !== k) {
     hd.dataset.k = k;
     hd.style.backgroundImage = `url(${ART.bg[regionOf(s.lvl)]})`;
-    document.getElementById("hdHero").innerHTML = heroSprite(s.cls, 3, myKit());
+    document.getElementById("hdHero").innerHTML = heroSprite(s.cls, 3, kit);
     hd.querySelector(".eyebrow").textContent = `Level ${s.lvl} ${s.cls}`;
   }
   hd.querySelector("#hdXp i").style.width = ((s.xp - s.lo) / (s.hi - s.lo)) * 100 + "%";

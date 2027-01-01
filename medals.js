@@ -1895,10 +1895,12 @@ function achievements(x) {
   secret(
     "style",
     "Dressed to Kill",
-    "Wear gear in all four slots",
+    "Wear a hat, a robe, a weapon and a companion",
     "coat",
     2,
-    Object.keys(myKit()).length === 4,
+    [settings.rpg?.kit?.on, ...Object.values(settings.rpg?.kit?.by || {})].some((k) =>
+      ["hat", "robe", "held", "pet"].every((slot) => cleanKit(k)[slot]),
+    ),
     "Look the part.",
   );
   secret(
@@ -1996,12 +1998,21 @@ function achievements(x) {
   );
 
   // gear is earned from the ones above, so it's counted last
-  const gear = gearState({ lvl, ach: out }).filter((g) => g.own).length;
+  const mine = gearState({ lvl, skills, ach: out }).filter((g) => g.own),
+    shared = GEAR.filter((g) => !g.cls).length; // the ones every class can wear
   group = "Monsters and gear";
   hidden = false;
-  add("g8", "Well Equipped", "Earn 8 pieces of gear", "armor", 1, gear, 8);
-  add("g20", "Full Plate", "Earn 20 pieces of gear", "knight", 3, gear, 20);
-  add("g32", "Royal Armory", `Earn all ${GEAR.length} pieces of gear`, "king", 4, gear, GEAR.length);
+  add("g8", "Well Equipped", "Earn 8 pieces of gear", "armor", 1, mine.length, 8);
+  add("g20", "Full Plate", "Earn 20 pieces of gear", "knight", 3, mine.length, 20);
+  add(
+    "g32",
+    "Royal Armory",
+    `Earn all ${shared} pieces of gear that every class can wear`,
+    "king",
+    4,
+    mine.filter((g) => !g.cls).length,
+    shared,
+  );
   out.splice(gearAt, 0, ...out.splice(-3));
   return out;
 }

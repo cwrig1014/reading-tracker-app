@@ -82,7 +82,7 @@ function myCard() {
     weekOf,
     books: list("done").length,
     pages: Math.round(pages),
-    kit: myKit(),
+    kit: myKit(s.cls),
     reading:
       act && settings.social.book
         ? { ...book(act), pct: totalOf(act) ? Math.round(((act.current || 0) / totalOf(act)) * 100) : 0 }
@@ -143,7 +143,7 @@ function cleanCard(x) {
     weekOf: bkDay(x.weekOf) || "",
     books: n(x.books, 1e5),
     pages: n(x.pages, 1e8),
-    kit: cleanKit(x.kit),
+    kit: cleanKit(x.kit, HERO_ANIM[x.cls] ? x.cls : "Wanderer"),
     reading: r && { ...r, pct: n(x.reading.pct, 100) },
     recs: (Array.isArray(x.recs) ? x.recs : [])
       .slice(0, REC_MAX)
@@ -345,7 +345,7 @@ const endAsk = (p) =>
 function friendDetail(p) {
   const c = (n, t) => `<div><b>${n.toLocaleString()}</b><small>${t}</small></div>`,
     pet = GEAR_BY[p.kit.pet],
-    wears = Object.values(p.kit).map((id) => GEAR_BY[id].name);
+    wears = kitIds(p.kit).map((id) => GEAR_BY[id].name);
   return `<div class="matebox"><div class="matetop"><div class="mirror z${regionOf(p.lvl)}">${heroSprite(p.cls, 4, p.kit, !!pet)}</div><div class="nums">${c(p.books, p.books === 1 ? "book read" : "books read")}${c(p.pages, "pages read")}${c(p.recs.length, p.recs.length === 1 ? "pick" : "picks")}</div></div>
     ${p.reading ? `<div class="nowread">${coverHTML(p.reading, "s", "")}<div><small>Reading now</small><b>${esc(p.reading.title)}</b><small>${esc(p.reading.author)}${p.reading.pct ? `${p.reading.author ? ", " : ""}${p.reading.pct}% in` : ""}</small></div></div>` : ""}
     ${wears.length ? `<p class="wears">Gear: ${wears.join(", ")}</p>` : ""}${endAsk(p) || fBtn("end", "Remove friend", "ghost", `data-id="${esc(p.id)}"`)}</div>`;

@@ -462,10 +462,10 @@ function renderHome() {
     say = "No foe in sight. Start a book to begin your next battle.";
     ask2 = `<button class="btn primary" type="button" data-act="openAdd" data-status="reading">Start a book</button>`;
   }
-  if (s.cls === "Mage") heroStrip("Mage", myKit(), true); // dress the casting pose too, so the first attack has it ready
+  if (s.cls === "Mage") heroStrip("Mage", myKit("Mage"), true); // dress the casting pose too, so the first attack has it ready
   let h = `<section class="arena"><div class="field z${zone}"><span class="ground g1"></span><span class="ground g2"></span>${them}
     <div class="campfire">${s.today ? `<span class="fire">${img(ART.f[0], 2)}${img(ART.f[1], 2)}</span>` : img(ART.f[2], 2)}<span>${s.today ? `${s.streak.cur}-day streak` : "Not yet today"}</span></div>
-    <span class="fighter you" id="you">${heroSprite(s.cls, 4, myKit(), true)}</span>
+    <span class="fighter you" id="you">${heroSprite(s.cls, 4, myKit(s.cls), true)}</span>
     <div class="plate2 us"><div class="ln"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b>Lv&nbsp;${s.lvl}</b></div><div class="gauge xpg">XP<i role="img" aria-label="${Math.round(pct)}% of the way to level ${s.lvl + 1}"><u id="xpfill" style="width:${pct}%"></u></i></div><div class="ln"><span>${(s.hi - s.xp).toLocaleString()} to level ${s.lvl + 1}</span></div></div></div>
     <div class="talk"><p class="say" role="status">${say}</p>${ask2}</div>${below}</section>`;
   if (lab) h += labPanel(s);
@@ -509,7 +509,7 @@ function renderHero() {
   const el = document.getElementById("v-hero"),
     s = rpgState();
   if (rBeast) return paint(el, beastPage(s));
-  const kit = myKit(),
+  const kit = myKit(s.cls),
     own = gearState(s).filter((g) => g.own).length;
   let h = `<section class="win"><div class="mirror z${regionOf(s.lvl)}">${heroSprite(s.cls, 5, kit, true)}</div>
     <div class="wh"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b class="lv">Lv ${s.lvl}</b></div>
@@ -715,7 +715,7 @@ function rpgCheck() {
         snd: "level",
         head: `Level up! ${x.head}`,
         text: x.text,
-        art: tile(heroSprite(s.cls, 3, myKit()), n),
+        art: tile(heroSprite(s.cls, 3, myKit(s.cls)), n),
       });
     else playFx(x);
   }
@@ -863,7 +863,7 @@ function battleInView(f) {
 function strike(id, d) {
   const you = document.getElementById("you"),
     { cls } = rpgState(),
-    kit = myKit(),
+    kit = myKit(cls),
     calm = fxCalm(),
     arm = !calm && WEAPONS[kit.held],
     spell = cls === "Mage" && !calm && !arm?.leap, // the Mage raises the staff, unless the weapon is for jumping in
@@ -877,7 +877,7 @@ function strike(id, d) {
       strip8(heroStrip("Mage", kit, true), 24, 24, 4, "once") + (kit.pet ? petHTML(kit.pet, 4) : "");
     if (!arm) you.insertAdjacentHTML("afterend", `<span class="bolt"></span>`);
     setTimeout(() => {
-      if (you.isConnected) you.innerHTML = heroSprite("Mage", 4, myKit(), true);
+      if (you.isConnected) you.innerHTML = heroSprite("Mage", 4, kit, true);
       document.querySelector(".bolt")?.remove();
     }, 1000);
   } else if (you) {
