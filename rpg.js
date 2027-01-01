@@ -511,7 +511,7 @@ function renderHero() {
   if (rBeast) return paint(el, beastPage(s));
   const kit = myKit(s.cls),
     own = gearState(s).filter((g) => g.own).length;
-  let h = `<section class="win"><div class="mirror z${regionOf(s.lvl)}">${heroSprite(s.cls, 5, kit, true)}</div>
+  let h = `<section class="win"><button type="button" class="mirror z${regionOf(s.lvl)}" data-cu="hero" aria-label="Close-up of your hero">${heroSprite(s.cls, 5, kit, true)}${ZOOM}</button>
     <div class="wh"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b class="lv">Lv ${s.lvl}</b></div>
     <div class="herolvl">${seg(s.xp - s.lo, s.hi - s.lo)}<small>${(s.hi - s.xp).toLocaleString()} XP to level ${s.lvl + 1}</small></div>
     <button class="btn ${settings.rpg?.kit?.fresh ? "alert" : ""}" type="button" data-tab="gear">Change gear <small>${own} of ${GEAR.length}</small></button></section>`;
@@ -567,7 +567,7 @@ function beastInfo(m, met) {
     now = l.find((x) => x.st === "now"),
     fled = l.find((x) => x.st === "fled"),
     in_ = [...new Set(won.map((x) => x.b.title))];
-  return `<div class="binfo" role="status"><b>${m[1]}${m[3] ? " · Boss" : ""}</b>${m[4]}${won.length ? `<small>Defeated${won.length > 1 ? ` ${won.length} times` : ""} in ${esc(in_.slice(-2).join(" and "))}</small>` : ""}${now ? `<small>${now.last && beaten(now.b) < lesser(now.b) ? "Waits at the end of" : "Fighting now in"} ${esc(now.b.title)}</small>` : ""}${fled ? `<small>Got away in ${esc(fled.b.title)}</small>` : ""}${won.length ? `<button class="btn" type="button" data-g="replay" data-id="${m[0]}" data-book="${won[won.length - 1].id}">Watch the win</button>` : ""}</div>`;
+  return `<div class="binfo" role="status"><b>${m[1]}${m[3] ? " · Boss" : ""}</b>${m[4]}${won.length ? `<small>Defeated${won.length > 1 ? ` ${won.length} times` : ""} in ${esc(in_.slice(-2).join(" and "))}</small>` : ""}${now ? `<small>${now.last && beaten(now.b) < lesser(now.b) ? "Waits at the end of" : "Fighting now in"} ${esc(now.b.title)}</small>` : ""}${fled ? `<small>Got away in ${esc(fled.b.title)}</small>` : ""}<div class="bbtns"><button class="btn" type="button" data-cu="beast" data-id="${m[0]}" aria-label="Close-up of ${m[1]}">Close-up</button>${won.length ? `<button class="btn" type="button" data-g="replay" data-id="${m[0]}" data-book="${won[won.length - 1].id}">Watch the win</button>` : ""}</div></div>`;
 }
 
 // The full bestiary, region by region.

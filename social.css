@@ -265,12 +265,12 @@
   height: 78px;
   display: grid;
   place-items: center;
-  background: #0f1330;
+  background: #2b3564;
   border: 2px solid var(--gr);
   border-radius: 6px;
 }
 .gpic.own {
-  background: #2b3564;
+  background: #37437c;
 }
 .gpic svg {
   max-width: 60px;
@@ -292,7 +292,7 @@
   overflow: hidden;
   border: none;
   border-radius: 6px;
-  background: #0f1330;
+  background: #232b58;
   color: #8d98c4;
   cursor: pointer;
 }
@@ -307,7 +307,7 @@
   pointer-events: none;
 }
 .gearbox.own {
-  background: #2b3564;
+  background: #37437c;
 }
 .gearbox.own::before {
   opacity: 1;
@@ -319,10 +319,10 @@
   box-shadow: inset 0 0 0 1px #f0b63c;
 }
 .gearbox.chosen {
-  background: #46548f;
+  background: #4f5ea0;
 }
 .gearbox.chosen:not(.own) {
-  background: #1c2350;
+  background: #35407a;
 }
 .gearbox svg {
   max-width: 84%;
@@ -335,6 +335,13 @@
 }
 .gearbox:not(.own) svg {
   margin-bottom: 8px;
+}
+.gearbox .lock {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  margin: 0;
+  color: #a9b3da;
 }
 .gearbox em {
   position: absolute;
@@ -350,9 +357,10 @@
   color: #fff;
   background: #c23a2c;
 }
-/* not earned yet: only its shape */
-:is(.gearbox, .gpic):not(.own) svg {
-  filter: brightness(0) invert(0.42) sepia(0.4) hue-rotate(190deg);
+/* not earned yet: dimmed, but you can see what it is */
+.gearbox:not(.own) svg:not(.lock),
+.gpic:not(.own) svg:not(.zoom) {
+  filter: saturate(0.75) brightness(0.9);
 }
 
 @media (max-width: 359px) {
@@ -860,4 +868,185 @@ button.mate {
 .pick .have {
   max-width: 76px;
   text-align: right;
+}
+
+/* ---- the close-up ---- */
+button.mirror {
+  width: 100%;
+  padding: 0 0 14px;
+  border: none;
+  cursor: pointer;
+}
+button.gpic {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+}
+.medalzoom {
+  position: relative;
+  flex: none;
+  display: block;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.medalzoom .zoom {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  color: #fff;
+}
+.bbtns {
+  display: flex;
+  gap: 8px;
+}
+.zoom {
+  opacity: 0.75;
+}
+.mirror > .zoom,
+.gpic > .zoom {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 14px;
+  height: 14px;
+  color: #fff;
+}
+.cuname {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.cuname .zoom {
+  flex: none;
+  color: var(--muted);
+}
+.gears.three .gearbox {
+  height: 102px;
+}
+.gears.three .gearbox svg {
+  max-width: 90%;
+  max-height: 84px;
+}
+.wardrobe .wh small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.cuopen {
+  overflow: hidden;
+}
+#closeup {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(6, 8, 18, 0.86);
+}
+.cubox {
+  width: 100%;
+  max-width: 536px;
+  max-height: 100%;
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  color: #f2f0e6;
+  background: #1f2650;
+  border: 2px solid #4a5690;
+  border-radius: 8px;
+}
+.cutop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cutop > div {
+  flex: 1;
+  min-width: 0;
+}
+.cutop h2 {
+  margin: 0;
+  font: 400 26px/1.05 var(--px);
+}
+.cubox small,
+.cusay {
+  margin: 0;
+  font-size: 15px;
+  color: #c4cbe8;
+}
+.cubox em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--gr);
+}
+/* a middle tone, so black armor and white armor both stand out */
+.cuview {
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(#66739f 78%, #56628e 78%);
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+.cuview .spr {
+  margin: 24px 0 12px;
+}
+.cuview > svg {
+  margin: 14px;
+}
+.cuparts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cuparts button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 10px;
+  font: 600 15px/1 var(--body);
+  color: #d5daf0;
+  background: #2b3564;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.cuparts [aria-pressed="true"] {
+  color: #fff;
+  border-color: #f0b63c;
+}
+.cunav {
+  display: flex;
+  gap: 8px;
+}
+.cunav .btn {
+  flex: 1;
+}
+.cubox .btn {
+  color: #fff;
+  background: #35407a;
+  border-color: #5a67a3;
+}
+#closeup .gr1 {
+  --gr: #dda467;
+}
+#closeup .gr2 {
+  --gr: #dfe7f5;
+}
+#closeup .gr3 {
+  --gr: #ffc34f;
+}
+#closeup .gr4 {
+  --gr: #cda6ff;
 }

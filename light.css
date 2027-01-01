@@ -161,7 +161,7 @@
 /* gear boxes stay dark enough for pale gear to show */
 [data-theme="light"] .gearbox:not(.own),
 [data-theme="light"] .gpic:not(.own) {
-  background: #cdd3ea;
+  background: #7c87b3;
 }
 [data-theme="light"] :is(.gearbox, .gpic).own {
   background: #55618f;
@@ -170,10 +170,13 @@
   background: #3c4880;
 }
 [data-theme="light"] .gearbox.chosen:not(.own) {
-  background: #aeb8dd;
+  background: #65719f;
 }
 [data-theme="light"] :is(.gearbox, .gpic) .qm {
-  color: #414c78;
+  color: #eef1fb;
+}
+[data-theme="light"] .gearbox .lock {
+  color: #eef1fb;
 }
 [data-theme="light"] .fit:not(span) {
   background: #3f4a7c;

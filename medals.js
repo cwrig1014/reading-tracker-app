@@ -2173,7 +2173,7 @@ function medalGrid(l, where) {
 }
 function medalInfo(a) {
   const known = a.on || !a.hidden;
-  return `<div class="medalinfo" role="status">${medal(a, 4)}<div><b>${known ? esc(a.name) : "???"}</b><small class="gr${a.grade}">${GRADES[a.grade].name}${a.hidden ? " secret" : ""}</small><p>${known ? esc(a.desc) : `“${esc(a.hint)}”`}</p>${a.on ? `<small>Earned ✓</small>` : known && a.n > 1 ? `${seg(a.have, a.n)}<small>${howFar(a)}</small>` : ""}</div></div>`;
+  return `<div class="medalinfo" role="status">${known ? `<button type="button" class="medalzoom" data-cu="ach" data-id="${a.id}" aria-label="Close-up of ${esc(a.name)}">${medal(a, 4)}${ZOOM}</button>` : medal(a, 4)}<div><b>${known ? esc(a.name) : "???"}</b><small class="gr${a.grade}">${GRADES[a.grade].name}${a.hidden ? " secret" : ""}</small><p>${known ? esc(a.desc) : `“${esc(a.hint)}”`}</p>${a.on ? `<small>Earned ✓</small>` : known && a.n > 1 ? `${seg(a.have, a.n)}<small>${howFar(a)}</small>` : ""}</div></div>`;
 }
 
 // The ways to sort the full list. The choice is remembered on this device.

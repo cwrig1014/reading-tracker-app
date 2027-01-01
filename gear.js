@@ -1016,6 +1016,17 @@ let gearSlot = "hat",
   gearSwap = false;
 const FITS = 3; // how many outfits can be saved
 
+// A small magnifying glass, on what opens the close-up (closeup.js).
+const ZOOM = pix(
+  [".aaa...", "a...a..", "a...a..", "a...a..", ".aaa...", "....aa.", ".....aa"],
+  { a: "currentColor" },
+  2,
+  "zoom",
+);
+
+// A padlock, on pieces that aren't earned yet
+const LOCK = pix([".aaa.", "a...a", "aaaaa", "aa.aa", "aaaaa"], { a: "currentColor" }, 2, "lock");
+
 // One piece's picture, about the same size whatever it is.
 const GEAR_PX = { hat: 4, armor: 4, robe: 5, held: 3, pet: 5 };
 function gearArt(
@@ -1055,7 +1066,7 @@ function gearStage(s, cls, kit, fresh) {
         return `<button type="button" class="eqslot ${g ? "gr" + g.tier : ""} ${fresh.some((id) => GEAR_BY[id]?.slot === k) ? "alert" : ""}" data-gs="${k}" aria-pressed="${gearSlot === k}" aria-label="${SLOT_ONE[k]}: ${g ? g.name : "nothing"}"><span>${g ? gearArt(g) : `<b>+</b>`}</span><small>${SLOT_ONE[k]}</small></button>`;
       })
       .join("")}</div>`;
-  return `<div class="mirror stage z${regionOf(s.lvl)} ${kit.pet ? "two" : ""}">${side(["hat", "armor", "robe"])}${heroSprite(cls, innerWidth < 370 ? 4 : 5, kit, true)}${side(["held", "pet"])}</div>`;
+  return `<div class="mirror stage z${regionOf(s.lvl)} ${kit.pet ? "two" : ""}">${side(["hat", "armor", "robe"])}${heroSprite(cls, innerWidth < 370 ? 4 : innerWidth < 390 || kit.pet ? 5 : 6, kit, true)}${side(["held", "pet"])}</div>`;
 }
 
 // The picked piece: what it is, how it's earned or how far along you are, and the button to wear it.
@@ -1069,7 +1080,7 @@ function gearInfo(p, kit, all) {
   const on = kit[p.slot] === p.id,
     set = !p.secret && setOf(p.id),
     watch = !p.secret && ["held", "pet"].includes(p.slot);
-  return `<div class="gearinfo gr${p.tier}"><span class="gpic ${p.own ? "own" : ""}">${p.secret ? `<b class="qm">?</b>` : gearArt(p)}</span>
+  return `<div class="gearinfo gr${p.tier}">${p.secret ? `<span class="gpic"><b class="qm">?</b></span>` : `<button type="button" class="gpic ${p.own ? "own" : ""}" data-cu="piece" data-id="${p.id}" aria-label="Close-up of the ${esc(p.name)}">${gearArt(p, GEAR_PX[p.slot] + 1)}${ZOOM}</button>`}
     <div><h3>${p.secret ? "???" : p.name}</h3><small class="tier">${GRADES[p.tier].name}${p.secret ? " secret" : ""}</small><small>${p.secret ? "Keep reading to find out." : esc(p.desc)}</small>${set ? `<small>${set.name} set</small>` : ""}${!p.own && !p.secret && p.n > 1 ? `${seg(p.have, p.n)}<small>${count(p)}</small>` : ""}</div>
     <div class="gbtns">${p.own ? `<button class="btn ${on ? "" : "primary"}" type="button" data-gw="${p.id}">${on ? "Take off" : "Wear"}</button>` : ""}${watch ? `<button class="btn" type="button" data-gm="piece" data-id="${p.id}" aria-label="Watch the ${esc(p.name)} in action">Watch</button>` : ""}</div></div>${p.own && p.cls ? tintRow(p) : ""}`;
 }
@@ -1105,9 +1116,9 @@ function fitsHTML(cls, kit) {
 }
 
 // One piece in a grid.
-function gearTile(x, kit, fresh) {
+function gearTile(x, kit, fresh, big = 0) {
   const on = kit[x.slot] === x.id;
-  return `<button type="button" class="gearbox gr${x.tier} ${x.own ? "own" : ""} ${on ? "worn" : ""} ${gearPick === x.id ? "chosen" : ""}" data-k="${x.id}" aria-pressed="${on}" aria-label="${x.secret ? "Secret gear" : `${x.name}, ${GRADES[x.tier].name}${x.own ? "" : ", not earned yet"}`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x)}${on ? `<em aria-hidden="true">✓</em>` : fresh.includes(x.id) ? `<em class="new">New</em>` : ""}${!x.own && !x.secret && x.have > 0 ? `<span class="mbar"><i style="width:${Math.round((x.have / x.n) * 100)}%"></i></span>` : ""}</button>`;
+  return `<button type="button" class="gearbox gr${x.tier} ${x.own ? "own" : ""} ${on ? "worn" : ""} ${gearPick === x.id ? "chosen" : ""}" data-k="${x.id}" aria-pressed="${on}" aria-label="${x.secret ? "Secret gear" : `${x.name}, ${GRADES[x.tier].name}${x.own ? "" : ", not earned yet"}`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x, GEAR_PX[x.slot] + big)}${on ? `<em aria-hidden="true">✓</em>` : fresh.includes(x.id) ? `<em class="new">New</em>` : ""}${x.own || x.secret ? "" : LOCK}${!x.own && !x.secret && x.have > 0 ? `<span class="mbar"><i style="width:${Math.round((x.have / x.n) * 100)}%"></i></span>` : ""}</button>`;
 }
 
 // One of a class's sets: its name and finishing move, a button to wear or watch it, and its pieces.
@@ -1115,12 +1126,12 @@ function classSet(x, own, kit, fresh) {
   const ps = ["hat", "armor", "held"].map((k) => own.find((g) => g.id === x.kit[k])),
     got = ps.filter((g) => g.own).length,
     on = wornSet(kit) === x;
-  return `<div class="cset gr${x.tier}"><div class="csethead"><div><b>${x.name}</b><small><em>${GRADES[x.tier].name}</em> ${on ? "Wearing it" : `${got} of 3`}</small></div>${
+  return `<div class="cset gr${x.tier}"><div class="csethead"><div><button type="button" class="cuname" data-cu="set" data-id="${x.id}" aria-label="Close-up of the ${x.name} set"><b>${x.name}</b>${ZOOM}</button><small><em>${GRADES[x.tier].name}</em> ${on ? "Wearing it" : `${got} of 3`}</small></div>${
     got === 3 && !on
       ? `<button class="btn primary" type="button" data-gm="wear" data-id="${x.id}">Wear</button>`
       : ""
   }<button class="btn" type="button" data-gm="set" data-id="${x.id}" aria-label="Watch ${x.move}">Watch</button></div>
-    <div class="gears three">${ps.map((g) => gearTile(g, kit, fresh)).join("")}</div></div>`;
+    <div class="gears three">${ps.map((g) => gearTile(g, kit, fresh, 1)).join("")}</div></div>`;
 }
 
 function renderGear() {
@@ -1150,7 +1161,7 @@ function renderGear() {
   paint(
     el,
     `<section class="win wardrobe">${classRow(cls, news)}${gearStage(s, cls, kit, fresh)}
-    <div class="wh"><h2>${titleOf(s.lvl)} ${esc(cls)}</h2><span>${have(all)} of ${all.length} pieces</span></div>
+    <div class="wh"><div><h2>${titleOf(s.lvl)} ${esc(cls)}</h2><small>${have(all)} of ${all.length} pieces</small></div><button class="btn" type="button" data-cu="look">Close-up</button></div>
     ${cls === myClass() ? "" : `<p class="gsay">You’re the ${myClass()} now. You become the ${cls} while reading ${reads}.</p>`}
     <div role="status">${gearInfo(
       all.find((g) => g.id === gearPick),
