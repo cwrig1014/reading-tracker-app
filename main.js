@@ -157,18 +157,46 @@ function leftText(b) {
       : `${r1(l)} h left`;
 }
 const unitWord = (u) => (u === "pages" ? "pages" : u === "percent" ? "%" : "h");
-// pace: progress since you started tracking, per day
+
+// How fast a book is going and when it should be done: {rate, days, date, usual}. null until there's something to go on.
+// Uses the last 30 days of this book. Until it has been read on 3 of them, it uses your usual pace across all your books instead
+// (usual is then true), because one page on the first day says nothing yet.
 function pace(b) {
-  const t = totalOf(b);
-  if (!b.started || !t) return null;
-  const span = daysBetween(b.started, todayK()) + 1;
-  const made = (b.current || 0) - (b.base || 0);
-  if (span < 2 || made <= 0) return null;
-  const rate = made / span,
-    left = t - (b.current || 0);
-  if (left <= 0) return null;
-  return { rate, days: Math.ceil(left / rate), date: key(addDays(new Date(), Math.ceil(left / rate))) };
+  const left = totalOf(b) - (b.current || 0);
+  if (!(left > 0)) return null;
+  const today = todayK(),
+    from = key(addDays(new Date(), -29)),
+    // amount read, on how many days, and from when, for some of the books
+    tally = (list) => {
+      let sum = 0,
+        first = today,
+        before = false; // the month counts in full if there was reading before it
+      const days = new Set();
+      for (const x of list)
+        for (const [k, n] of Object.entries(x.reads || {})) {
+          if (!(n > 0) || k > today) continue;
+          if (k < from) before = true;
+          else {
+            sum += n;
+            days.add(k);
+            if (k < first) first = k;
+          }
+        }
+      return { n: days.size, rate: sum / (daysBetween(before ? from : first, today) + 1) };
+    },
+    own = tally([b]),
+    all = tally(Object.values(books).filter((x) => !x.old && x.unit === b.unit)),
+    usual = own.n < 3 && all.n > own.n,
+    rate = (usual ? all : own).rate;
+  if (!(rate > 0)) return null;
+  const days = Math.ceil(left / rate);
+  return { rate, days, usual, date: days < 3650 ? key(addDays(new Date(), days)) : null };
 }
+// "Mar 3", with the year when it isn't this one
+const doneBy = (p) =>
+  p.days > 730 || !p.date
+    ? "in over 2 years"
+    : "around " + fmtDate(p.date, p.date.slice(0, 4) !== todayK().slice(0, 4));
 
 // Every day with any reading, across all books.
 function allReadDays() {

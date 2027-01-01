@@ -1532,10 +1532,20 @@ function prizeRows(g) {
   );
 }
 
-// Each class has five of its own, which earn its Gold and Mythic gear: 3 books, 1,000 pages, a boss, 10 books and 5,000 pages.
+// Each class has seven of its own, which earn its Gold and Mythic gear: 3 books, 1,000 pages, a boss, 10 books, 5,000 pages, and
+// for its second Gold set, 5 books and 2,500 pages.
 // The letter is how that class's gear ids start, in classgear.js.
 const CLASS_ACH = {
-  Mage: ["m", "Hedge Wizard", "Spellbound", "Wyrmslayer", "Archmagus", "Weaver of Worlds"],
+  Mage: [
+    "m",
+    "Hedge Wizard",
+    "Spellbound",
+    "Wyrmslayer",
+    "Archmagus",
+    "Weaver of Worlds",
+    "Coven Member",
+    "Ley Line Walker",
+  ],
   Starfarer: [
     "f",
     "Escape Velocity",
@@ -1543,6 +1553,8 @@ const CLASS_ACH = {
     "First Contact",
     "Fleet Admiral",
     "Edge of the Universe",
+    "Gravity Assist",
+    "Deep Space",
   ],
   Sage: [
     "s",
@@ -1551,12 +1563,59 @@ const CLASS_ACH = {
     "Fear Conquered",
     "Philosopher King",
     "Out of the Cave",
+    "Open Question",
+    "Still Waters",
   ],
-  Scholar: ["c", "Hypothesis", "Peer Reviewed", "Controlled Explosion", "Laureate", "Theory of Everything"],
-  Chronicler: ["h", "Footnote", "Through the Ages", "Grave Matters", "Keeper of Ages", "Written in Stone"],
-  Bard: ["b", "Open Mic", "Standing Ovation", "Showstopper", "Virtuoso", "Legend Without End"],
-  Tactician: ["t", "Field Manual", "Long Campaign", "Decisive Victory", "Grand Strategist", "Total Command"],
-  Wanderer: ["w", "Off the Map", "The Scenic Route", "Big Game", "Pathfinder", "No Road Back"],
+  Scholar: [
+    "c",
+    "Hypothesis",
+    "Peer Reviewed",
+    "Controlled Explosion",
+    "Laureate",
+    "Theory of Everything",
+    "Field Work",
+    "Double Blind",
+  ],
+  Chronicler: [
+    "h",
+    "Footnote",
+    "Through the Ages",
+    "Grave Matters",
+    "Keeper of Ages",
+    "Written in Stone",
+    "Primary Source",
+    "Long Memory",
+  ],
+  Bard: [
+    "b",
+    "Open Mic",
+    "Standing Ovation",
+    "Showstopper",
+    "Virtuoso",
+    "Legend Without End",
+    "Crowd Favorite",
+    "Second Act",
+  ],
+  Tactician: [
+    "t",
+    "Field Manual",
+    "Long Campaign",
+    "Decisive Victory",
+    "Grand Strategist",
+    "Total Command",
+    "Promoted",
+    "Supply Lines",
+  ],
+  Wanderer: [
+    "w",
+    "Off the Map",
+    "The Scenic Route",
+    "Big Game",
+    "Pathfinder",
+    "No Road Back",
+    "Trail Marker",
+    "Wide Horizon",
+  ],
 };
 
 // A medal: the frame for its grade with its picture inside. A secret shows a question mark until it's earned.
@@ -2035,8 +2094,9 @@ function achievements(x) {
     "Not this year. Maybe not next year.",
   );
 
-  // five for each class
+  // seven for each class
   const classAt = out.findIndex((a) => a.group === "Friends");
+  const classFrom = out.length;
   group = "Classes";
   hidden = false;
   for (const [cls, [k, ...names]] of Object.entries(CLASS_ACH)) {
@@ -2062,10 +2122,12 @@ function achievements(x) {
       3,
       won,
     );
+    add("c5" + cls, names[5], finish(5), `gear:${k}7_hat`, 3, mine, 5);
+    add("cq" + cls, names[6], readIt("2,500"), `gear:${k}7_wep`, 3, read, 2500);
     add("c10" + cls, names[3], finish(10), `gear:${k}4_wep`, 4, mine, 10);
     add("c5k" + cls, names[4], readIt("5,000"), `gear:${k}4_arm`, 4, read, 5000);
   }
-  out.splice(classAt, 0, ...out.splice(-40)); // listed before Friends
+  out.splice(classAt, 0, ...out.splice(classFrom)); // listed before Friends
 
   // gear is earned from the ones above, so it's counted last
   const mine = gearState({ lvl, skills, ach: out }).filter((g) => g.own),
@@ -2197,7 +2259,7 @@ function achSection(s) {
 }
 
 // The list's number. Raise it when adding several at once, so people get one message and not a pile of them.
-const ACH_SET = 3;
+const ACH_SET = 4;
 const achPop = (a) =>
   pop({
     big: a.grade > 2,

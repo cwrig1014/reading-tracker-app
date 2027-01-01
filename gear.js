@@ -1110,7 +1110,7 @@ function gearTile(x, kit, fresh) {
   return `<button type="button" class="gearbox gr${x.tier} ${x.own ? "own" : ""} ${on ? "worn" : ""} ${gearPick === x.id ? "chosen" : ""}" data-k="${x.id}" aria-pressed="${on}" aria-label="${x.secret ? "Secret gear" : `${x.name}, ${GRADES[x.tier].name}${x.own ? "" : ", not earned yet"}`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x)}${on ? `<em aria-hidden="true">✓</em>` : fresh.includes(x.id) ? `<em class="new">New</em>` : ""}${!x.own && !x.secret && x.have > 0 ? `<span class="mbar"><i style="width:${Math.round((x.have / x.n) * 100)}%"></i></span>` : ""}</button>`;
 }
 
-// One of a class's four sets: its name and finishing move, a button to wear or watch it, and its pieces.
+// One of a class's sets: its name and finishing move, a button to wear or watch it, and its pieces.
 function classSet(x, own, kit, fresh) {
   const ps = ["hat", "armor", "held"].map((k) => own.find((g) => g.id === x.kit[k])),
     got = ps.filter((g) => g.own).length,

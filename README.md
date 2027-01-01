@@ -44,7 +44,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `timer.js` | The reading timer, reading speed, and the time left in a book |
 | `moves.js` | What gear does in battle: weapon attacks, companions, and the sets' finishing moves |
 | `classmoves.js` | The same for the class gear, starting with the Silver sets |
-| `bronzemoves.js`, `goldmoves.js`, `mythicmoves.js` | The attacks and finishing moves of the other class sets, grander as they get rarer |
+| `bronzemoves.js`, `goldmoves.js`, `mythicmoves.js`, `secondmoves.js` | The attacks and finishing moves of the other class sets, grander as they get rarer. The last has the second Bronze, Silver and Gold sets |
 | `quotes.js` | Saved quotes, and their page beside Words |
 | `import.js` | Bringing books from a Goodreads export |
 | `scan.js` | The barcode scanner. `barcode.js` is the reader it loads, built from ZXing with `src/barcode-entry.js` |
@@ -60,7 +60,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `cloud.js` | Optional sync |
 | `social.js` | The Friends tab: codes, requests, and what friends see |
 | `medals.js` | Achievements: the list, their pictures and frames, and the section on Hero |
-| `classgear.js` | Each class's four sets of gear, the colors they can have, and the newer companions |
+| `classgear.js` | Each class's seven sets of gear, the colors they can have, and the newer companions |
 | `gear.js` | The Gear page: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
 | `fx.js` | Battle and level-up scenes |
 | `sound.js` | Sound effects and music, made on the spot by a tiny synthesizer |
