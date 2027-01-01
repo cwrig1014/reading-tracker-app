@@ -43,8 +43,10 @@
 .stage > .spr {
   margin-bottom: 14px;
 }
-.stage.two > .spr {
-  left: 18px;
+/* makes room for the companion on the left, see heroFit in gear.js */
+.mirror > .spr,
+.fit > .spr {
+  left: var(--lean, 0);
 }
 .eqslot {
   --gr: #4a5690;
@@ -471,6 +473,11 @@ button.gsee {
     gap: 10px;
   }
 }
+@media (min-width: 390px) {
+  .mtry {
+    grid-template-columns: 148px minmax(0, 1fr);
+  }
+}
 /* a phone on its side: the hero on the left, the list on the right */
 @media (max-height: 520px) and (min-width: 560px) {
   .mbox {
@@ -589,9 +596,6 @@ span.fit {
 }
 .fit[aria-pressed="true"] {
   border-color: #f0b63c;
-}
-.fit .spr:has(.pet) {
-  left: 10px;
 }
 
 /* ---- particles from Gold and Mythic gear: single pixels, no glow ---- */

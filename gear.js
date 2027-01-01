@@ -1057,6 +1057,15 @@ function classRow(cls, fresh) {
     .join("")}</div>`;
 }
 
+// How big to draw a hero so that it fits in space with its companion, which stands on its left: the size, and how far to the
+// right the hero moves so that the two are in the middle together (--lean in social.css).
+function heroFit(kit, space, most) {
+  const g = GEAR_BY[kit?.pet],
+    wide = g ? Math.max(...g.art.map((row) => row.length)) : 0,
+    px = Math.max(2, Math.min(most, Math.floor((space + (g ? 4 : 0)) / (24 + wide))));
+  return [px, `style="--lean:${g ? Math.round((wide * px - 4) / 2) : 0}px"`];
+}
+
 // The hero with a slot on each side for what's worn.
 function gearStage(s, cls, kit, fresh) {
   const side = (slots) =>
@@ -1066,7 +1075,8 @@ function gearStage(s, cls, kit, fresh) {
         return `<button type="button" class="eqslot ${g ? "gr" + g.tier : ""} ${fresh.some((id) => GEAR_BY[id]?.slot === k) ? "alert" : ""}" data-gs="${k}" aria-haspopup="dialog" aria-label="${SLOT_ONE[k]}: ${g ? g.name : "nothing"}"><span>${g ? gearArt(g) : `<b>+</b>`}</span><small>${SLOT_ONE[k]}</small></button>`;
       })
       .join("")}</div>`;
-  return `<div class="mirror stage z${regionOf(s.lvl)} ${kit.pet ? "two" : ""}">${side(["hat", "armor", "robe"])}${heroSprite(cls, innerWidth < 370 ? 4 : innerWidth < 390 || kit.pet ? 5 : 6, kit, true)}${side(["held", "pet"])}</div>`;
+  const [px, lean] = heroFit(kit, innerWidth - 214, 6); // what's left between the two rows of slots
+  return `<div class="mirror stage z${regionOf(s.lvl)}" ${lean}>${side(["hat", "armor", "robe"])}${heroSprite(cls, px, kit, true)}${side(["held", "pet"])}</div>`;
 }
 
 // Three saved outfits. Tapping one puts it on.
@@ -1078,12 +1088,13 @@ function fitsHTML(cls, kit) {
     <p class="gsay" role="status">${gearSwap ? "Tap the outfit to replace." : fits.length ? "Tap an outfit to put it on." : any ? "Save a look here, and put it on again with one tap." : "Put something on, then save the look here."}</p>
     <div class="fits">${Array.from({ length: FITS }, (_, i) => {
       const f = fits[i] && inMyColors(fits[i], cls); // leaves out what only another class can wear
+      const [px, lean] = heroFit(f, (innerWidth - 86) / 3, 3);
       return f
-        ? `<button type="button" class="fit" data-gf="${i}" aria-pressed="${!gearSwap && sameKit(f, kit)}" aria-label="Outfit ${i + 1}: ${kitIds(
+        ? `<button type="button" class="fit" ${lean} data-gf="${i}" aria-pressed="${!gearSwap && sameKit(f, kit)}" aria-label="Outfit ${i + 1}: ${kitIds(
             f,
           )
             .map((id) => GEAR_BY[id].name)
-            .join(", ")}">${heroSprite(cls, 3, f, true)}</button>`
+            .join(", ")}">${heroSprite(cls, px, f, true)}</button>`
         : `<span class="fit" aria-hidden="true"></span>`;
     }).join("")}</div></section>`;
 }

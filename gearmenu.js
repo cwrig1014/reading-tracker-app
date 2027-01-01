@@ -51,6 +51,7 @@ function drawGearMenu() {
       .sort((a, b) => b.own - a.own || a.tier - b.tier),
     p = all.find((g) => g.id === gearPick),
     trying = { ...kit, [gearSlot]: p && !p.secret ? p.id : p ? kit[gearSlot] : null },
+    [px, lean] = heroFit(trying, innerWidth < 360 ? 104 : innerWidth < 390 ? 132 : 148, 4),
     grid = (l, none = "") =>
       `<div class="gears">${none}${l.map((x) => gearTile(x, kit, fresh)).join("")}</div>`,
     none = `<button type="button" class="gearbox own none ${gearPick ? "" : "chosen"}" data-k="" aria-pressed="${!gearPick}"><span aria-hidden="true">–</span><small>Nothing</small></button>`,
@@ -63,7 +64,7 @@ function drawGearMenu() {
     val = foc && act.dataset[foc];
   el.innerHTML = `<div class="mbox" role="dialog" aria-modal="true" aria-label="${SLOTS[gearSlot]} for the ${cls}">
     <div class="mtop"><h2>${SLOTS[gearSlot]}</h2><span>${all.filter((x) => x.own).length} of ${all.length}</span><button class="btn" type="button" data-mx="">Done</button></div>
-    <div class="mtry"><div class="mirror z${regionOf(s.lvl)}">${heroSprite(cls, 4, inMyColors(trying, cls), true)}${p && !p.own && !p.secret ? `<small>Trying it on</small>` : ""}</div><div role="status">${gearInfo(p, kit)}</div></div>
+    <div class="mtry"><div class="mirror z${regionOf(s.lvl)}" ${lean}>${heroSprite(cls, px, inMyColors(trying, cls), true)}${p && !p.own && !p.secret ? `<small>Trying it on</small>` : ""}</div><div role="status">${gearInfo(p, kit)}</div></div>
     <div class="mlist">${own.length ? `<h3>Only for the ${cls}</h3>` : ""}${grid(own.length ? own : rest, none)}${own.length && rest.length ? `<h3>For every class</h3>${grid(rest)}` : ""}</div>${p?.own && p.cls ? tintRow(p) : ""}</div>`;
   el.querySelector(".mlist").scrollTop = at;
   if (document.getElementById("closeup")) return; // it has the focus

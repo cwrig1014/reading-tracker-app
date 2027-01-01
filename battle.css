@@ -89,6 +89,10 @@ textarea {
   left: 24%;
   bottom: 30px;
 }
+/* room for the widest companion, which stands on the left */
+.field .you:has(.pet) {
+  left: max(24%, 92px);
+}
 .you.atk .spr {
   animation: lunge 0.5s steps(6);
 }
