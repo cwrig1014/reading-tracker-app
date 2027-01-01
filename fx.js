@@ -553,7 +553,8 @@ let fxQ = [],
 
 // True when the phone is set to reduce motion. A small message is shown instead of a scene.
 const fxCalm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
-// x: {kind:"fight"|"level", cls, region, foe:[w,h,src], head, text, boss, end}. Tap anywhere to skip.
+// x: {kind:"fight"|"level", cls, region, foe:[w,h,src], head, text, boss, end, kit}. kit is the gear to show, and is what you're
+// wearing if left out. Tap anywhere to skip.
 function playFx(x) {
   fxQ.push(x);
   if (!fxOn) nextFx();
@@ -587,26 +588,34 @@ async function nextFx() {
   const c = cv.getContext("2d");
   c.imageSmoothingEnabled = false;
   const K = fxKit(c, W, H),
-    C = FXC[x.cls] || FXC.Wanderer,
-    cls = FXC[x.cls] ? x.cls : "Wanderer";
+    C = [...(FXC[x.cls] || FXC.Wanderer)],
+    cls = FXC[x.cls] ? x.cls : "Wanderer",
+    // gear can change the fight (see moves.js): a weapon's own attack, or a whole set's finishing move, which takes longer
+    kit = x.kit || myKit(),
+    set = x.kind === "fight" ? wornSet(kit) : null,
+    arm = set || WEAPONS[kit.held],
+    late = set ? 1300 : 0;
+  if (arm) C.splice(0, 2, ...arm.c);
   const [bg, hero, foe, strip, hs] = await Promise.all([
     fxImg(ART.bg[x.region]),
     fxImg(ART.h[cls][2]),
     x.foe ? fxImg(x.foe[2]) : null,
     x.anim ? fxImg(x.anim) : null,
-    fxImg(heroStrip(cls, myKit())),
+    heroReady(cls, kit).then(fxImg),
   ]);
   const drawHero = (t, X, Y) =>
     hs
       ? c.drawImage(hs, (Math.floor(t / 156) % 8) * 30, 0, 30, 28, X - 3, Y - 4, 30, 28)
       : c.drawImage(hero, X, Y);
-  const say = () => {
-    const t = el.querySelector(".fxtext");
-    if (t && !t.innerHTML) t.innerHTML = `<b>${esc(x.head)}</b><span>${esc(x.text)}</span>`;
+  const words = (a, b) => {
+    const t = el.querySelector(".fxtext"),
+      h = `<b>${esc(a)}</b><span>${esc(b)}</span>`;
+    if (t && t._h !== h) t.innerHTML = t._h = h;
   };
+  const say = () => words(x.head, x.text);
   const px = foe ? fxPixels(foe) : [],
     floor = H - 3,
-    T = x.kind === "fight" ? (x.boss ? 4700 : x.end ? 4200 : 3500) : 4200;
+    T = x.kind === "fight" ? (x.boss ? 4700 : x.end ? 4200 : 3500) + late : 4200;
   let done = false,
     t0 = 0,
     heard = {},
@@ -637,29 +646,31 @@ async function nextFx() {
   const fight = (t) => {
     sky();
     const a = fxOut(fxCl(t, 0, 380)),
-      p = fxCl(t, 500, 1500),
-      d = fxCl(t, 1560, 2700),
-      win = fxCl(t, 2500, 3500);
+      u = t - late, // the time as it would be without a finishing move, for everything from the blow onward
+      p = fxCl(t, 500, 1500 + late),
+      d = fxCl(u, 1560, 2700),
+      win = fxCl(u, 2500, 3500);
     const hx = W * 0.27 - 12,
       fx = W * 0.74 - foe.width / 2,
       hy = floor - 24,
       fy = floor - foe.height;
     let ox = -(1 - a) * 50,
       oy = 0;
-    // the Tactician leaps, everyone else leans into the blow
-    if (cls === "Tactician") {
+    // the Tactician leaps, and so does anyone with the right weapon. Everyone else leans into the blow
+    if (set ? false : arm ? arm.leap : cls === "Tactician") {
       const s = fxCl(p, 0.25, 0.92);
-      ox += (fx - hx - 3) * fxOut(s) * (1 - fxCl(t, 1700, 2050));
-      oy = -Math.sin(s * 3.14) * 24 - (t > 1700 && t < 2050 ? Math.sin(fxCl(t, 1700, 2050) * 3.14) * 9 : 0);
+      ox += (fx - hx - 3) * fxOut(s) * (1 - fxCl(u, 1700, 2050));
+      oy = -Math.sin(s * 3.14) * 24 - (u > 1700 && u < 2050 ? Math.sin(fxCl(u, 1700, 2050) * 3.14) * 9 : 0);
     } else if (p > 0 && p < 1) ox += p < 0.45 ? -2 : 3;
     if (win > 0 && win < 1) oy -= Math.abs(Math.sin(win * 9.4)) * 4;
-    const shake = t > 1500 && t < 1700 ? (Math.floor(t / 40) % 2 ? 2 : -2) : 0;
+    const shake = u > 1500 && u < 1700 ? (Math.floor(t / 40) % 2 ? 2 : -2) : 0;
     c.save();
     c.translate(shake, 0);
     if (shake) sky();
     const h = { x: hx + 12, y: hy + 12 },
       f = { x: fx + foe.width / 2, y: fy + foe.height / 2 };
-    if (cls === "Starfarer" && d > 0 && d < 0.95) {
+    if (set && p > 0 && u < 1560) set.draw(K, p, h, f, t, true, W, H);
+    if (!arm && cls === "Starfarer" && d > 0 && d < 0.95) {
       const r = Math.sin(d * 3.14) * 9;
       K.ball(f.x, f.y, r + 1.5, C[0]);
       K.ball(f.x, f.y, r, "#07060d");
@@ -668,7 +679,7 @@ async function nextFx() {
       const w = p > 0.3 ? (Math.floor(t / 90) % 2 ? 1 : 0) : 0,
         X = Math.round(fx + (1 - a) * 50 + w),
         Y = Math.round(fy + (Math.floor(t / 300) % 2));
-      if (strip && t < 1500)
+      if (strip && u < 1500)
         c.drawImage(
           strip,
           (Math.floor(t / 156) % 8) * (foe.width + 6),
@@ -681,7 +692,7 @@ async function nextFx() {
           foe.height + 4,
         );
       else c.drawImage(foe, X, Y);
-      if (t > 1500) {
+      if (u > 1500) {
         c.globalCompositeOperation = "source-atop";
         c.globalCompositeOperation = "source-over";
         for (const q of px) K.r(X + q[0], Y + q[1], 1, 1, "#fff");
@@ -689,14 +700,24 @@ async function nextFx() {
     } else {
       const b = { w: foe.width, h: foe.height };
       for (const q of px) {
-        const o = FXD[cls](q[0], q[1], q[2], q[3], d, b);
+        const o = FXD[arm?.fall || cls](q[0], q[1], q[2], q[3], d, b);
         if (o) K.r(fx + o[0], Math.min(floor - 1, fy + o[1]), 1, 1, o[2]);
       }
     }
     drawHero(t, Math.round(hx + ox), Math.round(hy + oy));
-    if (p > 0 && t < 1560) FXA[cls](K, p, h, f, t, C);
-    if (t > 1490 && t < 1760) {
-      const q = fxCl(t, 1490, 1760);
+    // the companion waits beside the hero, and joins in just before the blow
+    if (kit.pet) {
+      const g = GEAR_BY[kit.pet].art,
+        home = { x: hx - 3 - (1 - a) * 50, y: floor - g.length / 2 };
+      drawPet(K, kit.pet, set ? 0 : fxCl(u, 950, 2050), home, f, t);
+    }
+    if (p > 0 && u < 1560) {
+      if (set) set.draw(K, p, h, f, t, false, W, H);
+      else if (arm) arm.draw(K, p, h, f, t);
+      else FXA[cls](K, p, h, f, t, C);
+    }
+    if (u > 1490 && u < 1760) {
+      const q = fxCl(u, 1490, 1760);
       K.ring(f.x, f.y, 4 + q * 22, C[1], 1 + Math.floor(q * 3), 2);
       for (let i = 0; i < 8; i++) {
         const g = i * 0.785;
@@ -711,10 +732,14 @@ async function nextFx() {
     }
     c.restore();
     // sounds: the attack, the blow, then the victory as the text appears
-    cue(500, "attack", cls, 1);
-    cue(1500, x.boss ? "bosshit" : "hit");
-    cue(2050, x.boss ? "boss" : x.end ? "finish" : "kill");
-    if (t > 1900) say();
+    if (set) cue(500, "finisher", set.id, late / 1000 + 1);
+    else if (arm) cue(500, "weapon", kit.held, 1);
+    else cue(500, "attack", cls, 1);
+    if (kit.pet && !set) cue(1350, "pet", kit.pet);
+    cue(1500 + late, x.boss || set ? "bosshit" : "hit");
+    cue(2050 + late, x.boss ? "boss" : x.end ? "finish" : "kill");
+    if (u > 1900) say();
+    else if (set && t > 350) words(set.move, `${set.name} set`);
   };
   const level = (t) => {
     sky();

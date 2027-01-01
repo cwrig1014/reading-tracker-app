@@ -462,6 +462,7 @@ function renderHome() {
     say = "No foe in sight. Start a book to begin your next battle.";
     ask2 = `<button class="btn primary" type="button" data-act="openAdd" data-status="reading">Start a book</button>`;
   }
+  if (s.cls === "Mage") heroStrip("Mage", myKit(), true); // dress the casting pose too, so the first attack has it ready
   let h = `<section class="arena"><div class="field z${zone}"><span class="ground g1"></span><span class="ground g2"></span>${them}
     <div class="campfire">${s.today ? `<span class="fire">${img(ART.f[0], 2)}${img(ART.f[1], 2)}</span>` : img(ART.f[2], 2)}<span>${s.today ? `${s.streak.cur}-day streak` : "Not yet today"}</span></div>
     <span class="fighter you" id="you">${heroSprite(s.cls, 4, myKit(), true)}</span>
@@ -861,20 +862,31 @@ function battleInView(f) {
 // The hero's attack, then the damage on the monster.
 function strike(id, d) {
   const you = document.getElementById("you"),
-    cls = rpgState().cls,
-    mage = cls === "Mage" && !fxCalm();
-  sfx("attack", cls, mage ? 0.8 : 0.3);
-  setTimeout(() => sfx("hit"), mage ? 800 : 300);
-  if (you && mage) {
-    you.innerHTML = strip8(heroStrip("Mage", myKit(), true), 24, 24, 4, "once") + petHTML(myKit().pet, 4);
-    you.insertAdjacentHTML("afterend", `<span class="bolt"></span>`);
+    { cls } = rpgState(),
+    kit = myKit(),
+    calm = fxCalm(),
+    arm = !calm && WEAPONS[kit.held],
+    spell = cls === "Mage" && !calm && !arm?.leap, // the Mage raises the staff, unless the weapon is for jumping in
+    first = arm || spell ? 800 : 300; // when the blow lands
+  if (arm) sfx("weapon", kit.held, first / 1000);
+  else sfx("attack", cls, first / 1000);
+  setTimeout(() => sfx("hit"), first);
+  if (!calm && (arm || kit.pet)) strikeFx(id, kit, first);
+  if (you && spell) {
+    you.innerHTML =
+      strip8(heroStrip("Mage", kit, true), 24, 24, 4, "once") + (kit.pet ? petHTML(kit.pet, 4) : "");
+    if (!arm) you.insertAdjacentHTML("afterend", `<span class="bolt"></span>`);
     setTimeout(() => {
       if (you.isConnected) you.innerHTML = heroSprite("Mage", 4, myKit(), true);
       document.querySelector(".bolt")?.remove();
     }, 1000);
   } else if (you) {
-    you.classList.add("atk");
-    setTimeout(() => you.classList.remove("atk"), 600);
+    const jump = () => {
+      you.classList.add("atk");
+      setTimeout(() => you.classList.remove("atk"), 600);
+    };
+    if (arm?.leap) setTimeout(jump, 350);
+    else jump();
   }
   const land = () => {
     const m = document.querySelector(`[data-mon="${id}"]`);
@@ -890,7 +902,7 @@ function strike(id, d) {
       }, 1100);
     }
   };
-  if (mage) setTimeout(land, 800);
+  if (arm || spell) setTimeout(land, first);
   else land();
 }
 

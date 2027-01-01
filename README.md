@@ -42,6 +42,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `main.js` | The log itself, saving, Up next, Stats, and what most buttons do. **Start here.** |
 | `rpg.js` | The game: XP, levels, monsters, quests, achievements, the bestiary, and the Home screen |
 | `timer.js` | The reading timer, reading speed, and the time left in a book |
+| `moves.js` | What gear does in battle: weapon attacks, companions, and the sets' finishing moves |
 | `quotes.js` | Saved quotes, and their page beside Words |
 | `import.js` | Bringing books from a Goodreads export |
 | `scan.js` | The barcode scanner. `barcode.js` is the reader it loads, built from ZXing with `src/barcode-entry.js` |

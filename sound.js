@@ -219,6 +219,73 @@ const SFX = {
     chord(K, t + 0.85, ["D5", "F#5", "A5", "D6"], { wave: 0.25, v: 0.06, d: 1.2 });
     K.tone({ t: t + 0.85, f: "D3", d: 1.2, v: 0.22, wave: "triangle" });
   },
+  // each weapon's attack. at is when it lands, in seconds
+  weapon(K, t, id, at) {
+    const end = t + at;
+    if (id === "torch" || id === "dragonblade") {
+      const big = id === "dragonblade";
+      K.noise({ t: t + at * 0.3, d: at * 0.8, v: big ? 0.42 : 0.28, f: 500, to: big ? 1500 : 2200 });
+      K.noise({ t: t + at * 0.35, d: at * 0.7, v: big ? 0.3 : 0.14, f: 260, to: 120, kind: "lowpass" });
+      if (big) K.tone({ t: t + at * 0.25, f: 90, to: 150, d: at * 0.7, v: 0.2, wave: 0.25, wobble: 30 });
+    } else if (id === "frost")
+      run(K, t + at * 0.3, ["A6", "E6", "B6", "F#6", "C7", "G6"], at * 0.1, {
+        wave: 0.125,
+        v: 0.06,
+        d: 0.18,
+      });
+    else if (id === "oak") {
+      for (let i = 0; i < 6; i++)
+        K.noise({ t: t + at * (0.2 + i * 0.12), d: 0.07, v: 0.3, f: 420 + i * 70, to: 200 });
+      K.tone({ t: t + at * 0.2, f: 70, to: 120, d: at * 0.7, v: 0.22, wave: "triangle" });
+    } else if (id === "quill") {
+      for (let i = 0; i < 7; i++)
+        K.noise({ t: t + at * (0.1 + i * 0.12), d: 0.05, v: 0.16, f: 3800 - (i % 2) * 1400, to: 2600 });
+      K.noise({ t: end - 0.06, d: 0.14, v: 0.26, f: 700, to: 200 });
+    } else if (id === "axe")
+      for (let i = 0; i < 5; i++)
+        K.noise({ t: t + at * (0.3 + i * 0.14), d: 0.08, v: 0.2 + i * 0.03, f: 900, to: 1700 });
+    // the sword and the scythe cut the air twice, the scythe lower
+    else
+      for (const k of [0.5, 0.74])
+        K.noise({
+          t: t + at * k,
+          d: 0.13,
+          v: 0.34,
+          f: id === "scythe" ? 1100 : 2600,
+          to: id === "scythe" ? 3000 : 5600,
+        });
+  },
+  // a companion joins in: a little of a monster's voice
+  pet(K, t, id) {
+    const [kind, p] = PET_VOICE[id] || ["squeak", 1];
+    VOICE[kind](
+      { tone: (o) => K.tone({ ...o, v: o.v * 0.7 }), noise: (o) => K.noise({ ...o, v: o.v * 0.7 }) },
+      t,
+      p,
+    );
+  },
+  // a whole set's finishing move: something gathers, rises, and strikes. at is when it lands, in seconds
+  finisher(K, t, id, at) {
+    K.noise({ t, d: at, v: 0.3, f: 90, to: 420, kind: "lowpass" });
+    run(K, t + at * 0.12, ["D4", "F4", "A4", "D5", "F5", "A5", "D6"], (at * 0.8) / 7, {
+      wave: 0.25,
+      v: 0.09,
+      d: 0.22,
+    });
+    K.tone({ t, f: 55, to: 110, d: at, v: 0.24, wave: "triangle", fall: false });
+    const v = (k, kind, p) => VOICE[kind](K, t + at * k, p);
+    if (id === "dragon") v(0.3, "dragon", 1);
+    else if (id === "delver") [0.2, 0.4, 0.6].forEach((k, i) => v(k, "flutter", 1.1 + i * 0.15));
+    else if (id === "grave") v(0.25, "moan", 0.8);
+    else if (id === "storm")
+      [0.4, 0.6, 0.76].forEach((k) => K.noise({ t: t + at * k, d: 0.4, v: 0.5, f: 1600, to: 90 }));
+    else if (id === "tide") K.noise({ t: t + at * 0.2, d: at * 0.65, v: 0.4, f: 300, to: 1900 });
+    else if (id === "royal")
+      for (let i = 0; i < 12; i++)
+        K.tone({ t: t + at * (0.2 + i * 0.055), f: 1900 + ((i * 370) % 900), d: 0.09, v: 0.05, wave: 0.125 });
+    else if (id === "wild") [0.3, 0.45, 0.6].forEach((k) => v(k, "creak", 0.8));
+    else [0.3, 0.46, 0.62].forEach((k) => K.noise({ t: t + at * k, d: 0.14, v: 0.34, f: 2600, to: 5600 }));
+  },
   // putting gear on: a rustle and a bright click. Taking it off is softer and falls
   equip(K, t) {
     K.noise({ t, d: 0.09, v: 0.22, f: 1500, to: 3200 });
@@ -408,6 +475,16 @@ const SPEAKS = {
 };
 // Some kinds of sound seem louder than others. These bring them to about the same level.
 const EVEN = { flutter: 2.1, skitter: 2.4, creak: 2, crackle: 1.8, puff: 1.3, blob: 0.75, stone: 1.2 };
+const PET_VOICE = {
+  slimelet: ["blob", 1.7],
+  cat: ["hiss", 1.6],
+  bat: ["squeak", 1.3],
+  raven: ["screech", 1.2],
+  mimic: ["growl", 1.5],
+  wisp: ["moan", 2],
+  drake: ["crackle", 1.3],
+  owl: ["howl", 1.7],
+};
 const BEAST_VOICE = {};
 for (const kind in SPEAKS)
   for (const x of SPEAKS[kind].split(" ")) {

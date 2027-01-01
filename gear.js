@@ -1,5 +1,5 @@
 // The Gear page, inside Hero: hats, robes, things to hold and companions, all earned by reading.
-// Gear is only for looks. What you own is worked out from the log each time, like the rest of the game.
+// Gear never changes XP or levels. In battle it changes the show: see moves.js. What you own is worked out from the log each time, like the rest of the game.
 // settings.rpg.kit remembers {on: {hat, robe, held, pet}, seen: [ids already announced], new: [ids not looked at yet],
 // fits: [up to three saved outfits]}.
 // Loaded before the main script; uses its globals.
@@ -773,13 +773,19 @@ function heroStrip(cls, kit, cast) {
   const id = [cast ? "Cast" : c, kit.hat, kit.robe, kit.held].join("-");
   if (dressed[id]) return dressed[id].src || plain;
   dressed[id] = {};
-  dressHero(plain, c, cast ? "Cast" : c, kit)
+  dressed[id].wait = dressHero(plain, c, cast ? "Cast" : c, kit)
     .then((src) => {
       dressed[id].src = src;
       document.querySelectorAll(`img[data-dress="${id}"]`).forEach((i) => (i.src = src));
     })
     .catch(() => {});
   return plain;
+}
+// The same strip, but waits until the gear is drawn on.
+async function heroReady(cls, kit) {
+  const now = heroStrip(cls, kit);
+  await dressed[dressId(cls, kit)]?.wait;
+  return dressId(cls, kit) ? heroStrip(cls, kit) : now;
 }
 const dressId = (cls, kit) =>
   kit && (kit.hat || kit.robe || kit.held)
@@ -852,10 +858,15 @@ async function dressHero(src, cls, fit, kit) {
   return cv.toDataURL();
 }
 
+// Companions drawn looking left. They are turned around, so they face the same way as the hero.
+const FACES_LEFT = ["cat", "raven", "drake"];
+
 // A companion: two drawings taking turns.
 const petHTML = (id, px) => {
   const g = GEAR_BY[id];
-  return g ? `<span class="pet" aria-hidden="true">${pix(g.art, GP, px)}${pix(g.art2, GP, px)}</span>` : "";
+  return g
+    ? `<span class="pet ${FACES_LEFT.includes(id) ? "turn" : ""}" aria-hidden="true">${pix(g.art, GP, px)}${pix(g.art2, GP, px)}</span>`
+    : "";
 };
 
 // ---------- what you own ----------
@@ -962,8 +973,8 @@ function gearInfo(p, kit, all) {
   }
   const on = kit[p.slot] === p.id;
   return `<div class="gearinfo gr${p.tier}"><span class="gpic ${p.own ? "own" : ""}">${p.secret ? `<b class="qm">?</b>` : gearArt(p)}</span>
-    <div><h3>${p.secret ? "???" : p.name}</h3><small class="tier">${GRADES[p.tier].name}${p.secret ? " secret" : ""}</small><small>${p.secret ? "Keep reading to find out." : esc(p.desc)}</small>${!p.own && !p.secret && p.n > 1 ? `${seg(p.have, p.n)}<small>${p.have.toLocaleString()} of ${p.n.toLocaleString()}</small>` : ""}</div>
-    ${p.own ? `<button class="btn ${on ? "" : "primary"}" type="button" data-gw="${p.id}">${on ? "Take off" : "Wear"}</button>` : ""}</div>`;
+    <div><h3>${p.secret ? "???" : p.name}</h3><small class="tier">${GRADES[p.tier].name}${p.secret ? " secret" : ""}</small><small>${p.secret ? "Keep reading to find out." : esc(p.desc)}</small>${!p.secret && setOf(p.id) ? `<small>${setOf(p.id).name} set</small>` : ""}${!p.own && !p.secret && p.n > 1 ? `${seg(p.have, p.n)}<small>${p.have.toLocaleString()} of ${p.n.toLocaleString()}</small>` : ""}</div>
+    <div class="gbtns">${p.own ? `<button class="btn ${on ? "" : "primary"}" type="button" data-gw="${p.id}">${on ? "Take off" : "Wear"}</button>` : ""}${!p.secret && ["held", "pet"].includes(p.slot) ? `<button class="btn" type="button" data-gm="piece" data-id="${p.id}" aria-label="Watch the ${esc(p.name)} in action">Watch</button>` : ""}</div></div>`;
 }
 
 // Three saved outfits. Tapping one puts it on.
@@ -1014,6 +1025,7 @@ function renderGear() {
         return `<button type="button" class="gearbox gr${x.tier} ${x.own ? "own" : ""} ${on ? "worn" : ""} ${gearPick === x.id ? "chosen" : ""}" data-k="${x.id}" aria-pressed="${on}" aria-label="${x.secret ? "Secret gear" : `${x.name}, ${GRADES[x.tier].name}${x.own ? "" : ", not earned yet"}`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x)}${on ? `<em aria-hidden="true">✓</em>` : fresh.includes(x.id) ? `<em class="new">New</em>` : ""}${!x.own && !x.secret && x.n > 1 ? `<i class="mbar"><u style="width:${(x.have / x.n) * 100}%"></u></i>` : ""}</button>`;
       })
       .join("")}</div></section>
+    ${setsHTML(all, kit)}
     ${fitsHTML(s, kit)}`,
   );
   if (settings.rpg?.kit?.fresh) kitSave({ fresh: false }); // the dot on the tab has done its job
@@ -1056,6 +1068,9 @@ function gearWear(on) {
   render();
   sfx(added.length ? "equip" : "unequip");
   if (added.length) gearFlair(added);
+  // the last piece of a set just went on
+  const set = wornSet(on);
+  if (set && set !== wornSet(was)) toast(`${set.name} complete. Your next win ends with ${set.move}.`);
 }
 
 // These pieces have been looked at.
