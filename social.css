@@ -21,6 +21,7 @@
 .stage {
   height: 236px;
   grid-template-columns: 76px minmax(0, 1fr) 76px;
+  grid-template-rows: minmax(0, 1fr);
   padding: 0;
 }
 /* a bigger scene, moved along so the moon shows between the slots */
@@ -70,6 +71,9 @@
   max-width: 58px;
   max-height: 74px;
 }
+.stage > div:first-child svg {
+  max-height: 40px; /* three slots on this side */
+}
 .eqslot small {
   font-size: 12px;
   color: inherit;
@@ -77,13 +81,6 @@
 .eqslot b {
   font: 400 34px/1 var(--px);
   opacity: 0.45;
-}
-.eqslot[aria-pressed="true"] {
-  background: #35407a;
-  color: #fff;
-}
-.eqslot[aria-pressed="true"] small {
-  font-weight: 700;
 }
 .eqslot.alert::after {
   content: "";
@@ -163,11 +160,11 @@
 /* a class piece's colors */
 .tints {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
 }
 .tints button {
-  height: 40px;
+  height: 42px;
   padding: 0;
   display: grid;
   grid-template-rows: repeat(3, 1fr);
@@ -189,97 +186,9 @@
   display: grid;
   gap: 10px;
 }
-/* one of a class's sets */
-.cset {
-  display: grid;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.csethead {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.csethead > div {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-.csethead b {
-  font: 400 21px/1 var(--px);
-}
-.csethead small {
-  font-size: 14px;
-  color: var(--muted);
-}
-.csethead .btn {
-  flex: none;
-  padding-inline: 14px;
-}
-.csethead em,
-.gset small em {
-  font-style: normal;
-  font-weight: 700;
-  color: var(--gr);
-}
-.gears.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-/* the picked piece */
-.gearinfo {
-  min-height: 106px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.gearinfo > div {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.gearinfo :is(h3, p) {
-  margin: 0;
-}
-.gearinfo h3 {
-  font: 400 23px/1 var(--px);
-}
-.gearinfo small {
-  font-size: 14px;
-  color: var(--muted);
-}
-.gearinfo .tier {
-  font-weight: 700;
-  color: var(--gr);
-}
-.gearinfo .btn {
-  flex: none;
-}
-.gpic {
-  flex: none;
-  width: 72px;
-  height: 78px;
-  display: grid;
-  place-items: center;
-  background: #2b3564;
-  border: 2px solid var(--gr);
-  border-radius: 6px;
-}
-.gpic.own {
-  background: #37437c;
-}
-.gpic svg {
-  max-width: 60px;
-  max-height: 66px;
-}
-
 .gears {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .gearbox {
@@ -314,8 +223,7 @@
 }
 /* Mythic has a gold thread inside */
 .gearbox.gr4::before,
-.eqslot.gr4,
-.gpic:is(.gr4 *) {
+.eqslot.gr4 {
   box-shadow: inset 0 0 0 1px #f0b63c;
 }
 .gearbox.chosen {
@@ -358,28 +266,13 @@
   background: #c23a2c;
 }
 /* not earned yet: dimmed, but you can see what it is */
-.gearbox:not(.own) svg:not(.lock),
-.gpic:not(.own) svg:not(.zoom) {
+.gearbox:not(.own) svg:not(.lock) {
   filter: saturate(0.75) brightness(0.9);
 }
 
-@media (max-width: 359px) {
-  .gearinfo {
-    flex-wrap: wrap;
-  }
-  .gbtns {
-    width: 100%;
-    flex-direction: row;
-  }
-  .gbtns .btn {
-    flex: 1;
-  }
-}
-
 .gbtns {
-  flex: none;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .gbtns .btn {
@@ -390,21 +283,11 @@
   display: none;
 }
 
-.gearinfo > .gbtns {
-  flex: none;
-}
-@media (max-width: 359px) {
-  .gearinfo > .gbtns {
-    flex: 1 1 100%;
-    flex-direction: row;
-  }
-}
-
 /* matching sets */
 .gset {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -412,22 +295,42 @@
 .gset.worn {
   border-color: #f0b63c;
 }
-.gset > div {
+.gsee {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+}
+button.gsee {
+  cursor: pointer;
+}
+.gsname {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
 }
 .gset b {
   font: 400 19px/1 var(--px);
 }
 .gset small {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
+}
+.gset em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--gr);
 }
 .gset .btn {
   flex: none;
+  padding-inline: 11px;
 }
 .minis {
   flex: none;
@@ -435,25 +338,208 @@
   gap: 3px;
 }
 .minis .mini {
-  width: 36px;
+  width: 34px;
   height: 46px;
-  cursor: default;
+  cursor: inherit;
 }
 .minis .mini svg {
   margin: 0;
-  max-width: 30px;
+  max-width: 29px;
   max-height: 38px;
 }
 .minis .qm {
   font-size: 20px;
 }
-@media (max-width: 374px) {
-  .gset {
-    flex-wrap: wrap;
+@media (max-width: 359px) {
+  .gsee {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
   }
-  .gset .btn {
-    width: 100%;
+}
+.gsay.next {
+  color: var(--muted);
+}
+
+/* the pop-up with every piece of one kind */
+.menuopen {
+  overflow: hidden;
+}
+#gearmenu {
+  animation: menuup 0.18s ease-out;
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(6, 8, 18, 0.7);
+}
+/* news and messages show above it */
+.menuopen #pop,
+.menuopen #toast {
+  z-index: 13;
+}
+.cuopen #toast {
+  z-index: 16;
+}
+.mbox {
+  width: 100%;
+  max-width: 560px;
+  height: min(88%, 760px);
+  box-sizing: border-box;
+  padding: 12px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+}
+@keyframes menuup {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
   }
+}
+.mtop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mtop h2 {
+  margin: 0;
+  font: 400 27px/1 var(--px);
+}
+.mtop span {
+  flex: 1;
+  font-size: 15px;
+  color: var(--muted);
+}
+.mtry {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 176px; /* room for the longest details, so the list below stays put */
+}
+.mtry .mirror {
+  height: 160px;
+}
+.mtry .mirror > small {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #fff;
+}
+.minfo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.minfo h3 {
+  margin: 0;
+  font: 400 23px/1 var(--px);
+}
+.minfo small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.minfo em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--gr);
+}
+.minfo .gbtns {
+  margin-top: 3px;
+  gap: 5px;
+}
+.minfo .btn {
+  padding-inline: 9px;
+  font-size: 15px;
+}
+@media (max-width: 359px) {
+  .mtry {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+/* a phone on its side: the hero on the left, the list on the right */
+@media (max-height: 520px) and (min-width: 560px) {
+  .mbox {
+    max-width: 860px;
+    height: 96%;
+    padding-bottom: 10px;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / 300px minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+  .mtop {
+    grid-column: 1 / -1;
+  }
+  .mtry {
+    align-self: start;
+  }
+  .mbox .mlist {
+    grid-area: 2 / 2 / 4 / 3;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  .mtint {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+}
+.mlist {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -14px;
+  padding: 2px 14px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.mtint {
+  margin: 0 -14px;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.mlist:has(+ .mtint) {
+  margin-bottom: -10px;
+}
+.mlist h3 {
+  margin: 12px 0 8px;
+  font: 400 20px/1 var(--px);
+}
+.mlist > .gears:first-child {
+  margin-top: 12px;
+}
+.mlist .gearbox {
+  height: 118px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 6px 4px 7px;
+}
+.mlist .gearbox svg:not(.lock) {
+  margin: 0;
+  max-width: 88%;
+  max-height: 76px;
+}
+.mlist .gearbox small {
+  font: 500 13px/1.15 var(--body);
+  text-align: center;
+  color: #e3e7f7;
+}
+.mlist .none {
+  --gr: #4a5690;
+}
+.mlist .none span {
+  font-size: 30px;
 }
 
 /* an attack drawn over the battle on Home */
@@ -877,11 +963,6 @@ button.mirror {
   border: none;
   cursor: pointer;
 }
-button.gpic {
-  position: relative;
-  padding: 0;
-  cursor: pointer;
-}
 .medalzoom {
   position: relative;
   flex: none;
@@ -904,38 +985,13 @@ button.gpic {
 .zoom {
   opacity: 0.75;
 }
-.mirror > .zoom,
-.gpic > .zoom {
+.mirror > .zoom {
   position: absolute;
   right: 5px;
   bottom: 5px;
   width: 14px;
   height: 14px;
   color: #fff;
-}
-.cuname {
-  justify-self: start;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 28px;
-  padding: 0;
-  text-align: left;
-  color: inherit;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.cuname .zoom {
-  flex: none;
-  color: var(--muted);
-}
-.gears.three .gearbox {
-  height: 102px;
-}
-.gears.three .gearbox svg {
-  max-width: 90%;
-  max-height: 84px;
 }
 .wardrobe .wh small {
   font-size: 14px;
@@ -1025,13 +1081,6 @@ button.gpic {
 .cuparts [aria-pressed="true"] {
   color: #fff;
   border-color: #f0b63c;
-}
-.cunav {
-  display: flex;
-  gap: 8px;
-}
-.cunav .btn {
-  flex: 1;
 }
 .cubox .btn {
   color: #fff;

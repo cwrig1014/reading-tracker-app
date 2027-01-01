@@ -1010,8 +1010,8 @@ const ROBE_ART = [
 ];
 
 // What the page is showing: the kind of gear, the piece picked, and whether an outfit is about to be replaced.
-let gearSlot = "hat",
-  gearPick = null,
+let gearSlot = null, // the kind of gear the pop-up is showing, or null while it's closed (gearmenu.js)
+  gearPick = null, // the piece tapped in it
   gearCls = null, // the class being dressed, or null for the one you are now
   gearSwap = false;
 const FITS = 3; // how many outfits can be saved
@@ -1063,37 +1063,10 @@ function gearStage(s, cls, kit, fresh) {
     `<div>${slots
       .map((k) => {
         const g = GEAR_BY[kit[k]];
-        return `<button type="button" class="eqslot ${g ? "gr" + g.tier : ""} ${fresh.some((id) => GEAR_BY[id]?.slot === k) ? "alert" : ""}" data-gs="${k}" aria-pressed="${gearSlot === k}" aria-label="${SLOT_ONE[k]}: ${g ? g.name : "nothing"}"><span>${g ? gearArt(g) : `<b>+</b>`}</span><small>${SLOT_ONE[k]}</small></button>`;
+        return `<button type="button" class="eqslot ${g ? "gr" + g.tier : ""} ${fresh.some((id) => GEAR_BY[id]?.slot === k) ? "alert" : ""}" data-gs="${k}" aria-haspopup="dialog" aria-label="${SLOT_ONE[k]}: ${g ? g.name : "nothing"}"><span>${g ? gearArt(g) : `<b>+</b>`}</span><small>${SLOT_ONE[k]}</small></button>`;
       })
       .join("")}</div>`;
   return `<div class="mirror stage z${regionOf(s.lvl)} ${kit.pet ? "two" : ""}">${side(["hat", "armor", "robe"])}${heroSprite(cls, innerWidth < 370 ? 4 : innerWidth < 390 || kit.pet ? 5 : 6, kit, true)}${side(["held", "pet"])}</div>`;
-}
-
-// The picked piece: what it is, how it's earned or how far along you are, and the button to wear it.
-function gearInfo(p, kit, all) {
-  const count = (g) =>
-    `${Math.floor(g.have).toLocaleString()} of ${g.n.toLocaleString()}${g.unit ? " " + g.unit : ""}`;
-  if (!p) {
-    const next = all.filter((g) => !g.own && !g.secret).sort((a, b) => b.have / b.n - a.have / a.n)[0];
-    return `<div class="gearinfo"><div><p>Tap a piece to wear it. Tap it again to take it off.</p>${next ? `<small>Closest: ${next.name}. ${esc(next.desc)}${next.n > 1 ? ` (${count(next)})` : ""}</small>` : ""}</div></div>`;
-  }
-  const on = kit[p.slot] === p.id,
-    set = !p.secret && setOf(p.id),
-    watch = !p.secret && ["held", "pet"].includes(p.slot);
-  return `<div class="gearinfo gr${p.tier}">${p.secret ? `<span class="gpic"><b class="qm">?</b></span>` : `<button type="button" class="gpic ${p.own ? "own" : ""}" data-cu="piece" data-id="${p.id}" aria-label="Close-up of the ${esc(p.name)}">${gearArt(p, GEAR_PX[p.slot] + 1)}${ZOOM}</button>`}
-    <div><h3>${p.secret ? "???" : p.name}</h3><small class="tier">${GRADES[p.tier].name}${p.secret ? " secret" : ""}</small><small>${p.secret ? "Keep reading to find out." : esc(p.desc)}</small>${set ? `<small>${set.name} set</small>` : ""}${!p.own && !p.secret && p.n > 1 ? `${seg(p.have, p.n)}<small>${count(p)}</small>` : ""}</div>
-    <div class="gbtns">${p.own ? `<button class="btn ${on ? "" : "primary"}" type="button" data-gw="${p.id}">${on ? "Take off" : "Wear"}</button>` : ""}${watch ? `<button class="btn" type="button" data-gm="piece" data-id="${p.id}" aria-label="Watch the ${esc(p.name)} in action">Watch</button>` : ""}</div></div>${p.own && p.cls ? tintRow(p) : ""}`;
-}
-
-// The colors a class piece can be changed to.
-function tintRow(p) {
-  const now = settings.rpg?.kit?.col?.[p.id] || p.tint;
-  return `<div class="tints" role="group" aria-label="Color of the ${esc(p.name)}">${Object.entries(TINTS)
-    .map(
-      ([id, [name, , b, c, d]]) =>
-        `<button type="button" data-gc="${id}" data-id="${p.id}" aria-pressed="${id === now}" aria-label="${name}" title="${name}"><i style="background:${d}"></i><i style="background:${c}"></i><i style="background:${b}"></i></button>`,
-    )
-    .join("")}</div><p class="tintname">Color: ${TINTS[now][0]}${now === p.tint ? " (original)" : ""}</p>`;
 }
 
 // Three saved outfits. Tapping one puts it on.
@@ -1115,67 +1088,26 @@ function fitsHTML(cls, kit) {
     }).join("")}</div></section>`;
 }
 
-// One piece in a grid.
-function gearTile(x, kit, fresh, big = 0) {
-  const on = kit[x.slot] === x.id;
-  return `<button type="button" class="gearbox gr${x.tier} ${x.own ? "own" : ""} ${on ? "worn" : ""} ${gearPick === x.id ? "chosen" : ""}" data-k="${x.id}" aria-pressed="${on}" aria-label="${x.secret ? "Secret gear" : `${x.name}, ${GRADES[x.tier].name}${x.own ? "" : ", not earned yet"}`}">${x.secret ? `<span class="qm">?</span>` : gearArt(x, GEAR_PX[x.slot] + big)}${on ? `<em aria-hidden="true">✓</em>` : fresh.includes(x.id) ? `<em class="new">New</em>` : ""}${x.own || x.secret ? "" : LOCK}${!x.own && !x.secret && x.have > 0 ? `<span class="mbar"><i style="width:${Math.round((x.have / x.n) * 100)}%"></i></span>` : ""}</button>`;
-}
-
-// One of a class's sets: its name and finishing move, a button to wear or watch it, and its pieces.
-function classSet(x, own, kit, fresh) {
-  const ps = ["hat", "armor", "held"].map((k) => own.find((g) => g.id === x.kit[k])),
-    got = ps.filter((g) => g.own).length,
-    on = wornSet(kit) === x;
-  return `<div class="cset gr${x.tier}"><div class="csethead"><div><button type="button" class="cuname" data-cu="set" data-id="${x.id}" aria-label="Close-up of the ${x.name} set"><b>${x.name}</b>${ZOOM}</button><small><em>${GRADES[x.tier].name}</em> ${on ? "Wearing it" : `${got} of 3`}</small></div>${
-    got === 3 && !on
-      ? `<button class="btn primary" type="button" data-gm="wear" data-id="${x.id}">Wear</button>`
-      : ""
-  }<button class="btn" type="button" data-gm="set" data-id="${x.id}" aria-label="Watch ${x.move}">Watch</button></div>
-    <div class="gears three">${ps.map((g) => gearTile(g, kit, fresh, 1)).join("")}</div></div>`;
-}
-
 function renderGear() {
   const el = document.getElementById("v-gear"),
     s = rpgState(),
     news = settings.rpg?.kit?.new || [],
     cls = dressing(),
-    last = GEAR_BY[news.filter((id) => fitsClass(GEAR_BY[id], cls)).pop()];
-  // coming to see something new: start where it is. News for another class is a dot in the row of classes
-  if (settings.rpg?.kit?.fresh && last) {
-    gearSlot = last.slot;
-    gearPick = last.cls ? last.id : null;
-  }
-  const genre = genreFor(cls),
+    genre = genreFor(cls),
     reads = genre === "Other" ? "any other genre" : genre.toLowerCase(),
     kit = myKit(cls),
     all = gearState(s).filter((g) => fitsClass(g, cls)),
-    fresh = news.filter((id) => fitsClass(GEAR_BY[id], cls));
-  if (GEAR_BY[gearPick]?.slot !== gearSlot || !fitsClass(GEAR_BY[gearPick], cls))
-    gearPick = kit[gearSlot] || (gearSlot === "armor" ? all.find((g) => g.slot === "armor").id : null);
-  const own = all.filter((g) => g.cls),
-    mine = all.filter((g) => !g.cls && g.slot === gearSlot).sort((a, b) => a.tier - b.tier),
-    have = (l) => l.filter((x) => x.own).length,
-    lvl = Math.max(1, ...s.skills.filter((k) => k.name === cls).map((k) => k.l)),
+    fresh = news.filter((id) => fitsClass(GEAR_BY[id], cls)),
+    next = all.filter((g) => !g.own && !g.secret).sort((a, b) => b.have / b.n - a.have / a.n)[0],
     row = el.querySelector(".classes"),
     at = row?.scrollLeft;
   paint(
     el,
     `<section class="win wardrobe">${classRow(cls, news)}${gearStage(s, cls, kit, fresh)}
-    <div class="wh"><div><h2>${titleOf(s.lvl)} ${esc(cls)}</h2><small>${have(all)} of ${all.length} pieces</small></div><button class="btn" type="button" data-cu="look">Close-up</button></div>
-    ${cls === myClass() ? "" : `<p class="gsay">You’re the ${myClass()} now. You become the ${cls} while reading ${reads}.</p>`}
-    <div role="status">${gearInfo(
-      all.find((g) => g.id === gearPick),
-      kit,
-      all,
-    )}</div></section>
-    <section class="win"><div class="wh"><h2>${cls} gear</h2><span>Class level ${lvl}</span></div>
-    <p class="gsay">Only the ${cls} can wear these. Levels from reading ${reads} earn Bronze and Silver. Achievements earn Gold and Mythic.</p>
-    ${SETS.filter((x) => x.cls === cls)
-      .sort((a, b) => a.tier - b.tier)
-      .map((x) => classSet(x, own, kit, fresh))
-      .join("")}</section>
-    ${mine.length ? `<section class="win"><div class="wh"><h2>${SLOTS[gearSlot]} for every class</h2><span>${have(mine)} of ${mine.length}</span></div><div class="gears">${mine.map((x) => gearTile(x, kit, fresh)).join("")}</div></section>` : ""}
-    ${setsHTML(all, kit, cls)}
+    <div class="wh"><div><h2>${titleOf(s.lvl)} ${esc(cls)}</h2><small>${all.filter((g) => g.own).length} of ${all.length} pieces</small></div><button class="btn" type="button" data-cu="look">Zoom in</button></div>
+    <p class="gsay">${cls === myClass() ? "Tap a slot beside your hero to change it." : `You’re the ${myClass()} now. You become the ${cls} while reading ${reads}.`}</p>
+    ${next ? `<p class="gsay next">Closest: <b>${next.name}</b>. ${esc(next.desc)}${next.n > 1 ? ` (${gearCount(next)})` : ""}</p>` : ""}</section>
+    ${setsHTML(all, kit, cls, reads)}
     ${fitsHTML(cls, kit)}`,
   );
   // keep the row of classes where it was, with the chosen one in view
@@ -1188,12 +1120,15 @@ function renderGear() {
       now.scrollLeft = x - (now.clientWidth - b.offsetWidth) / 2;
   }
   if (settings.rpg?.kit?.fresh) kitSave({ fresh: false }); // the dot on the tab has done its job
+  drawGearMenu();
 }
 
 // ---------- putting things on ----------
 // The hero hops, and pixels in the piece's color fly off where it went on.
 function gearFlair(ids) {
-  const spr = document.querySelector("#v-gear .stage .spr");
+  const spr = document.querySelector(
+    document.getElementById("gearmenu") ? "#gearmenu .spr" : "#v-gear .stage .spr",
+  );
   if (!spr) return;
   spr.querySelector(".burst")?.remove();
   const px = spr.offsetWidth / 24,
@@ -1253,36 +1188,36 @@ function gearLooked(test) {
   if (left.length < n.length) kitSave({ new: left });
 }
 
-// Opening the page starts with the class you are now.
+// Opening the page starts with the class you are now, and with the pop-up closed.
 document.addEventListener("click", (e) => e.target.closest("[data-tab]") && (gearCls = null), true);
 
-// data-k is a piece, data-gw its Wear button, data-gs a slot beside the hero, data-gl a class, data-gc a color, and data-gf an outfit.
+// data-gs is a slot beside the hero, data-gl a class and data-gf an outfit. In the pop-up, data-k is a piece ("" takes it off),
+// data-gw its Wear or Take off button, and data-gc a color.
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-k], [data-gw], [data-gs], [data-gl], [data-gc], [data-gf]");
   if (!t) return;
-  const { gs, gf, gl, gc } = t.dataset,
+  const { gs, gf, gl, gc, k, gw } = t.dataset,
     cls = dressing(),
-    g = GEAR_BY[t.dataset.k || t.dataset.gw];
-  if (gs) {
-    if (gs !== gearSlot) gearLooked((id) => GEAR_BY[id]?.slot === gearSlot && fitsClass(GEAR_BY[id], cls));
-    gearSlot = gs;
-    gearPick = null;
-    return render();
-  }
+    on = { ...myKit(cls) };
+  if (gs) return openGearMenu(gs);
   if (gl) {
     gearLooked((id) => GEAR_BY[id]?.cls === cls);
     gearCls = gl;
-    gearPick = null;
     return render();
   }
   if (gc) return gearTint(t.dataset.id, gc);
   if (gf) return fitTap(gf);
-  if (!g) return;
+  if (k === "") {
+    gearPick = "";
+    if (!on[gearSlot]) return render();
+    delete on[gearSlot];
+    return gearWear(on);
+  }
+  const g = GEAR_BY[gw || k];
   gearPick = g.id;
-  gearSlot = g.slot;
-  gearLooked((id) => id === g.id);
-  if (!gearState(rpgState()).find((x) => x.id === g.id).own) return render();
-  const on = { ...myKit(cls) };
+  const own = gearState(rpgState()).find((x) => x.id === g.id).own;
+  // tapping a piece wears it, or tries it on if it isn't earned yet. Only the button takes it off again
+  if (!own || (k && on[g.slot] === g.id)) return render();
   if (on[g.slot] === g.id) delete on[g.slot];
   else on[g.slot] = g.id;
   gearWear(on);
@@ -1308,7 +1243,6 @@ function fitTap(a) {
       render();
     });
   } else if (fits[+a]) {
-    gearPick = null;
     return gearWear(fits[+a]);
   }
   render();

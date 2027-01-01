@@ -60,7 +60,8 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `cloud.js` | Optional sync |
 | `social.js` | The Friends tab: codes, requests, and what friends see |
 | `medals.js` | Achievements: the list, their pictures and frames, and the section on Hero |
-| `closeup.js` | The close-up view of a look or a piece of gear |
+| `closeup.js` | The close-up view of a look, a piece of gear, a monster or an achievement |
+| `gearmenu.js` | The pop-up with every piece of one kind, opened from a slot beside the hero |
 | `classgear.js` | Each class's seven sets of gear, the colors they can have, and the newer companions |
 | `gear.js` | The Gear page: every hat, robe, weapon and companion, how each is earned, and dressing the hero |
 | `fx.js` | Battle and level-up scenes |

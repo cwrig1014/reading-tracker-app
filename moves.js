@@ -756,31 +756,38 @@ function watchMove(kit, head, text) {
 
 let setsAll = false; // whether the whole list of sets is open
 
-function setsHTML(all, kit) {
+// One set in a row: its pieces, how many you have, and a button to wear it, or to watch its finishing move. Tap it to zoom in.
+function setRow({ s, ps, own, hide }, worn) {
+  const on = s === worn,
+    see = `<span class="minis" aria-hidden="true">${ps.map((g) => `<span class="mini gearbox gr${g.tier} ${g.own ? "own" : ""}">${g.secret ? `<b class="qm">?</b>` : gearArt(g, { hat: 2, armor: 2, robe: 3, held: 2, pet: 3 }[g.slot])}</span>`).join("")}</span><span class="gsname"><b>${hide ? "???" : s.name}</b><small>${hide ? "Hides a secret piece" : `<em class="gr${s.tier}">${GRADES[s.tier].name}</em> ${on ? "Wearing it" : `${own} of ${ps.length}`}`}</small></span>`;
+  return `<div class="gset ${on ? "worn" : ""}">${hide ? `<div class="gsee">${see}</div>` : `<button type="button" class="gsee" data-cu="set" data-id="${s.id}" aria-label="Zoom in on the ${s.name} set, ${GRADES[s.tier].name}, ${on ? "wearing it" : `${own} of ${ps.length} pieces`}">${see}</button>`}${
+    hide
+      ? ""
+      : own === ps.length && !on
+        ? `<button class="btn primary" type="button" data-gm="wear" data-id="${s.id}">Wear</button>`
+        : `<button class="btn" type="button" data-gm="set" data-id="${s.id}" aria-label="Watch ${s.move}">Watch</button>`
+  }</div>`;
+}
+
+// The sets on the Gear page: the class's own, then the ones any class can wear. reads is the genre that earns the class's.
+function setsHTML(all, kit, cls, reads) {
   const by = Object.fromEntries(all.map((g) => [g.id, g])),
     worn = wornSet(kit),
-    rows = SETS.filter((s) => !s.cls) // a class's own sets are shown with its gear
-      .map((s) => {
+    rows = (list) =>
+      list.map((s) => {
         const ps = Object.values(s.kit).map((id) => by[id]);
         return { s, ps, own: ps.filter((g) => g.own).length, hide: ps.some((g) => g.secret) };
-      })
-      .sort((a, b) => (b.s === worn) - (a.s === worn) || b.own / b.ps.length - a.own / a.ps.length),
-    show = setsAll ? rows : rows.slice(0, 3);
-  return `<section class="win"><div class="wh"><h2>Sets for every class</h2><span>${rows.filter((r) => r.own === r.ps.length).length} of ${rows.length}</span></div>
-    <p class="gsay">Wear a whole set, and every monster you beat falls to its finishing move.</p>
-    ${show
-      .map(
-        ({ s, ps, own, hide }) =>
-          `<div class="gset ${s === worn ? "worn" : ""}"><span class="minis" aria-hidden="true">${ps.map((g) => `<span class="mini gearbox gr${g.tier} ${g.own ? "own" : ""}">${g.secret ? `<b class="qm">?</b>` : gearArt(g, { hat: 2, armor: 2, robe: 3, held: 2, pet: 3 }[g.slot])}</span>`).join("")}</span><div><b>${hide ? "???" : s.name}</b><small>${hide ? "Hides a piece you haven't found" : `<em class="gr${s.tier}">${GRADES[s.tier].name}</em> ${s.move}`}</small><small>${s === worn ? "Wearing it" : `${own} of ${ps.length} pieces`}</small></div>${
-            hide
-              ? ""
-              : own === ps.length && s !== worn
-                ? `<button class="btn primary" type="button" data-gm="wear" data-id="${s.id}">Wear</button>`
-                : `<button class="btn" type="button" data-gm="set" data-id="${s.id}" aria-label="Watch ${s.move}">Watch</button>`
-          }</div>`,
-      )
-      .join("")}
-    <button class="btn ghost" type="button" data-gm="all">${setsAll ? "Show fewer" : `Show all ${rows.length} sets`}</button></section>`;
+      }),
+    mine = rows(SETS.filter((s) => s.cls === cls)).sort((a, b) => a.s.tier - b.s.tier),
+    any = rows(SETS.filter((s) => !s.cls)).sort(
+      (a, b) => (b.s === worn) - (a.s === worn) || b.own / b.ps.length - a.own / a.ps.length,
+    ),
+    done = (l) => `${l.filter((r) => r.own === r.ps.length).length} of ${l.length}`,
+    draw = (l) => l.map((r) => setRow(r, worn)).join("");
+  return `<section class="win"><div class="wh"><h2>${cls} sets</h2><span>${done(mine)}</span></div>
+    <p class="gsay">Wear a whole set, and every monster you beat falls to its finishing move. Reading ${reads} earns these.</p>${draw(mine)}</section>
+    <section class="win"><div class="wh"><h2>Sets for every class</h2><span>${done(any)}</span></div>${draw(setsAll ? any : any.slice(0, 3))}
+    <button class="btn ghost" type="button" data-gm="all">${setsAll ? "Show fewer" : `Show all ${any.length} sets`}</button></section>`;
 }
 
 // data-gm says what to do.

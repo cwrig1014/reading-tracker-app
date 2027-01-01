@@ -159,11 +159,10 @@
 }
 
 /* gear boxes stay dark enough for pale gear to show */
-[data-theme="light"] .gearbox:not(.own),
-[data-theme="light"] .gpic:not(.own) {
+[data-theme="light"] .gearbox:not(.own) {
   background: #7c87b3;
 }
-[data-theme="light"] :is(.gearbox, .gpic).own {
+[data-theme="light"] .gearbox.own {
   background: #55618f;
 }
 [data-theme="light"] .gearbox.chosen {
@@ -172,7 +171,7 @@
 [data-theme="light"] .gearbox.chosen:not(.own) {
   background: #65719f;
 }
-[data-theme="light"] :is(.gearbox, .gpic) .qm {
+[data-theme="light"] .gearbox .qm {
   color: #eef1fb;
 }
 [data-theme="light"] .gearbox .lock {
@@ -197,4 +196,8 @@
 }
 [data-theme="light"] .medalinfo {
   background: #eef0fa;
+}
+/* gear that isn't earned yet has a pale tile, so its name goes dark */
+[data-theme="light"] .mlist .gearbox:not(.own, .chosen) small {
+  color: #10153a;
 }

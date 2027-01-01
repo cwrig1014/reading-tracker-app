@@ -567,7 +567,7 @@ function beastInfo(m, met) {
     now = l.find((x) => x.st === "now"),
     fled = l.find((x) => x.st === "fled"),
     in_ = [...new Set(won.map((x) => x.b.title))];
-  return `<div class="binfo" role="status"><b>${m[1]}${m[3] ? " · Boss" : ""}</b>${m[4]}${won.length ? `<small>Defeated${won.length > 1 ? ` ${won.length} times` : ""} in ${esc(in_.slice(-2).join(" and "))}</small>` : ""}${now ? `<small>${now.last && beaten(now.b) < lesser(now.b) ? "Waits at the end of" : "Fighting now in"} ${esc(now.b.title)}</small>` : ""}${fled ? `<small>Got away in ${esc(fled.b.title)}</small>` : ""}<div class="bbtns"><button class="btn" type="button" data-cu="beast" data-id="${m[0]}" aria-label="Close-up of ${m[1]}">Close-up</button>${won.length ? `<button class="btn" type="button" data-g="replay" data-id="${m[0]}" data-book="${won[won.length - 1].id}">Watch the win</button>` : ""}</div></div>`;
+  return `<div class="binfo" role="status"><b>${m[1]}${m[3] ? " · Boss" : ""}</b>${m[4]}${won.length ? `<small>Defeated${won.length > 1 ? ` ${won.length} times` : ""} in ${esc(in_.slice(-2).join(" and "))}</small>` : ""}${now ? `<small>${now.last && beaten(now.b) < lesser(now.b) ? "Waits at the end of" : "Fighting now in"} ${esc(now.b.title)}</small>` : ""}${fled ? `<small>Got away in ${esc(fled.b.title)}</small>` : ""}<div class="bbtns"><button class="btn" type="button" data-cu="beast" data-id="${m[0]}" aria-label="Zoom in on ${m[1]}">Zoom in</button>${won.length ? `<button class="btn" type="button" data-g="replay" data-id="${m[0]}" data-book="${won[won.length - 1].id}">Watch the win</button>` : ""}</div></div>`;
 }
 
 // The full bestiary, region by region.
