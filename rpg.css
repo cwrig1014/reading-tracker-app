@@ -300,13 +300,6 @@
   flex-direction: column;
   gap: 5px;
 }
-.homefoot {
-  display: flex;
-  gap: 8px;
-}
-.homefoot .btn:first-child {
-  flex: 1;
-}
 #pop {
   position: fixed;
   top: calc(12px + env(safe-area-inset-top, 0px));
@@ -524,9 +517,6 @@
   grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
   gap: 12px 8px;
 }
-.beasts.recent {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
 .beast {
   position: relative;
   min-width: 0;
@@ -723,15 +713,15 @@
 }
 
 /* ---- achievements ---- */
-#achWin h3 {
+#v-awards h3 {
   margin: 6px 0 0;
   font: 400 19px/1.2 var(--px);
 }
-#achWin .sub {
+#v-awards .sub {
   margin-top: 6px;
   align-items: baseline;
 }
-#achWin .sub h3 {
+#v-awards .sub h3 {
   margin: 0;
 }
 .grades {
@@ -757,7 +747,7 @@
 .gr4 {
   --gr: #c39bff;
 }
-#achWin :is(.gr1, .gr2, .gr3, .gr4) {
+#v-awards :is(.gr1, .gr2, .gr3, .gr4) {
   color: var(--gr);
 }
 .achsort {
@@ -786,7 +776,7 @@
   border: none;
   cursor: pointer;
 }
-#achWin .medalbox.on small {
+#v-awards .medalbox.on small {
   color: var(--fg);
 }
 .medalbox svg {

@@ -84,6 +84,7 @@ function openSettings(section) {
 }
 
 // ---------- sharing the app ----------
+const APP_TEXT = "Try Reading Log. It tracks your books and turns your reading into a pixel RPG.";
 const APP_URL = "https://cwrig1014.github.io/reading-tracker-app/";
 
 // Opens the phone's own share menu with a message and the app's link. Where there isn't one, it copies them instead.
@@ -100,11 +101,7 @@ async function shareApp(text) {
     toast("The link is " + APP_URL);
   }
 }
-document
-  .getElementById("shareBtn")
-  .addEventListener("click", () =>
-    shareApp("Try Reading Log. It tracks your books and turns your reading into a pixel RPG."),
-  );
+document.getElementById("shareBtn").addEventListener("click", () => shareApp(APP_TEXT));
 
 // The color choices: data-v is the new value.
 document.addEventListener("click", (e) => {

@@ -154,7 +154,7 @@ function coachHTML() {
   }[b.unit];
   if (host.guide === "log")
     return `<small class="gstep">Step 3 of 3</small><b>Go read, then come back</b><p>Type ${what} above and tap Log. The more you've read, the harder you hit.</p><div class="row"><button class="btn" type="button" data-gd="swing" data-id="${id}">Try an attack</button><button class="btn ghost" type="button" data-gd="bye">Got it</button></div>`;
-  return `<b>That's how it works</b><p>Log each time you read to win fights and level up. Your gear and achievements are under Hero, and new words you find go under Words.</p><div class="row"><button class="btn" type="button" data-gd="bye">Got it</button></div>`;
+  return `<b>That's how it works</b><p>Log each time you read to win fights and level up. Your gear and achievements are under Hero, and new words you find go in your Journal.</p><div class="row"><button class="btn" type="button" data-gd="bye">Got it</button></div>`;
 }
 
 // Puts the tip in the battle, or takes it away. Home is redrawn often, so this runs after every redraw.

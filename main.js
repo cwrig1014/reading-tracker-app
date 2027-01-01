@@ -1316,10 +1316,11 @@ function render() {
     : (n === 1 ? "book" : "books") + " in " + y;
   document.getElementById("headline").textContent = {
     want: "Up next",
-    words: "New words",
+    words: "Words",
     quotes: "Quotes",
     home: "Home",
     finished: "Library",
+    stats: "Stats",
     friends: "Friends",
     settings: "Settings",
   }[tab];
@@ -1334,6 +1335,9 @@ function render() {
     finished: renderLibrary,
     stats: renderStats,
     hero: renderHero,
+    awards: renderAwards,
+    beasts: renderBeasts,
+    goodreads: drawGoodreads,
     friends: renderFriends,
     settings: renderSettings,
   })[tab]();

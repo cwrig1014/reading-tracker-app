@@ -240,7 +240,7 @@ function renderLibrary() {
   });
   for (let r = lines.length; r < 3; r++)
     h += `<div class="shelf">${extras(r % 2 ? 60 : 150, [])}${!lines.length && !r ? `<span class="plate">${all.length ? "Nothing here yet" : "Empty for now"}</span>` : ""}</div>`;
-  h += `</div><div class="addbar"><button class="btn" data-act="openAdd" data-status="done">+ Add a book I've read</button></div>`;
+  h += `</div><div class="addbar"><button class="btn" data-act="openAdd" data-status="done">+ Add a book I've read</button><button class="btn ghost" type="button" data-tab="goodreads">Bring books from Goodreads</button></div>`;
   paint(el, h);
 }
 

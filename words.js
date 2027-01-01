@@ -132,7 +132,7 @@ function wMeaning(w) {
 function defineWord() {}
 
 // ---------- pieces ----------
-// s is "r" on a book's card and "w" on the Words tab, so the two forms never share an id
+// s is "r" on a book's card and "w" on the Words page, so the two forms never share an id
 function wordForm(s, bookId) {
   const pick =
     s === "w"
@@ -211,7 +211,7 @@ function wordStrip(id) {
     ${cur ? `<div class="wbody">${cur[1].page ? `<div class="author">p. ${esc(cur[1].page)}</div>` : ""}${wordBody(cur[0], cur[1])}</div>` : ""}</div>`;
 }
 
-// ---------- Words tab ----------
+// ---------- the Words page, in Journal ----------
 function renderWords() {
   const el = document.getElementById("v-words");
   if (wPrac) return renderPractice(el);

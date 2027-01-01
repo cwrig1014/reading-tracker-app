@@ -659,7 +659,7 @@ const MOODS = {
   boss: { lead: 1, pluck: 0.7, bass: 1.1, drum: 1.1, choir: 1 },
 };
 function moodNow() {
-  if (tab !== "home" || rBeast) return "calm";
+  if (tab !== "home") return "calm";
   const now = activeBook(),
     foe = now && foeAt(now[0], beaten(now[1]));
   return !foe ? "calm" : foe[3] ? "boss" : "battle";

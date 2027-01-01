@@ -201,7 +201,8 @@ const ICON = {
   boot: [".aaaa...", ".aaaa...", ".aAaa...", ".aaaa...", ".aAaaaa.", ".aaaaaaa", ".kkkkkkk", "........"],
   helmet: ["....AA..", "...AA...", "..aaaa..", ".awaaaa.", ".akkkka.", ".aaakaa.", ".aaakaa.", "..aa.aa."],
   armor: ["aa....aa", "aaaaaaaa", "aaAwwAaa", "a.aAAa.a", "..aaaa..", "..AAAA..", "..aaaa..", ".aa..aa."],
-  friends: [".aa.....", ".aa..AA.", "aaaa.AA.", "aaaaAAAA", "aaaaAAAA", "aaaaAAAA", ".aa.AAAA", ".aa..AA."],
+  friends: ["........", ".aa..AA.", ".aa..AA.", "........", ".aa..AA.", "aaaaAAAA", "aaaaAAAA", "aaaaAAAA"],
+  home: ["...aa...", "..aaaa..", ".aaaaaa.", "aaaaaaaa", ".AAAAAA.", ".AwwAkA.", ".AwwAkA.", ".AAAAkA."],
   gear: ["...aa...", ".aaaaaa.", ".aAAAAa.", "aaA..Aaa", "aaA..Aaa", ".aAAAAa.", ".aaaaaa.", "...aa..."],
 };
 const ICOL = {
@@ -218,6 +219,7 @@ const ICOL = {
   helmet: ["#b0bdd6", "#e5563c"],
   armor: ["#b0bdd6", "#6b7a9c"],
   friends: ["#4fb58a", "#c77bd1"],
+  home: ["#d2553c", "#e8b873"],
   gear: ["#94a6cc", "#64759f"],
 };
 
@@ -384,12 +386,10 @@ function setActive(id) {
   } catch (_) {}
 }
 
-// What Home is showing.
-//   rBeast     the bestiary is open, and rBeastPick is the monster tapped in it
-//   rAll, rPick  all achievements shown, and the one tapped (its place, then its id: see medalGrid in medals.js)
-let rBeast = false,
-  rBeastPick = null,
-  rAll = false,
+// What Home and Hero are showing.
+//   rBeastPick  the monster tapped in the bestiary
+//   rPick       the achievement tapped (its place, then its id: see medalGrid in medals.js)
+let rBeastPick = null,
   rPick = null,
   rPct = null;
 
@@ -489,7 +489,6 @@ function renderHome() {
       return `<div class="quest ${ok ? "ok" : ""}"><span class="box" aria-hidden="true">${ok ? "✓" : ""}</span><div><div class="qt"><span>${esc(q.t)}</span><b>${ok ? "Done" : "+" + XP.quest + " XP"}</b></div>${seg(q.have, q.n)}<small>${q.have} of ${q.n}</small></div></div>`;
     })
     .join("")}</section>`;
-  h += `<div class="homefoot"><button class="btn" type="button" data-tab="stats">Full stats</button></div>`;
   paint(el, h);
   timerTick();
   const f = document.getElementById("xpfill");
@@ -504,20 +503,14 @@ function renderHome() {
 }
 
 // ---------- Hero ----------
-// You: your hero and all the gear (gear.js), then achievements, the bestiary and skills.
+// Your hero and all the gear (gear.js), then skills: class levels are what earn class gear.
 function renderHero() {
-  const el = document.getElementById("heroRest"),
-    s = rpgState();
-  document.getElementById("heroGear").hidden = rBeast;
-  if (rBeast) return paint(el, beastPage(s));
+  const s = rpgState();
   renderGear();
-  let h = achSection(s);
-  const met = beastLog(),
-    seen = [...met.keys()].slice(-4).reverse();
-  h += `<section class="win"><div class="wh"><h2>Bestiary</h2><span>${met.size} of ${BEASTS.length} met</span></div>${seen.length ? `<div class="beasts recent">${seen.map((k) => beastTile(BEAST[k], met)).join("")}</div>` : ""}<p class="region">You are in <b>${REGIONS[regionOf(s.lvl)][0]}</b>.${REGIONS[regionOf(s.lvl) + 1] ? ` New monsters at level ${REGIONS[regionOf(s.lvl) + 1][1]}.` : ""}</p><button class="btn ghost" type="button" data-g="beasts">Open the bestiary</button></section>`;
+  let h = "";
   if (s.skills.length)
     h += `<section class="win"><div class="wh"><h2>Skills</h2></div>${s.skills.map((k) => `<button type="button" class="skill" data-g="show" data-id="${k.name}" aria-label="Play the ${k.name} animation">${tile(heroSprite(k.name, 2), regionOf(s.lvl), "sm")}<div><div class="qt"><span>${k.name} <small>${esc(k.g)}</small></span><b>Lv ${k.l}</b></div>${seg(k.x - need(k.l), need(k.l + 1) - need(k.l))}</div></button>`).join("")}</section>`;
-  paint(el, h);
+  paint(document.getElementById("heroSkills"), h);
 }
 
 // ---------- bestiary ----------
@@ -551,7 +544,7 @@ function beastTile(m, met) {
   const l = met.get(m[0]),
     on = !!l,
     w = beatenBy(l);
-  return `<button type="button" class="beast ${on ? "on" : ""}" data-g="beast" data-id="${m[0]}" aria-pressed="${rBeast && rBeastPick === m[0]}" aria-label="${on ? m[1] + (w ? ", defeated" : "") : "Not met yet"}">${tile(foeImg(m, 2, on && (!rBeast || rBeastPick === m[0])), m[2])}<span>${on ? m[1] : "???"}</span>${w ? `<i aria-hidden="true">✓</i>` : ""}</button>`;
+  return `<button type="button" class="beast ${on ? "on" : ""}" data-g="beast" data-id="${m[0]}" aria-pressed="${rBeastPick === m[0]}" aria-label="${on ? m[1] + (w ? ", defeated" : "") : "Not met yet"}">${tile(foeImg(m, 2, on && rBeastPick === m[0]), m[2])}<span>${on ? m[1] : "???"}</span>${w ? `<i aria-hidden="true">✓</i>` : ""}</button>`;
 }
 
 // What the bestiary says about the monster you tapped.
@@ -567,18 +560,20 @@ function beastInfo(m, met) {
 }
 
 // The full bestiary, region by region.
-function beastPage(s) {
-  const met = beastLog(),
+function renderBeasts() {
+  const s = rpgState(),
+    met = beastLog(),
     here = regionOf(s.lvl),
+    next = REGIONS[here + 1],
     beat = [...met.values()].filter(beatenBy).length;
-  let h = `<div class="bhead"><button class="btn" type="button" data-g="beasts">Back</button><div><h2>Bestiary</h2><small>${met.size} of ${BEASTS.length} met, ${beat} defeated</small></div></div>`;
+  let h = `<section class="win"><div class="wh"><h2>Bestiary</h2><span>${met.size} of ${BEASTS.length} met</span></div><p class="region">You are in <b>${REGIONS[here][0]}</b>, with ${beat} ${beat === 1 ? "monster" : "monsters"} defeated.${next ? ` New ones at level ${next[1]}.` : ""}</p></section>`;
   REGIONS.forEach((r, i) => {
     const all = BEASTS.filter((m) => m[2] === i),
       n = all.filter((m) => met.has(m[0])).length,
       p = all.find((m) => m[0] === rBeastPick);
     h += `<section class="win ${i > here ? "shut" : ""}"><div class="wh"><h2>${r[0]}</h2><span>${i > here ? `Level ${r[1]}` : `${n} of ${all.length}`}</span></div><div class="beasts">${all.map((m) => beastTile(m, met)).join("")}</div>${p ? beastInfo(p, met) : ""}</section>`;
   });
-  return h;
+  paint(document.getElementById("v-beasts"), h);
 }
 
 // ---------- effects ----------
@@ -905,11 +900,7 @@ function strike(id, d) {
 
 // Every button in this file: data-g says what to do.
 document.addEventListener("click", (e) => {
-  const nav = e.target.closest("[data-tab]");
-  if (nav && rBeast) {
-    rBeast = false;
-    render();
-  }
+  if (e.target.closest("[data-tab]")) rBeastPick = null;
   const t = e.target.closest("[data-g]");
   if (!t) return;
   const a = t.dataset.g,
@@ -922,14 +913,6 @@ document.addEventListener("click", (e) => {
     window.scrollTo({ top: 0, behavior: fxCalm() ? "auto" : "smooth" });
     return;
   }
-  if (a === "beasts") {
-    if (!rBeast) pageY.hero = scrollY;
-    rBeast = !rBeast;
-    rBeastPick = null;
-    render();
-    window.scrollTo(0, rBeast ? 0 : pageY.hero || 0);
-    return;
-  }
   // tap the monster in the battle: a little hop, and its noise
   if (a === "poke") {
     sfx("beast", id);
@@ -940,16 +923,9 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (a === "beast") {
-    const from = rBeast;
-    if (!from) pageY.hero = scrollY;
-    rBeast = true;
-    rBeastPick = from && rBeastPick === id ? null : id;
+    rBeastPick = rBeastPick === id ? null : id;
     if (rBeastPick && beastLog().has(id)) sfx("beast", id); // only monsters you've met make a sound
     render();
-    if (!from)
-      document
-        .querySelector(`#v-hero [data-g="beast"][data-id="${id}"]`)
-        ?.scrollIntoView({ block: "center" });
     return;
   }
   if (a === "replay") {
@@ -972,6 +948,5 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (a === "ach") rPick = rPick === id ? null : id;
-  else if (a === "all") rAll = !rAll;
   render();
 });

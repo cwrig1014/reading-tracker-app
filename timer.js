@@ -2,7 +2,7 @@
 // Loaded before main.js, which shares its variables.
 //
 // Each finished timing is kept in its book's `sits`, as {d: day, m: minutes, p: pages read}. p is left out when no pages moved.
-// It gives reading speed, how long the rest of a book should take, and the time read in Full stats. It earns no XP; pages do.
+// It gives reading speed, how long the rest of a book should take, and the time read in Stats. It earns no XP; pages do.
 
 // The timer itself stays on this phone, and is stored as clock times, so it keeps going while the app is closed.
 //   id     the book      at     when it last started, or null while paused
@@ -57,7 +57,7 @@ function timedText(b) {
   return m ? `Timed for ${minText(m)}${v ? `, ${speedText(v)}` : ""}` : "";
 }
 
-// Two boxes in Full stats for year y, once something has been timed.
+// Two boxes in Stats for year y, once something has been timed.
 function timeStats(y) {
   const s = Object.values(books).flatMap((b) => (b.sits || []).filter((x) => +x.d.slice(0, 4) === y)),
     m = s.reduce((a, x) => a + x.m, 0),

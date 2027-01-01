@@ -306,7 +306,7 @@ const shareIcon = `<svg width="20" height="24" viewBox="0 0 20 24" fill="none" s
 
 // The card at the top of Home: how to install, the first-run guide, or a backup reminder. Empty when none applies.
 function hostCard() {
-  if (lab || tab !== "home" || rBeast || !document.getElementById("addCard").hidden) return "";
+  if (lab || tab !== "home" || !document.getElementById("addCard").hidden) return "";
   const n = Object.keys(books).length,
     mage = heroSprite("Mage", 4);
   // on an iPhone the Home Screen app keeps its own log, apart from Safari's, so installing comes before the first book

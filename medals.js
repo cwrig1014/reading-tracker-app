@@ -1,4 +1,4 @@
-// Achievements: the list, their pictures, and the section on Hero. Harder ones get grander pictures and frames.
+// Achievements: the list, their pictures, and their page on Hero. Harder ones get grander pictures and frames.
 // Which ones you have is worked out from the log each time. settings.rpg.ach only remembers which were announced.
 // Loaded before the main script; uses its globals, the colors in gear.js (GP) and the game in rpg.js.
 
@@ -2150,8 +2150,8 @@ function achievements(x) {
   return out;
 }
 
-// ---------- the section on Hero ----------
-// rAll and rPick (rpg.js): whether the whole list is open, and the one that was tapped.
+// ---------- the page on Hero ----------
+// rPick (rpg.js) is the one that was tapped.
 const closest = (l) =>
   l.filter((a) => !a.on && !a.hidden).sort((a, b) => b.have / b.n - a.have / a.n || a.grade - b.grade);
 const howFar = (a) => `${a.have.toLocaleString()} of ${a.n.toLocaleString()}`;
@@ -2229,33 +2229,33 @@ document.addEventListener("change", (e) => {
   render();
 });
 
-// Kept simple until the whole list is opened: the four latest, then the four closest with their progress.
-// Names show in the details, and in the whole list.
-function achSection(s) {
-  const got = s.ach.filter((a) => a.on),
+// The four latest and the four closest first, then the whole list. Names show in the details, and in the whole list.
+function renderAwards() {
+  const s = rpgState(),
+    got = s.ach.filter((a) => a.on),
     // announced in the order they were earned, so the end of that list is the latest
     order = settings.rpg?.ach || [],
     latest = [...got].sort((a, b) => order.indexOf(b.id) - order.indexOf(a.id)).slice(0, 4),
     near = closest(s.ach).slice(0, 4);
-  let h = `<section class="win" id="achWin"><div class="wh"><h2>Achievements</h2><span>${got.length} of ${s.ach.length}</span></div>`;
-  if (rAll) {
-    h += `<div class="grades">${[1, 2, 3, 4]
-      .map((t) => {
-        const l = s.ach.filter((a) => a.grade === t);
-        return `<span><b class="gr${t}">${GRADES[t].name}</b>${l.filter((a) => a.on).length} of ${l.length}</span>`;
-      })
-      .join("")}</div>`;
-    h += `<label class="achsort">Sort by <select id="achSort">${Object.entries(ACH_SORTS)
-      .map(([k, t]) => `<option value="${k}" ${k === achSort ? "selected" : ""}>${t}</option>`)
-      .join("")}</select></label>`;
-    for (const [name, l] of achSorted(s.ach, order))
-      if (l.length)
-        h += `<div class="wh sub"><h3>${name}</h3><span>${l.filter((a) => a.on).length} of ${l.length}</span></div>${medalGrid(l, "a")}`;
-  } else h += (latest.length ? medalGrid(latest, "l") : "") + (near.length ? medalGrid(near, "n") : "");
-  return (
-    h +
-    `<button class="btn ghost" type="button" data-g="all">${rAll ? "Show fewer" : "See all " + s.ach.length}</button></section>`
-  );
+  let h = `<section class="win"><div class="wh"><h2>Achievements</h2><span>${got.length} of ${s.ach.length}</span></div><div class="grades">${[
+    1, 2, 3, 4,
+  ]
+    .map((t) => {
+      const l = s.ach.filter((a) => a.grade === t);
+      return `<span><b class="gr${t}">${GRADES[t].name}</b>${l.filter((a) => a.on).length} of ${l.length}</span>`;
+    })
+    .join("")}</div>`;
+  if (latest.length) h += `<div class="wh sub"><h3>Latest</h3></div>${medalGrid(latest, "l")}`;
+  if (near.length) h += `<div class="wh sub"><h3>Closest</h3></div>${medalGrid(near, "n")}`;
+  h += `</section><section class="win" id="achWin"><div class="wh"><h2>All achievements</h2></div><label class="achsort">Sort by <select id="achSort">${Object.entries(
+    ACH_SORTS,
+  )
+    .map(([k, t]) => `<option value="${k}" ${k === achSort ? "selected" : ""}>${t}</option>`)
+    .join("")}</select></label>`;
+  for (const [name, l] of achSorted(s.ach, order))
+    if (l.length)
+      h += `<div class="wh sub"><h3>${name}</h3><span>${l.filter((a) => a.on).length} of ${l.length}</span></div>${medalGrid(l, "a")}`;
+  paint(document.getElementById("v-awards"), h + "</section>");
 }
 
 // The list's number. Raise it when adding several at once, so people get one message and not a pile of them.

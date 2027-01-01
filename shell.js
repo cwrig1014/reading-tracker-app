@@ -4,33 +4,34 @@
 // ---------- banner and tabs ----------
 // The bar has six parts. Some hold more than one page: tab is always the page that's open.
 const BAR = {
-  home: ["home", "stats"],
-  books: ["want", "finished"],
+  home: ["home"],
+  books: ["want", "finished", "stats", "goodreads"],
   words: ["words", "quotes"],
-  hero: ["hero"],
+  hero: ["hero", "awards", "beasts"],
   friends: ["friends"],
   settings: ["settings"],
 };
 const barOf = (t) => Object.keys(BAR).find((k) => BAR[k].includes(t));
 const BAR_ICON = {
-  home: "flame",
+  home: "home",
   books: "book",
-  words: "gem",
+  words: "scroll",
   hero: "helmet",
   friends: "friends",
   settings: "gear",
 };
 
-// Pages inside another one: where Back goes, and their title.
-const SUB = { stats: ["home", "Year in books"] };
+// Pages with a Back button, and their title. Back goes to wherever you came from.
+const SUB = { goodreads: "Bring books from Goodreads" };
+let subFrom = "finished";
 
 const pageY = {}; // how far down each page was when it was left
 
 // Shows which part is open, and what goes at the top of the page. Called by render() in main.js.
 function drawNav() {
   const part = barOf(tab);
-  // Books and Words come back to the list you left
-  if (part === "books" || part === "words")
+  // Books and Journal come back to the list you left. Hero always opens on your gear
+  if (!SUB[tab] && (part === "books" || part === "words"))
     document.querySelector(`.tabs [data-bar="${part}"]`).dataset.tab = tab;
   document
     .querySelectorAll(".tabs button")
@@ -38,15 +39,15 @@ function drawNav() {
   const s = SUB[tab];
   document.getElementById("subhead").hidden = !s;
   if (s) {
-    document.getElementById("backBtn").dataset.tab = s[0];
-    document.getElementById("subTitle").textContent = s[1];
+    document.getElementById("backBtn").dataset.tab = subFrom;
+    document.getElementById("subTitle").textContent = s;
   }
-  document.querySelectorAll("[data-switch]").forEach((x) => (x.hidden = x.dataset.switch !== part));
+  document.querySelectorAll("[data-switch]").forEach((x) => (x.hidden = !!s || x.dataset.switch !== part));
   document
     .querySelectorAll("[data-switch] button")
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab));
   // the banner is for pages without a big picture of their own
-  document.querySelector(".wrap>header").hidden = !!s || ["home", "hero"].includes(tab);
+  document.querySelector(".wrap>header").hidden = !!s || part === "home" || part === "hero";
 }
 
 // Each page keeps its place. Tapping the part you're already in goes back to its top.
@@ -57,6 +58,7 @@ addEventListener(
   (e) => {
     navFrom = e.target.closest?.("[data-tab]") ? tab : null;
     if (navFrom) pageY[navFrom] = scrollY;
+    if (navFrom && !SUB[navFrom]) subFrom = navFrom;
   },
   true,
 );
@@ -199,7 +201,6 @@ function labQuiet() {
   rWins = null;
   rPct = null;
   rPick = rBeastPick = null;
-  rBeast = false;
   document.getElementById("addCard").hidden = true;
 }
 

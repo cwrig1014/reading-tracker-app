@@ -91,7 +91,7 @@
       <div class="tabs" role="tablist">
         <button role="tab" data-bar="home" data-tab="home" aria-selected="true">Home</button>
         <button role="tab" data-bar="books" data-tab="want" aria-selected="false">Books</button>
-        <button role="tab" data-bar="words" data-tab="words" aria-selected="false">Words</button>
+        <button role="tab" data-bar="words" data-tab="words" aria-selected="false">Journal</button>
         <button role="tab" data-bar="hero" data-tab="hero" aria-selected="false">Hero</button>
         <button role="tab" data-bar="friends" data-tab="friends" aria-selected="false">Friends</button>
         <button role="tab" data-bar="settings" data-tab="settings" aria-selected="false">Settings</button>
@@ -102,14 +102,20 @@
         <button type="button" class="btn" id="backBtn" data-tab="home">Back</button>
         <h2 id="subTitle"></h2>
       </div>
-      <!-- Books and Words each hold two lists -->
+      <!-- Books, Journal and Hero each hold a few pages -->
       <div class="seg wide" data-switch="books" role="group" aria-label="Books" hidden>
         <button type="button" data-tab="want">Up next</button>
         <button type="button" data-tab="finished">Library</button>
+        <button type="button" data-tab="stats">Stats</button>
       </div>
-      <div class="seg wide" data-switch="words" role="group" aria-label="Words" hidden>
+      <div class="seg wide" data-switch="words" role="group" aria-label="Journal" hidden>
         <button type="button" data-tab="words">Words</button>
         <button type="button" data-tab="quotes">Quotes</button>
+      </div>
+      <div class="seg wide" data-switch="hero" role="group" aria-label="Hero" hidden>
+        <button type="button" data-tab="hero">Gear</button>
+        <button type="button" data-tab="awards">Achievements</button>
+        <button type="button" data-tab="beasts">Bestiary</button>
       </div>
 
       <!-- One box per screen; only the open one is shown -->
@@ -121,8 +127,10 @@
       <section class="view" id="v-stats" hidden></section>
       <section class="view" id="v-hero" hidden>
         <div class="view" id="heroGear"></div>
-        <div class="view" id="heroRest"></div>
+        <div class="view" id="heroSkills"></div>
       </section>
+      <section class="view" id="v-awards" hidden></section>
+      <section class="view" id="v-beasts" hidden></section>
       <section class="view" id="v-friends" hidden></section>
 
       <!-- The form for adding a book -->
@@ -218,6 +226,61 @@
       </section>
 
       <!-- Settings. settings.js, cloud.js and backup.js handle what's in here -->
+      <!-- Opened from the Library and from Settings; see import.js -->
+      <section class="view" id="v-goodreads" hidden>
+        <section class="win" id="goodreads">
+          <ol class="grsteps">
+            <li>
+              <b>Get your file</b>
+              <span
+                >Sign in on Goodreads and tap <b>Export Library</b>. After a moment a link to your file
+                appears. Tap it to save the file.</span
+              >
+              <a
+                class="btn primary"
+                id="grOpen"
+                href="https://www.goodreads.com/review/import"
+                target="_blank"
+                rel="noopener"
+                >Open Goodreads</a
+              >
+            </li>
+            <li>
+              <b>Choose it here</b>
+              <span
+                >Come back to this page. The file is called goodreads_library_export, usually in
+                Downloads.</span
+              >
+              <button class="btn" type="button" id="grPick" data-gr="pick">Choose the file</button>
+            </li>
+            <li>
+              <b>Check and add</b>
+              <span>You'll see what was found before anything is added.</span>
+            </li>
+          </ol>
+          <details>
+            <summary>The file didn't save?</summary>
+            <p>
+              Copy the link and paste it into Safari or Chrome, or open it on a computer. From a computer,
+              send the file to your phone, for example by email or AirDrop, and save it there.
+            </p>
+            <button class="btn" type="button" data-gr="copy">Copy the link</button>
+          </details>
+          <span class="inline-note"
+            >You sign in on Goodreads' own site. This app never sees your password, and the file is read on
+            your phone.</span
+          >
+          <span class="inline-note" id="grMsg" role="status"></span>
+          <div id="grBox"></div>
+          <input
+            type="file"
+            id="grFile"
+            accept=".csv,text/csv,text/comma-separated-values,text/plain"
+            hidden
+          />
+        </section>
+      </section>
+
       <section class="view" id="v-settings" hidden>
         <section class="win">
           <h2>Look and sound</h2>
@@ -271,57 +334,10 @@
             ><button class="btn" data-csv="quotes" type="button">My quotes</button>
           </div>
         </section>
-        <section class="win" id="goodreads">
-          <h2>Bring books from Goodreads</h2>
-          <ol class="grsteps">
-            <li>
-              <b>Get your file</b>
-              <span
-                >Sign in on Goodreads and tap <b>Export Library</b>. After a moment a link to your file
-                appears. Tap it to save the file.</span
-              >
-              <a
-                class="btn primary"
-                id="grOpen"
-                href="https://www.goodreads.com/review/import"
-                target="_blank"
-                rel="noopener"
-                >Open Goodreads</a
-              >
-            </li>
-            <li>
-              <b>Choose it here</b>
-              <span
-                >Come back to this page. The file is called goodreads_library_export, usually in
-                Downloads.</span
-              >
-              <button class="btn" type="button" id="grPick" data-gr="pick">Choose the file</button>
-            </li>
-            <li>
-              <b>Check and add</b>
-              <span>You'll see what was found before anything is added.</span>
-            </li>
-          </ol>
-          <details>
-            <summary>The file didn't save?</summary>
-            <p>
-              Copy the link and paste it into Safari or Chrome, or open it on a computer. From a computer,
-              send the file to your phone, for example by email or AirDrop, and save it there.
-            </p>
-            <button class="btn" type="button" data-gr="copy">Copy the link</button>
-          </details>
-          <span class="inline-note"
-            >You sign in on Goodreads' own site. This app never sees your password, and the file is read on
-            your phone.</span
-          >
-          <span class="inline-note" id="grMsg" role="status"></span>
-          <div id="grBox"></div>
-          <input
-            type="file"
-            id="grFile"
-            accept=".csv,text/csv,text/comma-separated-values,text/plain"
-            hidden
-          />
+        <section class="win">
+          <h2>Books from Goodreads</h2>
+          <span class="inline-note">Copy your Goodreads shelves into this app, in three steps.</span>
+          <button class="btn" type="button" data-tab="goodreads">Bring my books over</button>
         </section>
         <section class="win" id="about">
           <h2>About</h2>

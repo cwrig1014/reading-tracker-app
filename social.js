@@ -255,6 +255,9 @@ function friendsDraw() {
   if (tab === "friends") renderFriends();
 }
 
+// For a friend who doesn't have the app yet.
+const SHARE_APP = `<section class="win"><h2>Share the app</h2><small class="sharenote">For someone who doesn't have it yet. It's free, and it opens in their browser.</small><button class="btn" type="button" data-f="app">Share the app</button></section>`;
+
 // ---------- the page ----------
 const fBtn = (a, t, c = "", x = "") =>
   `<button class="btn ${c}" type="button" data-f="${a}" ${x}>${t}</button>`;
@@ -273,7 +276,7 @@ function renderFriends() {
   if (!cloudUser && !host.sync)
     return paint(
       el,
-      `<section class="win"><h2>Read with friends</h2>${say}<p>Add friends with a code, compare levels, see what they're reading, and swap recommendations.</p>${WHAT_SHARED}<p>You need to sign in first. It also saves your log online, so it's safe if you lose your phone.</p>${cloud ? `<button class="btn primary" type="button" data-c="in">Sign in with Google</button>` : `<button class="btn primary" type="button" data-c="load" ${cloudLoad ? "disabled" : ""}>${cloudLoad ? "Getting ready…" : "Get started"}</button>`}</section>`,
+      `<section class="win"><h2>Read with friends</h2>${say}<p>Add friends with a code, compare levels, see what they're reading, and swap recommendations.</p>${WHAT_SHARED}<p>You need to sign in first. It also saves your log online, so it's safe if you lose your phone.</p>${cloud ? `<button class="btn primary" type="button" data-c="in">Sign in with Google</button>` : `<button class="btn primary" type="button" data-c="load" ${cloudLoad ? "disabled" : ""}>${cloudLoad ? "Getting ready…" : "Get started"}</button>`}</section>${SHARE_APP}`,
     );
   if (cloudState === "ask")
     return paint(
@@ -288,7 +291,7 @@ function renderFriends() {
       );
     return paint(
       el,
-      `<section class="win"><h2>Join Friends</h2>${say}<form data-ff="join" class="fform"><label class="f">Name your friends will see<input id="fr-name" data-keep maxlength="20" autocomplete="nickname" required></label><label class="chk"><input type="checkbox" id="fr-book" data-keep checked> Show the book I'm reading</label>${WHAT_SHARED}<button class="btn primary" type="submit" ${fBusy ? "disabled" : ""}>${fBusy ? "Joining…" : "Join"}</button></form></section>`,
+      `<section class="win"><h2>Join Friends</h2>${say}<form data-ff="join" class="fform"><label class="f">Name your friends will see<input id="fr-name" data-keep maxlength="20" autocomplete="nickname" required></label><label class="chk"><input type="checkbox" id="fr-book" data-keep checked> Show the book I'm reading</label>${WHAT_SHARED}<button class="btn primary" type="submit" ${fBusy ? "disabled" : ""}>${fBusy ? "Joining…" : "Join"}</button></form></section>${SHARE_APP}`,
     );
   }
   if (!fListen && cloudState === "on" && !fNote) socialStart();
@@ -313,7 +316,7 @@ function renderFriends() {
   ].sort((a, b) => (b.xp ?? -1) - (a.xp ?? -1));
   h += `<section class="win"><div class="wh"><h2>Your party</h2><span>${all.length === 1 ? "Just you so far" : all.length + " readers"}</span></div><div class="party">${all.map((p, i) => friendRow(p, i + 1)).join("")}</div>${sent.length ? `<div class="sent">${sent.map((l) => `<div><span>Waiting for <b>${esc(linkName(l))}</b></span>${fBtn("no", "Cancel", "ghost", `data-id="${esc(otherOf(l))}"`)}</div>`).join("")}</div>` : ""}</section>`;
   h += `<section class="win"><h2>Add a friend</h2><form data-ff="add" class="addcode"><input id="fr-code" data-keep aria-label="Their friend code" placeholder="Their code" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn primary" type="submit" ${fBusy ? "disabled" : ""}>Add</button></form>
-    <div class="mycode"><div><small>Your code</small><b>${showCode(me.code)}</b></div>${fBtn("share", navigator.share ? "Share" : "Copy")}</div></section>`;
+    <div class="mycode"><div><small>Your code</small><b>${showCode(me.code)}</b></div>${fBtn("share", navigator.share ? "Share" : "Copy")}</div></section>${SHARE_APP}`;
   h += recsForMe() + recsFromMe();
   h +=
     `<section class="win"><h2>What friends see</h2><form data-ff="save" class="fform"><label class="f">Your name<input id="fr-name2" maxlength="20" value="${esc(me.name)}" required></label><label class="chk"><input type="checkbox" id="fr-book2" ${me.book ? "checked" : ""}> Show the book I'm reading</label><button class="btn" type="submit">Save</button></form>${WHAT_SHARED}` +
@@ -512,6 +515,7 @@ document.addEventListener("click", async (e) => {
   const a = t.dataset.f,
     id = t.dataset.id;
   if (a === "settings") return openSettings("cloud");
+  if (a === "app") return shareApp(APP_TEXT);
   if (!socialOn()) return;
   const me = settings.social;
   if (a === "open") {

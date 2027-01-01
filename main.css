@@ -274,10 +274,12 @@ label.f {
 }
 .addbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .addbar .btn {
   flex: 1;
+  white-space: nowrap;
 }
 .empty {
   background: var(--ink-soft);

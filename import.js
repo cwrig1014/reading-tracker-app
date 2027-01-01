@@ -1,4 +1,4 @@
-// Bringing books over from Goodreads: reads its export file, shows what would be added, and adds it. It has its own box in Settings.
+// Bringing books over from Goodreads: reads its export file, shows what would be added, and adds it. Its page opens from the Library and from Settings.
 // Loaded before main.js, which shares its variables. Books that are already in the log are left alone.
 
 // ---------- reading the file ----------
@@ -140,7 +140,7 @@ function readGoodreads(text) {
   return out;
 }
 
-// ---------- the box in Settings ----------
+// ---------- the page ----------
 //   grData   the opened file, waiting for a choice      grXp   true to count finished books in the game
 let grData = null,
   grXp = false;
@@ -262,7 +262,7 @@ document.addEventListener("click", (e) => {
     // from the first-run guide
     host.hello = true;
     saveHost();
-    openSettings("goodreads");
+    openPage("goodreads");
   } else if (a === "fresh" || a === "count") {
     grXp = a === "count";
     drawGoodreads();
