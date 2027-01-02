@@ -605,16 +605,16 @@ function auraHTML(kit, px) {
   return h ? `<span class="aura" style="--p:${px}px" aria-hidden="true">${h}</span>` : "";
 }
 
-// The cloth colors of each hero, dark to light. A robe swaps them for its own.
+// The cloth colors of each hero, dark to light. A robe swaps them for its own three, and the last for a lighter shade.
 const CLOAK = {
-  Mage: ["#321c44", "#50306a", "#744a94"],
-  Starfarer: ["#321c44", "#50306a", "#744a94"],
-  Sage: ["#61401f", "#8f632d", "#bd8c43"],
-  Scholar: ["#1d2236", "#2e3650", "#485377"],
-  Chronicler: ["#3d2d38", "#5d4855", "#846a77"],
-  Bard: ["#321c44", "#50306a", "#744a94"],
-  Tactician: ["#4f1a1e", "#7d2a27", "#ad4332"],
-  Wanderer: ["#2a3d2c", "#446040", "#66895a"],
+  Mage: ["#321c44", "#50306a", "#744a94", "#9a6ac0"],
+  Starfarer: ["#321c44", "#50306a", "#744a94", "#9e74c0"],
+  Sage: ["#61401f", "#8f632d", "#bd8c43", "#e0b460"],
+  Scholar: ["#1d2236", "#2e3650", "#485377", "#6a78a4"],
+  Chronicler: ["#3d2d38", "#5d4855", "#846a77", "#ac94a0"],
+  Bard: ["#321c44", "#50306a", "#744a94", "#9c72bc"],
+  Tactician: ["#4f1a1e", "#7d2a27", "#ad4332", "#d8643e"],
+  Wanderer: ["#2a3d2c", "#446040", "#66895a", "#8cb478"],
 };
 
 // ---------- dressing the hero ----------
@@ -726,6 +726,7 @@ async function dressHero(src, cls, fit, kit) {
     d = im.data,
     rgb = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)),
     dye = GEAR_BY[kit.robe]?.dye.map(rgb),
+    light = dye?.[2].map((v) => Math.round(v + (255 - v) * 0.28)),
     from = CLOAK[cls].map(rgb);
   for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;
@@ -734,7 +735,7 @@ async function dressHero(src, cls, fit, kit) {
       const k = from.findIndex(
         (f) => Math.abs(f[0] - d[i]) + Math.abs(f[1] - d[i + 1]) + Math.abs(f[2] - d[i + 2]) < 9,
       );
-      if (k >= 0) [d[i], d[i + 1], d[i + 2]] = dye[k];
+      if (k >= 0) [d[i], d[i + 1], d[i + 2]] = dye[k] || light;
     }
   }
   c.putImageData(im, 0, 0);
