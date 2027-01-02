@@ -1206,9 +1206,12 @@ function renderStats() {
     v = Math.round(v);
     return v >= 1000 ? (v / 1000).toFixed(1) + "k" : v;
   };
+  // a year with nothing in it yet gets one friendly line, not a row of zeros
+  const blank = Y === nowY && !done.length && !logged && !dnfN;
   let h = `<div class="yearnav"><button class="navbtn" data-year="-1" aria-label="Previous year">‹</button><h2>${Y}</h2><button class="navbtn" data-year="1" ${Y >= nowY ? "disabled" : ""} aria-label="Next year">›</button></div>
   ${goalCard(Y)}
-  <div class="stats">
+  ${blank ? `<div class="card"><div class="book-title">A blank page</div><p class="author" style="margin:0">Nothing logged in ${Y} yet. Log a page on Home and your numbers show up here.${Object.values(books).some((b) => Object.keys(b.reads || {}).some((k) => +k.slice(0, 4) === Y - 1)) ? ` Tap ‹ to look back at ${Y - 1}.` : ""}</p></div>` : ""}
+  <div class="stats" ${blank ? "hidden" : ""}>
     <div class="stat"><div class="v">${done.length}</div><div class="l">Books finished${dnfN ? ` · ${dnfN} not finished` : ""}</div></div>
     <div class="stat"><div class="v">${pagesFinished.toLocaleString()}</div><div class="l">Pages in finished books</div></div>
     <div class="stat"><div class="v">${avg}</div><div class="l">Average score</div></div>

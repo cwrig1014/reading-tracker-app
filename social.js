@@ -316,7 +316,7 @@ function renderFriends() {
   ].sort((a, b) => (b.xp ?? -1) - (a.xp ?? -1));
   h += `<section class="win"><div class="wh"><h2>Your party</h2><span>${all.length === 1 ? "Just you so far" : all.length + " readers"}</span></div><div class="party">${all.map((p, i) => friendRow(p, i + 1)).join("")}</div>${sent.length ? `<div class="sent">${sent.map((l) => `<div><span>Waiting for <b>${esc(linkName(l))}</b></span>${fBtn("no", "Cancel", "ghost", `data-id="${esc(otherOf(l))}"`)}</div>`).join("")}</div>` : ""}</section>`;
   h += `<section class="win"><h2>Add a friend</h2><form data-ff="add" class="addcode"><input id="fr-code" data-keep aria-label="Their friend code" placeholder="Their code" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button class="btn primary" type="submit" ${fBusy ? "disabled" : ""}>Add</button></form>
-    <div class="mycode"><div><small>Your code</small><b>${showCode(me.code)}</b></div>${fBtn("share", navigator.share ? "Share" : "Copy")}</div></section>${SHARE_APP}`;
+    <div class="mycode"><div><small>Your code</small><b>${showCode(me.code)}</b></div>${fBtn("share", navigator.share ? "Share" : "Copy")}</div></section>`; // sharing your code already invites someone, so the "Share the app" box is only on the pages before this one
   h += recsForMe() + recsFromMe();
   h +=
     `<section class="win"><h2>What friends see</h2><form data-ff="save" class="fform"><label class="f">Your name<input id="fr-name2" maxlength="20" value="${esc(me.name)}" required></label><label class="chk"><input type="checkbox" id="fr-book2" ${me.book ? "checked" : ""}> Show the book I'm reading</label><button class="btn" type="submit">Save</button></form>${WHAT_SHARED}` +

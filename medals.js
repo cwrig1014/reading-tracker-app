@@ -1514,13 +1514,13 @@ function frameRows(t) {
 }
 const FRAMES = [null, 1, 2, 3, 4].map((t) => t && frameRows(t));
 
-// Not earned yet: the same picture in dim blue-grays, so its shape still shows.
+// Not earned yet: the same picture in dim stone grays, so its shape still shows.
 const dim = (hex, lo, hi) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)),
     k = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
   return `rgb(${lo.map((v, i) => Math.round(v + (hi[i] - v) * k)).join()})`;
 };
-const dimmed = (c) => dim(c, [44, 51, 88], [150, 161, 202]),
+const dimmed = (c) => dim(c, [46, 40, 50], [172, 162, 150]),
   GP_DIM = Object.fromEntries(Object.entries(GP).map(([k, c]) => [k, dimmed(c)]));
 
 // A piece of gear cut to the 14 by 14 of a medal's picture, in the middle.
@@ -1626,14 +1626,14 @@ function medal(a, px, on = a.on) {
     f = on
       ? { l: g.l, m: g.m, d: g.d, f: g.f, j: g.j, g: "#ffd76a", G: "#b98323", s: "#6f5cc4" }
       : {
-          l: "#5b658f",
-          m: "#454e78",
-          d: "#2f3659",
-          f: "#141831",
-          j: "#6d78a4",
-          g: "#565f89",
-          G: "#3b4369",
-          s: "#141831",
+          l: "#7a7078",
+          m: "#5e555e",
+          d: "#423b44",
+          f: "#17131a",
+          j: "#8c8288",
+          g: "#6e656c",
+          G: "#4e464f",
+          s: "#17131a",
         },
     prize = a.pic.startsWith("gear:") && GEAR_BY[a.pic.slice(5)], // a class achievement shows the gear it earns
     pic = prize ? prizeRows(prize) : MEDAL_PICS[a.pic].trim().split("\n"),
