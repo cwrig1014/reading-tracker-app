@@ -1,0 +1,441 @@
+/* The dark fantasy look. Loaded after light.css and before host.css, so it has the last word on color and frames.
+   Three rules hold it together:
+   1. One frame. Every panel, button and field has square pixel corners with the corner pixel cut away, like the name
+      plates in a battle. No rounded cards.
+   2. One accent. Tarnished gold means "tap this" or "this is on". Blood red is only for HP and for the one dot that says
+      something is new.
+   3. Stone, bone and gold. Screens are charcoal stone with bone-colored text; light mode is parchment with ink.
+   The battle scenes keep their own night colors in both modes. */
+
+/* ---------- colors ---------- */
+:root:root:root:root {
+  --bg: #0d0b10;
+  --surface: #1a161d;
+  --fg: #ebe1cb;
+  --muted: #a99d8d;
+  --line: #3d3442;
+  --ink: #d9a441;
+  --ink-soft: #2a2230;
+  --on-ink: #17110a;
+  --stamp: #d9a441;
+  --stamp-soft: #33281a;
+  --warn: #e0705c;
+  --off: #51465a;
+  --off2: #2b2431;
+  --gold: #d9a441;
+  --night: #08070b;
+  --cream: #f3ead6;
+  --field: #110e14; /* inside a text box */
+  --raise: #231d27; /* a plain button */
+  --blood: #b3262b;
+  --fr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%233d3442' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --fr-ctl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%235a4e63' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --fr-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9a441' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --fr-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%23f0cf85' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%23d9a441' d='M0 0h2v2h2v2h2v-2h2v-2h2v2h-2v2h-2v2h-2v-2h-2v-2h-2z'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+:root:root:root:root[data-theme="light"] {
+  --bg: #e6dcc6;
+  --surface: #f5eedd;
+  --fg: #2a2118;
+  --muted: #65584a;
+  --line: #c6b596;
+  --ink: #85560a;
+  --ink-soft: #eadfc4;
+  --on-ink: #fff8e8;
+  --stamp: #85560a;
+  --stamp-soft: #f1e2bf;
+  --warn: #9c2a1c;
+  --off: #b3a385;
+  --off2: #dccfb2;
+  --field: #fbf6ea;
+  --raise: #efe5cf;
+  --blood: #a3221f;
+  --fr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%23c6b596' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --fr-ctl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%23a39271' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --fr-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%2385560a' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --fr-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3' shape-rendering='crispEdges'%3E%3Cpath fill='%235c3b05' d='M1 0h1v1h1v1h-1v1h-1v-1h-1v-1h1z'/%3E%3C/svg%3E");
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' shape-rendering='crispEdges'%3E%3Cpath fill='%2385560a' d='M0 0h2v2h2v2h2v-2h2v-2h2v2h-2v2h-2v2h-2v-2h-2v-2h-2z'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+:root,
+:root[data-theme="light"] {
+  background: var(--bg);
+}
+:root[data-theme="light"] body::before {
+  background: #08070b;
+}
+
+/* ---------- one frame ---------- */
+/* panels */
+.win,
+.card,
+.stat,
+.ledger,
+.wlist,
+.empty,
+.arena,
+.case,
+.matebox {
+  border: 2px solid transparent;
+  border-image: var(--fr) 1 / 2px;
+  border-radius: 0;
+  background-clip: padding-box;
+  box-shadow: none;
+}
+/* buttons and fields */
+.btn,
+.navbtn,
+.seg button,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea,
+.plate2,
+.eqslot,
+.gset,
+.fit {
+  border: 2px solid transparent;
+  border-image: var(--fr-ctl) 1 / 2px;
+  border-radius: 0;
+  background-clip: padding-box;
+  box-shadow: none;
+}
+.btn,
+.navbtn,
+.seg button {
+  background-color: var(--raise);
+  color: var(--fg);
+}
+.btn.ghost {
+  background-color: transparent;
+  border-image-source: none;
+  color: var(--ink);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea,
+[data-theme="light"] :is(input, select, textarea) {
+  background-color: var(--field);
+  color: var(--fg);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+/* gold: the thing to tap, and whatever is switched on */
+.btn.primary {
+  background-color: var(--ink);
+  color: var(--on-ink);
+  border-image-source: var(--fr-gold);
+}
+.seg button[aria-pressed="true"],
+.btn[aria-pressed="true"],
+.navbtn[aria-pressed="true"] {
+  border-image-source: var(--fr-on);
+  color: var(--ink);
+  background-color: var(--stamp-soft);
+}
+.eqslot.alert {
+  border-image-source: var(--fr-on);
+}
+/* a second action beside a gold one is outlined in gold, not filled with another color */
+.btn.stamp {
+  background-color: var(--stamp-soft);
+  color: var(--ink);
+  border-image-source: var(--fr-on);
+}
+.btn.danger {
+  color: var(--warn);
+}
+.btn:disabled {
+  opacity: 0.55;
+}
+/* small square things lose their round corners too */
+.tile,
+.gearbox,
+.hcell,
+.cover,
+.spine,
+.tabs button,
+.chipfmt,
+.cb,
+.gauge i,
+.gauge u,
+.seg8,
+.seg8 i,
+.trail i,
+.yc {
+  border-radius: 0 !important;
+}
+/* a frame can't show a focus ring through its corners, so the ring sits just outside it */
+:is(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* dropdowns: our own arrow, not the browser's */
+select,
+[data-theme="light"] select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-image: var(--chev);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px 6px;
+  image-rendering: pixelated;
+}
+
+/* ---------- the bar at the bottom ---------- */
+.tabs {
+  background: var(--night);
+  border-top: 2px solid var(--line);
+}
+[data-theme="light"] .tabs {
+  background: #efe5cf;
+}
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+}
+/* the one dot that means "new": small, square and blood red */
+.tabs .alert::after,
+.btn.alert::after {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  background: var(--blood);
+  box-shadow: 0 0 0 2px var(--night);
+}
+[data-theme="light"] .tabs .alert::after {
+  box-shadow: 0 0 0 2px #efe5cf;
+}
+/* an empty gear slot with something new for it gets a gold frame instead of one more red dot */
+.eqslot.alert::after,
+.eqslot .dot {
+  display: none !important;
+}
+
+/* ---------- the banner at the top of a tab ---------- */
+/* Half the height it was: the hero, the page's name, and the year's count in a size that can be read. */
+.wrap > header.hd {
+  height: 58px;
+  padding: 0 10px 11px;
+  border-radius: 0;
+  background-position: center bottom 5px;
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+}
+.hd > div:not(.yearcount):not(#hdXp) {
+  align-self: center;
+  padding-top: 0;
+}
+.hd .eyebrow {
+  display: none;
+}
+.hd h1 {
+  font-size: 21px;
+}
+.hd .yearcount {
+  align-self: center;
+  padding-top: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.hd .yearcount b {
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.hd .yearcount span {
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--cream);
+  max-width: none;
+  margin: 0;
+}
+#hdHero {
+  align-self: flex-end;
+}
+#hdXp {
+  height: 5px;
+  background: var(--night);
+}
+
+/* ---------- numbers ---------- */
+/* the pixel face draws 0 like a pair of brackets, so big counts use the plain face */
+.stat .v,
+.gv,
+.pcard .big {
+  font-family: var(--body);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ---------- Home ---------- */
+.talk {
+  background: var(--night);
+}
+[data-theme="light"] .talk {
+  background: var(--off2);
+}
+.plate2 {
+  background-color: #16121a;
+  color: var(--cream);
+}
+[data-theme="light"] .plate2 {
+  background-color: #fbf6ea;
+  color: #2a2118;
+  border-image-source: var(--fr-ctl);
+}
+.gauge i {
+  background: #3a3140;
+}
+[data-theme="light"] .gauge i {
+  background: var(--off2);
+}
+.gauge.hpg {
+  color: #e0705c;
+}
+.gauge.hpg u {
+  background: var(--blood);
+}
+.gauge.xpg u,
+[data-theme="light"] .gauge.xpg u {
+  background: var(--gold);
+}
+[data-theme="light"] .gauge.hpg {
+  color: var(--blood);
+}
+[data-theme="light"] .gauge.xpg {
+  color: var(--ink);
+}
+.trail i.won,
+.trail i.now {
+  background: var(--blood);
+}
+
+/* ---------- a book with no cover picture ---------- */
+/* A plain tome: cloth, a dark spine, and two gold bands. A real cover picture sits on top and hides all of it. */
+.cover {
+  font-family: var(--px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  color: #f3ead6;
+  box-shadow:
+    inset 5px 0 0 rgba(0, 0, 0, 0.34),
+    inset 7px 0 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.3);
+  background-image:
+    linear-gradient(#d9a441, #d9a441), linear-gradient(#d9a441, #d9a441),
+    linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16));
+  background-repeat: no-repeat;
+  background-position:
+    left 11px top 7px,
+    left 11px bottom 7px,
+    0 0;
+  background-size:
+    calc(100% - 17px) 2px,
+    calc(100% - 17px) 2px,
+    100% 100%;
+}
+.cover.s {
+  font-size: 18px;
+  padding-left: 9px;
+  background-position:
+    left 10px top 5px,
+    left 10px bottom 5px,
+    0 0;
+  background-size:
+    calc(100% - 14px) 2px,
+    calc(100% - 14px) 2px,
+    100% 100%;
+}
+.cover.m {
+  font-size: 12px;
+  padding: 12px 6px 12px 12px;
+}
+.cover.l {
+  font-size: 17px;
+  padding: 16px 10px 16px 16px;
+}
+.spine span {
+  font-family: var(--px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- odds and ends ---------- */
+.seg8 {
+  background: var(--off2);
+}
+.gearbox {
+  background: var(--off2);
+}
+.gearbox.own {
+  background: var(--off);
+}
+/* the volume sliders: a square track and knob */
+.volumes input::-webkit-slider-runnable-track {
+  border-radius: 0;
+  height: 8px;
+}
+.volumes input::-moz-range-track {
+  border-radius: 0;
+  height: 8px;
+}
+.volumes input::-webkit-slider-thumb {
+  border-radius: 0;
+}
+.volumes input::-moz-range-thumb {
+  border-radius: 0;
+}
+
+/* ---------- rows that scroll sideways ---------- */
+/* The class picker and the library's filters get the same frame as every other button, and fade out at the right edge
+   so it's plain there is more to the side. */
+.classes button,
+.lchips button {
+  border: 2px solid transparent;
+  border-image: var(--fr-ctl) 1 / 2px;
+  border-radius: 0;
+  background-clip: padding-box;
+  background-color: var(--raise);
+  color: var(--muted);
+}
+.classes [aria-pressed="true"],
+.lchips button[aria-pressed="true"] {
+  border-image-source: var(--fr-on);
+  background-color: var(--stamp-soft);
+  color: var(--ink);
+}
+.classes,
+.lchips {
+  padding-right: 34px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+}
+
+/* ---------- messages that pop up ---------- */
+#pop,
+#toast {
+  border: 2px solid transparent;
+  border-image: var(--fr-on) 1 / 2px;
+  border-radius: 0;
+  background-clip: padding-box;
+  background-color: #16121a;
+  color: var(--cream);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+#pop b {
+  color: var(--gold);
+}
+#toast button {
+  border: 2px solid transparent;
+  border-image: var(--fr-on) 1 / 2px;
+  border-radius: 0;
+  color: var(--gold);
+}

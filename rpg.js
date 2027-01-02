@@ -436,12 +436,12 @@ function renderHome() {
           ? "How far are you?"
           : "How many hours in?";
     if (m) {
-      them = `<div class="plate2 them"><h2>${m[1]}</h2><div class="gauge hpg">HP<i role="img" aria-label="${t ? r1(left) + u + " left" : ""}"><u style="width:${t ? Math.min(100, (left / (to - from)) * 100) : 100}%"></u></i></div><div class="ln"><span>${boss ? "Boss" : n ? `Fight ${k + 1} of ${n + 1}` : "One fight"}</span><b>${t ? r1(left) + u : ""}</b></div></div>
+      them = `<div class="plate2 them"><h2>${m[1]}</h2><div class="gauge hpg">HP<i role="img" aria-label="${t ? r1(left) + u + " left" : ""}"><u style="width:${t ? Math.min(100, (left / (to - from)) * 100) : 100}%"></u></i></div><div class="ln"><span>${boss ? "Boss" : n ? `Fight ${k + 1} of ${n + 1}` : "One fight"}</span><b>${t ? r1(left) + u + " left" : ""}</b></div></div>
       <button type="button" class="mon" data-mon="${id}" data-g="poke" data-id="${m[0]}" aria-label="Poke ${m[1]}">${foeImg(m, 4)}</button>`;
       say =
         rSay && rSay.id === id
           ? esc(rSay.text)
-          : `${m[1]} ${k < n ? `guards ${at}.` : "waits on the last page."} ${ask}`;
+          : `${k < n ? `Read to ${at} to beat ${m[1]}.` : `Finish the book to beat ${m[1]}.`} ${ask}`;
     } else say = ask;
     const box = timerBox(id, b);
     if (box) say = box.say;
@@ -464,9 +464,9 @@ function renderHome() {
   }
   if (s.cls === "Mage") heroStrip("Mage", myKit("Mage"), true); // dress the casting pose too, so the first attack has it ready
   let h = `<section class="arena"><div class="field z${zone}"><span class="ground g1"></span><span class="ground g2"></span>${them}
-    <div class="campfire">${s.today ? `<span class="fire">${img(ART.f[0], 2)}${img(ART.f[1], 2)}</span>` : img(ART.f[2], 2)}<span>${s.today ? `${s.streak.cur}-day streak` : "Not yet today"}</span></div>
+    <div class="campfire">${s.today ? `<span class="fire">${img(ART.f[0], 2)}${img(ART.f[1], 2)}</span>` : img(ART.f[2], 2)}<span>${s.today ? `${s.streak.cur}-day streak` : "No reading yet today"}</span></div>
     <span class="fighter you" id="you" style="--pet:${petWide(myKit(s.cls).pet)}">${heroSprite(s.cls, 4, myKit(s.cls), true)}</span>
-    <div class="plate2 us"><div class="ln"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b>Lv&nbsp;${s.lvl}</b></div><div class="gauge xpg">XP<i role="img" aria-label="${Math.round(pct)}% of the way to level ${s.lvl + 1}"><u id="xpfill" style="width:${pct}%"></u></i></div><div class="ln"><span>${(s.hi - s.xp).toLocaleString()} to level ${s.lvl + 1}</span></div></div></div>
+    <div class="plate2 us"><div class="ln"><h2>${titleOf(s.lvl)} ${esc(s.cls)}</h2><b>Lv&nbsp;${s.lvl}</b></div><div class="gauge xpg">XP<i role="img" aria-label="${Math.round(pct)}% of the way to level ${s.lvl + 1}"><u id="xpfill" style="width:${pct}%"></u></i></div><div class="ln"><span>${(s.hi - s.xp).toLocaleString()} XP to level ${s.lvl + 1}</span></div></div></div>
     <div class="talk"><p class="say" role="status">${say}</p>${ask2}</div>${below}</section>`;
   if (lab) h += labPanel(s);
   for (const [id, b] of reading()) {

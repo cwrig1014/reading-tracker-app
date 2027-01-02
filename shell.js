@@ -116,7 +116,7 @@ function dress() {
   if (hd.dataset.k !== k) {
     hd.dataset.k = k;
     hd.style.backgroundImage = `url(${ART.bg[regionOf(s.lvl)]})`;
-    document.getElementById("hdHero").innerHTML = heroSprite(s.cls, 3, kit);
+    document.getElementById("hdHero").innerHTML = heroSprite(s.cls, 2, kit);
     hd.querySelector(".eyebrow").textContent = `Level ${s.lvl} ${s.cls}`;
   }
   hd.querySelector("#hdXp i").style.width = ((s.xp - s.lo) / (s.hi - s.lo)) * 100 + "%";

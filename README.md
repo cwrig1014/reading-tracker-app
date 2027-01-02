@@ -70,7 +70,7 @@ It is a static site: plain JavaScript, HTML and CSS, with no framework and nothi
 | `art.js`, `anim.js`, `field.js`, `gearfit.js` | Pictures, written as long strings of text |
 | `sw.js` | Makes the app work offline |
 | `firebase.js` | Google's Firebase library, bundled. Not meant to be read; its source is `src/fb-entry.js` |
-| `*.css` | The look. `main.css` is the base, and the others build on it in the order `index.html` lists them. `light.css` holds light mode |
+| `*.css` | The look. `main.css` is the base, and the others build on it in the order `index.html` lists them. `light.css` holds light mode, and `grim.css` holds the dark fantasy colors and the pixel frames for both modes |
 
 ## How it works
 

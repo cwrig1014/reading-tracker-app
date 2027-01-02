@@ -17,7 +17,7 @@ const phoneIsDark = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
   const look = theme === "auto" ? (phoneIsDark.matches ? "dark" : "light") : theme;
   document.documentElement.dataset.theme = look;
-  document.querySelector('meta[name="theme-color"]').content = look === "light" ? "#e9ebf6" : "#141936";
+  document.querySelector('meta[name="theme-color"]').content = look === "light" ? "#e6dcc6" : "#0d0b10";
 }
 applyTheme();
 phoneIsDark.addEventListener("change", applyTheme);
